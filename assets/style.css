@@ -208,3 +208,12 @@ label .field-error,.field-error{display:block;width:100%;max-width:100%;box-sizi
 body.dark .journey,body.dark .smart-box,body.dark .live-preview{background:#0d3526;color:#f4fff7}
 body.dark .activity-card,body.dark .palette{background:#123f2e;color:#fff}body.dark .activity-card.selected{background:#fff3c4;color:#4a3500}
 body.dark .example,body.dark .live-card p{color:#c8e6d4}
+.draft-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.draft-bar[hidden]{display:none!important}
+.help-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-inline-start:8px;white-space:nowrap}
+.import-suggestion{margin-top:14px;padding:14px;border:2px solid var(--gold-border);border-radius:18px;background:#fff8dc;color:#17251b}
+.import-suggestion[hidden]{display:none!important}
+.import-suggestion dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:12px 0}
+.import-suggestion dt{font-weight:900}.import-suggestion dd{margin:0;overflow-wrap:anywhere}
+body.dark .import-suggestion{background:#123f2e;color:#f4fff7}
+@media(max-width:390px){.import-suggestion dl{grid-template-columns:1fr}.help-btn{margin-inline-start:4px}}
