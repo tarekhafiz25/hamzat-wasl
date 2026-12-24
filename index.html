@@ -1,5 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1151"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1151"></head><body><main class="wrap">
 <section class="hero simple-hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><h1>همزة وصل</h1><p class="tagline">كل روابطنا في مكان واحد</p>
 <a class="btn start-btn" href="#orderCard">ابدأ صفحتك</a>
 <p class="price-hint">يبدأ من 499 جنيه/سنة · عربون 200 جنيه</p>
@@ -7,8 +7,9 @@
 <section class="card wizard" id="orderCard"><h2>ابدأ صفحتك</h2>
 <div class="progress" aria-label="تقدم الطلب"><span data-dot="1" class="active">1<br>بياناتك</span><span data-dot="2">2<br>روابطك</span><span data-dot="3">3<br>المعاينة</span><span data-dot="4">4<br>العربون</span><span data-dot="5">5<br>واتساب</span></div>
 <form id="orderForm" novalidate>
-<section class="wstep" data-step="1"><h3>بياناتك الأساسية</h3><label>اسم النشاط *<input name="customer_name" required maxlength="120"></label><label>نوع النشاط *<select name="template" id="orderTemplate" required><option value="restaurant" selected>مطعم</option><option value="cafe">كافيه</option><option value="shop">محل</option><option value="library">مكتبة</option><option value="clinic">عيادة</option><option value="salon">صالون</option><option value="company">شركة</option><option value="personal">صفحة شخصية</option></select></label><label>الباقة *<select name="plan" required><option value="basic">أساسية — 499 جنيه/سنة</option><option value="pro">احترافية — 999 جنيه/سنة</option><option value="vip">VIP — 1,999 جنيه/سنة</option></select></label><label>واتساب العميل *<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required aria-describedby="phoneError"><span id="phoneError" class="notice err" role="alert" hidden></span></label>
-<details class="optional"><summary>إضافات اختيارية</summary><label>الرابط المطلوب بالإنجليزي<input name="requested_slug" class="ltr" dir="ltr" placeholder="my-shop"></label><label>رابط اللوجو<input name="logo_url" class="ltr" dir="ltr" inputmode="url"></label><label>وصف قصير يظهر تحت الاسم<input name="tagline" maxlength="180" placeholder="كل روابطنا في مكان واحد"></label><label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label><label>لون الإطار<input type="color" name="accent" value="#c9a227"></label><label>لون الخلفية<input type="color" name="bg" value="#f4faf2"></label><label>العنوان<input name="address" maxlength="300"></label><label>مواعيد العمل<input name="hours" maxlength="200"></label><p class="small muted">لو اللوجو ملف، ابعته في واتساب مع الإيصال.</p></details>
+<section class="wstep" data-step="1"><h3>بياناتك الأساسية</h3><label>اسم النشاط *<input name="customer_name" required maxlength="120"></label><label>نوع النشاط *<select name="template" id="orderTemplate" required><option value="restaurant" selected>مطعم</option><option value="cafe">كافيه</option><option value="shop">محل</option><option value="library">مكتبة</option><option value="clinic">عيادة</option><option value="salon">صالون</option><option value="company">شركة</option><option value="personal">صفحة شخصية</option></select></label><label>الباقة *<select name="plan" required><option value="basic">أساسية — 499 جنيه/سنة</option><option value="pro">احترافية — 999 جنيه/سنة</option><option value="vip">VIP — 1,999 جنيه/سنة</option></select></label><label>واتساب العميل *<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required aria-describedby="phoneError"><span id="phoneError" class="notice err field-error" role="alert" hidden></span></label>
+<div class="field-block logo-upload"><span class="field-title">شعار النشاط</span><div class="logo-upload-row"><div class="logo-slot" id="logoSlot"><span id="logoPlaceholder">الشعار</span><img id="logoUploadPreview" alt="معاينة شعار النشاط" hidden></div><div class="logo-upload-actions"><button class="btn" type="button" id="logoUploadBtn">ارفع الشعار</button><button class="btn secondary" type="button" id="logoRemoveBtn" hidden>حذف الشعار</button><p class="small muted">هيظهر هنا وفي المعاينة والصفحة والستاند بنفس مكانه، وهنظبط مقاسه تلقائيًا.</p></div></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden><input type="hidden" name="logo_url"><span id="logoError" class="notice err field-error" role="alert" hidden></span></div>
+<details class="optional"><summary>إضافات اختيارية</summary><label>الرابط المطلوب بالإنجليزي<input name="requested_slug" class="ltr" dir="ltr" placeholder="my-shop"></label><label>وصف قصير يظهر تحت الاسم<input name="tagline" maxlength="180" placeholder="كل روابطنا في مكان واحد"></label><label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label><label>لون الإطار<input type="color" name="accent" value="#c9a227"></label><label>لون الخلفية<input type="color" name="bg" value="#f4faf2"></label><label>العنوان<input name="address" maxlength="300"></label><label>مواعيد العمل<input name="hours" maxlength="200"></label><p class="small muted">الشعار بيترفع من زرار «ارفع الشعار» فوق.</p></details>
 <div class="row"><button class="btn" type="button" data-next="2">التالي</button></div></section>
 <section class="wstep" data-step="2" hidden><h3>روابطك</h3><label>رقم الاتصال<input name="call" class="ltr" dir="ltr" inputmode="tel"></label><label>رابط المنيو الإلكتروني<input name="menu" class="ltr" dir="ltr" inputmode="url" placeholder="https://..."></label><p class="small muted">حط رابط المنيو الجاهز بس، ومش هتحتاج تدخل المنتجات واحدة واحدة.</p><label>فيسبوك<input name="facebook" class="ltr" dir="ltr" inputmode="url"></label><label>إنستجرام<input name="instagram" class="ltr" dir="ltr" inputmode="url"></label><label>رابط اللوكيشن / Maps<input name="location" class="ltr" dir="ltr" inputmode="url"></label><label>رابط تقييم Google<input name="review" class="ltr" dir="ltr" inputmode="url"></label>
 <details class="optional"><summary>إضافات اختيارية</summary><label>InstaPay الخاص بالنشاط<input name="instapay" class="ltr" dir="ltr"></label><label>رقم محفظة النشاط<input name="wallet" class="ltr" dir="ltr" inputmode="tel"></label><label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label><label>بعد العربون، تحب تبدأ بتجربة ٧ أيام؟<select name="trial_requested"><option value="yes">أيوه، بعد العربون تجربة ٧ أيام (صفحة التجربة بعلامة مائية)</option><option value="no">لا، تفعيل مباشر بعد العربون</option></select></label><label>كوبون خصم إن وجد<input name="coupon_code" class="ltr" dir="ltr" maxlength="40" placeholder="CODE"></label><div class="field-block"><span class="field-title">الفروع</span><div id="orderBranches"></div></div><label>عرض مؤقت<textarea name="offer_text" maxlength="300" placeholder="خصم ٢٠٪ هذا الأسبوع"></textarea></label><label>بداية العرض<input name="offer_start" data-date-dmy class="ltr" dir="ltr" lang="en" placeholder="24 Dec 2026"></label><label>نهاية العرض<input name="offer_end" data-date-dmy class="ltr" dir="ltr" lang="en" placeholder="24 Dec 2026"></label><label>حجز المواعيد<select name="appointments_enabled"><option value="no">مش محتاج</option><option value="yes">فعّل طلب حجز موعد</option></select></label><label>رابط متابعة الطلبات<input name="order_status" class="ltr" dir="ltr" type="url"></label><label>دومين خاص مطلوب<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label><label>رابط قصير بديل<input name="short_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
@@ -24,8 +25,17 @@
 <input type="hidden" name="deposit_amount" value="200">
 <div class="grid">
 <label>طريقة دفع العربون *<select name="deposit_method" required><option value="">اختر طريقة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option></select></label>
-<label>رقم/حساب المرسل *<input name="deposit_sender" class="ltr" dir="ltr" required minlength="7" maxlength="64" aria-describedby="depositSenderError"><span id="depositSenderError" class="notice err" role="alert" hidden></span></label>
-<label>رقم العملية أو وقت التحويل *<input name="deposit_reference" required minlength="3" maxlength="200" placeholder="مثال: 123456 أو 8:30 مساءً"></label></div>
+<label>رقم/حساب المرسل *<input name="deposit_sender" class="ltr" dir="ltr" required minlength="7" maxlength="64" aria-describedby="depositSenderError"><span id="depositSenderError" class="notice err field-error" role="alert" hidden></span></label>
+</div><fieldset class="deposit-datetime"><legend>تاريخ ووقت عملية الدفع *</legend><div class="datetime-grid" dir="ltr" lang="en">
+<label>Day<select name="deposit_day" required aria-label="Day"></select></label>
+<label>Month<select name="deposit_month" required aria-label="Month"></select></label>
+<label>Year<select name="deposit_year" required aria-label="Year"></select></label>
+<label>Hour<select name="deposit_hour" required aria-label="Hour"></select></label>
+<label>Minute<select name="deposit_minute" required aria-label="Minute"></select></label>
+<label>AM/PM<select name="deposit_ampm" required aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select></label></div>
+<p class="deposit-datetime-value" id="depositDateTimeValue" dir="ltr" lang="en"></p><span id="depositDateTimeError" class="notice err field-error" role="alert" hidden></span>
+<label>رقم العملية (اختياري)<input name="deposit_ref_code" class="ltr" dir="ltr" maxlength="80" placeholder="123456"></label>
+<input type="hidden" name="deposit_reference"></fieldset>
 <label><input type="checkbox" name="deposit_confirmed" required style="width:auto"> حوّلت عربون 200 جنيه، وهرفق صورة الإيصال في محادثة الواتساب اللي هتفتح بعد الإرسال *</label>
 </div>
 <div class="row"><button class="btn secondary" type="button" data-back="3">رجوع</button><button class="btn" type="button" data-next="5">التالي</button></div></section>
@@ -51,7 +61,7 @@
 <li>الإحصائيات تسجل زيارة أو ضغطة زر فقط، من غير بيانات شخصية.</li>
 <li>الدومين الخاص يحتاج شراء وربط DNS قبل اعتباره رابطًا رسميًا.</li></ul></section></details>
 </main><footer>همزة وصل — كل روابطنا في مكان واحد · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
-<script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/app.js"></script><script>
+<script src="assets/config.js?v=20261224-1151"></script><script src="assets/pricing.js?v=20261224-1151"></script><script src="assets/app.js?v=20261224-1151"></script><script>
 const L=window.LinkPlatform;const orderBranchEditor=L.initBranchEditor(document.getElementById('orderBranches'),[],()=>invalidatePreview());L.enhanceDateInputs(document);const pricing=JSON.parse(localStorage.getItem('hamzat_pricing_preview')||'null')||window.HamzatPricing;if(pricing){document.querySelectorAll('[data-price]').forEach(el=>{const plan=pricing.plans?.[el.dataset.price];if(plan)el.textContent=plan.price});document.querySelectorAll('[data-features]').forEach(el=>{const plan=pricing.plans?.[el.dataset.features];if(plan)el.textContent=plan.features});if(pricing.paymentNote)document.getElementById('paymentNote').textContent=pricing.paymentNote}document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
 (()=>{const sel=document.getElementById('orderTemplate');const current=sel.value||'restaurant';sel.innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');sel.value=L.TEMPLATES[current]?current:'restaurant'})();
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
@@ -65,6 +75,7 @@ function invalidatePreview(){if(!previewConfirmed)return;previewConfirmed=false;
 const msg=document.getElementById('orderMsg');msg.className='notice';msg.textContent='عدّلت البيانات بعد المعاينة، لازم تعاين الصفحة وتأكدها تاني قبل العربون.';if(currentStep>3)showStep(3)}
 document.getElementById('orderForm').addEventListener('input',e=>{if(e.target.name==='phone')validateCustomerPhone(false);
  if(e.target.name==='deposit_sender'||e.target.name==='deposit_method')validateDepositSender(false);
+ if(/^deposit_(day|month|year|hour|minute|ampm|ref_code)$/.test(e.target.name||''))validateDepositDateTime(false);
  if(!e.target.closest('#depositSection'))invalidatePreview()});
 const PHONE_ERROR='رقم واتساب العميل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678';
 const SENDER_ERROR='رقم فودافون كاش المرسل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678';
@@ -78,6 +89,64 @@ function validateDepositSender(focusIt){const form=document.getElementById('orde
  const ok=method==='vodafone_cash'?L.validEgyptianMobile(el.value):String(el.value||'').trim().length>=7;
  setFieldError(el,'depositSenderError',ok?'':(method==='vodafone_cash'?SENDER_ERROR:'اكتب رقم أو حساب مرسل العربون كاملًا.'));
  if(!ok&&focusIt){renderStep(4);el.focus();el.reportValidity()}return ok}
+
+const MONTHS_DROPDOWN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function cairoNowParts(){try{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+ const o={};parts.forEach(p=>o[p.type]=p.value);return{day:+o.day,month:+o.month,year:+o.year,hour:+o.hour%24,minute:+o.minute}}
+ catch(e){const d=new Date();return{day:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),hour:d.getHours(),minute:d.getMinutes()}}}
+function fillSelect(el,values){if(!el)return;el.innerHTML=values.map(v=>'<option value="'+v.value+'">'+v.label+'</option>').join('')}
+function initDepositDateTime(){const form=document.getElementById('orderForm'),now=cairoNowParts();
+ fillSelect(form.elements.deposit_day,Array.from({length:31},(_,i)=>({value:i+1,label:i+1})));
+ fillSelect(form.elements.deposit_month,MONTHS_DROPDOWN.map((m,i)=>({value:i+1,label:m})));
+ fillSelect(form.elements.deposit_year,[now.year-1,now.year,now.year+1].map(y=>({value:y,label:y})));
+ fillSelect(form.elements.deposit_hour,Array.from({length:12},(_,i)=>({value:i+1,label:i+1})));
+ fillSelect(form.elements.deposit_minute,Array.from({length:60},(_,i)=>({value:i,label:String(i).padStart(2,'0')})));
+ form.elements.deposit_day.value=now.day;form.elements.deposit_month.value=now.month;form.elements.deposit_year.value=now.year;
+ form.elements.deposit_hour.value=now.hour%12||12;form.elements.deposit_minute.value=now.minute;
+ form.elements.deposit_ampm.value=now.hour>=12?'PM':'AM';
+ [form.elements.deposit_day,form.elements.deposit_month,form.elements.deposit_year,form.elements.deposit_hour,form.elements.deposit_minute,form.elements.deposit_ampm,form.elements.deposit_ref_code].forEach(el=>el.addEventListener('change',()=>validateDepositDateTime(false)));
+ validateDepositDateTime(false)}
+function validateDepositDateTime(focusIt){const form=document.getElementById('orderForm'),f=form.elements;
+ const day=+f.deposit_day.value,month=+f.deposit_month.value,year=+f.deposit_year.value;
+ let hour=+f.deposit_hour.value;const minute=+f.deposit_minute.value,ampm=f.deposit_ampm.value;
+ const iso=L.parseDateDMY(day+' '+MONTHS_DROPDOWN[month-1]+' '+year);
+ const hour24=ampm==='PM'?(hour%12)+12:hour%12;
+ const chosen=iso?Date.UTC(year,month-1,day,hour24,minute):NaN;
+ const now=cairoNowParts(),nowUtc=Date.UTC(now.year,now.month-1,now.day,now.hour,now.minute);
+ const ok=!!iso&&hour>=1&&hour<=12&&minute>=0&&minute<=59&&['AM','PM'].includes(ampm)&&chosen<=nowUtc+15*60000;
+ const display=iso?day+' '+MONTHS_DROPDOWN[month-1]+' '+year+' '+hour+':'+String(minute).padStart(2,'0')+' '+ampm:'';
+ const ref=String(f.deposit_ref_code.value||'').trim();
+ f.deposit_reference.value=ok?display+(ref?' | Ref: '+ref:''):'';
+ const out=document.getElementById('depositDateTimeValue');if(out)out.textContent=display;
+ const box=document.getElementById('depositDateTimeError');
+ if(box){box.textContent=ok?'':'اختار تاريخ ووقت عملية دفع صحيح، ومش في المستقبل.';box.hidden=ok}
+ [f.deposit_day,f.deposit_month,f.deposit_year,f.deposit_hour,f.deposit_minute,f.deposit_ampm].forEach(el=>el.setAttribute('aria-invalid',ok?'false':'true'));
+ if(!ok&&focusIt){renderStep(4);f.deposit_day.focus()}return ok}
+initDepositDateTime();
+let uploadedLogoData='';
+function setUploadedLogo(data){uploadedLogoData=data||'';const form=document.getElementById('orderForm');
+ form.elements.logo_url.value=uploadedLogoData;
+ const img=document.getElementById('logoUploadPreview'),ph=document.getElementById('logoPlaceholder'),rm=document.getElementById('logoRemoveBtn');
+ if(img){img.src=uploadedLogoData;img.hidden=!uploadedLogoData}if(ph)ph.hidden=!!uploadedLogoData;if(rm)rm.hidden=!uploadedLogoData;
+ invalidatePreview()}
+function logoError(message){const box=document.getElementById('logoError');if(box){box.textContent=message||'';box.hidden=!message}}
+async function compressLogo(file){const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  if(!img.naturalWidth||!img.naturalHeight)throw new Error('bad image');
+  for(const size of[384,320,256,192,160]){for(const q of[.86,.74,.62,.5]){
+   const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+   const side=Math.min(img.naturalWidth,img.naturalHeight);
+   x.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+   let data=c.toDataURL('image/webp',q);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/png');
+   if(data.length<=18000)return data}}
+  throw new Error('logo too large')}finally{URL.revokeObjectURL(url)}}
+document.getElementById('logoUploadBtn').onclick=()=>document.getElementById('logoFile').click();
+document.getElementById('logoRemoveBtn').onclick=()=>{document.getElementById('logoFile').value='';logoError('');setUploadedLogo('')};
+document.getElementById('logoFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;
+ logoError('');
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)){logoError('اختار صورة شعار PNG أو JPG أو WebP.');e.target.value='';return}
+ if(file.size>8*1024*1024){logoError('صورة الشعار كبيرة. اختار صورة أقل من 8 ميجا.');e.target.value='';return}
+ try{setUploadedLogo(await compressLogo(file))}catch(err){logoError('معرفناش نجهز الشعار. جرّب صورة تانية أوضح وأصغر.');e.target.value=''}});
 function previewData(){const f=new FormData(document.getElementById('orderForm'));return{name:String(f.get('customer_name')||'اسم النشاط'),tagline:String(f.get('tagline')||'كل روابطنا في مكان واحد'),logo:String(f.get('logo_url')||''),primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg'),address:f.get('address'),hours:f.get('hours'),branches:orderBranchEditor.get()}}
 document.getElementById('previewBtn').onclick=()=>{const form=document.getElementById('orderForm');
 if(!validateCustomerPhone(true))return;
@@ -89,7 +158,7 @@ pv.innerHTML=(d.logo?`<canvas class="pvlogo" id="pvLogoCanvas" width="236" heigh
 +visible.map(b=>`<div class="pvbtn" style="background:${L.esc(d.primary)};border:2px solid ${L.esc(d.accent)}">${L.esc(b.label)}</div>`).join('')
 +(d.branches.length?'<h3>الفروع</h3>'+d.branches.map(b=>`<div class="pvbtn" style="background:#fff;color:#17251b;border:2px solid ${L.esc(d.accent)}"><b>${L.esc(b.name)}</b>${b.address?'<br><span>'+L.esc(b.address)+'</span>':''}${b.whatsapp?'<br><span dir="ltr">'+L.esc(b.whatsapp)+'</span>':''}</div>`).join(''):'')+(d.address?`<p>${L.esc(d.address)}</p>`:'')+(d.hours?`<p class="muted">${L.esc(d.hours)}</p>`:'')
 +'<p class="small muted">همزة وصل — كل روابطنا في مكان واحد</p>';
-if(d.logo){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const c=document.getElementById('pvLogoCanvas');if(c)c.getContext('2d').drawImage(img,0,0,236,236)};img.src=d.logo}
+if(d.logo){const img=new Image();if(!d.logo.startsWith('data:'))img.crossOrigin='anonymous';img.onload=()=>{const c=document.getElementById('pvLogoCanvas');if(c){const x=c.getContext('2d'),side=Math.min(img.naturalWidth,img.naturalHeight);x.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,236,236)}};img.src=d.logo}
 showStep(3)};
 
 const previewFrame=document.getElementById('previewFrame');
@@ -106,6 +175,7 @@ const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7
 const planTotal={basic:499,pro:999,vip:1999}[f.get('plan')]||499;const order={total_amount:planTotal,coupon_code:client_data.coupon_code,customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
 if(!validateCustomerPhone(true)){msg.className='notice err';msg.textContent=PHONE_ERROR;return}
 if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';renderStep(3);return}
+if(!validateDepositDateTime(true)){msg.className='notice err';msg.textContent='اختر تاريخ ووقت عملية الدفع صح من القوائم.';return}
 if(!validateDepositSender(true)){msg.className='notice err';msg.textContent=SENDER_ERROR;return}
 for(const n of['offer_start','offer_end']){const el=e.target.elements[n];if(el.value.trim()&&!L.parseDateDMY(el.value)){msg.className='notice err';msg.textContent='اكتب تاريخ العرض بصيغة 24 Dec 2026';el.focus();return}}
 if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';renderStep(4);return}
@@ -114,7 +184,7 @@ try{const saved=await L.rpc('link_create_order',{p_order:order});const id=saved.
 const adminUrl=new URL('admin.html#order='+encodeURIComponent(id),location.href).href;
 const planName={basic:'أساسية',pro:'احترافية',vip:'VIP'}[order.plan]||order.plan;
 const methodName=order.deposit_method==='vodafone_cash'?'فودافون كاش':'InstaPay';
-const text=['طلب جديد من همزة وصل','كود الطلب: '+code,'النشاط: '+order.customer_name,'الباقة: '+planName,'العربون: 200 جنيه','طريقة الدفع: '+methodName,'رقم/حساب المرسل: '+order.deposit_sender,'رقم العملية/وقت التحويل: '+order.deposit_reference,'رابط مراجعة بيانات العميل: '+adminUrl,'','من فضلك ارفق صورة إيصال العربون في محادثة الواتساب دي، ولو اللوجو ملف ابعته هنا كمان.'].join(String.fromCharCode(10));
+const text=['طلب جديد من همزة وصل','كود الطلب: '+code,'النشاط: '+order.customer_name,'الباقة: '+planName,'العربون: 200 جنيه','طريقة الدفع: '+methodName,'رقم/حساب المرسل: '+order.deposit_sender,'تاريخ ووقت عملية الدفع: '+order.deposit_reference,'رابط مراجعة بيانات العميل: '+adminUrl,'','من فضلك ارفق صورة إيصال العربون في محادثة الواتساب دي، ولو اللوجو ملف ابعته هنا كمان.'].join(String.fromCharCode(10));
 const wa='https://wa.me/201000783581?text='+encodeURIComponent(text);
 msg.className='notice ok';msg.textContent='اتحفظ الطلب بكود '+code+'. افتح الواتساب وارفق صورة إيصال العربون في نفس المحادثة.';
 document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+wa+'">فتح واتساب وإرفاق الإيصال</a>';
@@ -136,7 +206,11 @@ function arabicOrderError(err){const m=String(err&&err.message||err||'');
  if(/deposit amount/i.test(m))return 'العربون لازم يكون 200 جنيه بالضبط.';
  if(/deposit method/i.test(m))return 'اختر طريقة دفع العربون.';
  if(/deposit sender/i.test(m))return 'رقم أو حساب مرسل العربون ناقص. اكتبه كاملًا.';
- if(/deposit reference/i.test(m))return 'اكتب رقم عملية التحويل أو وقت التحويل.';
+ if(/deposit reference/i.test(m))return 'اختر تاريخ ووقت عملية الدفع من القوائم.';
+ if(/invalid order payload|payload/i.test(m))return 'بيانات الطلب كبيرة. صغّر الشعار أو قلّل الفروع وحاول تاني.';
+ if(/invalid total/i.test(m))return 'قيمة الباقة غير صحيحة. حدّث الصفحة وحاول تاني.';
+ if(/failed to fetch|network|load failed/i.test(m))return 'الاتصال انقطع أثناء الحفظ. اتأكد من النت وحاول تاني، بياناتك موجودة.';
+ if(/could not find the function|function .* does not exist|schema cache/i.test(m))return 'خدمة الحفظ بتتحدث دلوقتي. حدّث الصفحة وحاول بعد دقيقة.';
  if(/deposit confirmation/i.test(m))return 'علّم على تأكيد تحويل العربون وإرفاق الإيصال.';
  if(/too many orders|already pending/i.test(m))return 'في طلب قريب بنفس الرقم أو الرابط. استنى شوية أو كلمنا واتساب.';
  if(/coupon/i.test(m))return 'الكوبون غير صالح أو منتهي أو لا يناسب الباقة.';
@@ -151,7 +225,7 @@ function validStep(n){
   if(el.name==='phone'){if(!validateCustomerPhone(true))return false;continue}
   if(el.name==='deposit_sender'){if(!validateDepositSender(true))return false;continue}
   let bad=el.type==='checkbox'?!el.checked:!String(el.value||'').trim();
-  if(el.name==='deposit_reference'&&String(el.value||'').trim().length<3)bad=true;
+  if(el.name==='deposit_reference'&&!validateDepositDateTime(false))return false;
   el.setCustomValidity(bad?'املأ الخانة دي قبل ما تكمل.':'');
   if(bad){const det=el.closest('details');if(det)det.open=true;el.focus();el.reportValidity();return false}}
  return true}

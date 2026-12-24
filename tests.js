@@ -94,7 +94,7 @@ const phoneGateTests=(function domPhoneGates(){
   querySelectorAll(){return this._required||[]}}
  const byId={};const mk=(id,tag)=>{const e=new El(tag);e.id=id;byId[id]=e;return e};
  ['templates','orderTemplate','orderButtons','previewBtn','previewFrame','pagePreview','previewShield','editPreviewBtn',
-  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle']
+  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle','depositDateTimeValue','depositDateTimeError','logoUploadBtn','logoRemoveBtn','logoFile','logoUploadPreview','logoPlaceholder','logoError']
   .forEach(id=>mk(id));
  byId.orderSubmit.disabled=true;byId.phoneError.hidden=true;byId.depositSenderError.hidden=true;
  const form=mk('orderForm','form');form.elements={};
@@ -103,7 +103,8 @@ const phoneGateTests=(function domPhoneGates(){
  const phone=field('phone','0100','tel');
  ['requested_slug','logo_url','tagline','address','hours','call','menu','facebook','instagram','location','review',
   'instapay','wallet','notes','coupon_code','branches','offer_text','offer_start','offer_end',
-  'order_status','custom_domain','short_slug','deposit_reference'].forEach(n=>field(n));
+  'order_status','custom_domain','short_slug','deposit_reference','deposit_ref_code','logo_url'].forEach(n=>field(n));
+ ['deposit_day','deposit_month','deposit_year','deposit_hour','deposit_minute','deposit_ampm'].forEach(n=>field(n,'','select'));
  field('primary','#0e7c3e','color');field('accent','#c9a227','color');field('bg','#f4faf2','color');
  field('trial_requested','yes','select');field('appointments_enabled','no','select');
  field('deposit_amount','200','hidden');field('deposit_method','','select');
@@ -156,7 +157,7 @@ const phoneGateTests=(function domPhoneGates(){
   phone.value='01012345678';next2.onclick();byId.previewBtn.onclick();byId.confirmPreviewBtn.onclick();
   assert.strictEqual(visibleStep(),4,'confirmed preview reaches deposit');
   form.elements.deposit_method.value='vodafone_cash';sender.value='0100';
-  form.elements.deposit_reference.value='123456';confirmed.checked=true;
+  form.elements.deposit_ref_code.value='123456';(form.elements.deposit_ref_code._listeners.change||[]).forEach(fn=>fn());confirmed.checked=true;assert.ok(/\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{1,2}:\d{2} (AM|PM) \| Ref: 123456/.test(form.elements.deposit_reference.value),'deposit datetime dropdowns combine into reference: '+form.elements.deposit_reference.value);
   next5.onclick();
   assert.strictEqual(visibleStep(),4,'deposit next blocked for incomplete Vodafone sender');
   assert.ok(!byId.depositSenderError.hidden&&byId.depositSenderError.textContent.includes('فودافون'),'Arabic sender error shown');
@@ -197,3 +198,10 @@ for(const html of[index,admin,profile])assert.ok(html.includes('placeholder="24 
 assert.ok(!index.includes('منتجات الكتالوج')&&!admin.includes('كتالوج منتجات')&&index.includes('رابط المنيو الإلكتروني')&&index.includes('مش هتحتاج تدخل المنتجات واحدة واحدة'),'menu link only, no manual catalog entry');
 assert.ok(profile.includes("if(L.safeUrl(d.menu||d.menu_url))return''"),'menu link hides duplicated catalog');
 console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides');
+
+assert.ok(index.includes('name="deposit_day"')&&index.includes('name="deposit_month"')&&index.includes('name="deposit_ampm"')&&index.includes('تاريخ ووقت عملية الدفع'),'deposit datetime dropdowns');
+assert.ok(index.includes('id="logoUploadBtn">ارفع الشعار')&&index.includes('accept="image/png,image/jpeg,image/webp"')&&index.includes('compressLogo')&&index.includes('logoRemoveBtn'),'logo upload button/preview/remove');
+assert.ok(admin.includes("startsWith('data:image/')")&&admin.includes("$('logoPreview').src=logoData"),'admin uses uploaded logo');
+assert.ok(css.includes('.field-error{display:block')&&css.includes('overflow-wrap:anywhere')&&css.includes('.datetime-grid')&&css.includes('.logo-slot'),'inline error/datetime/logo CSS');
+for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1151')&&html.includes('assets/style.css?v=20261224-1151'),'cache-busting version');
+assert.ok(index.includes('invalid order payload')&&index.includes('failed to fetch'),'exact Arabic save errors');
