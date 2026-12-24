@@ -161,3 +161,21 @@ button:disabled,.btn:disabled{border-color:var(--gold-border)!important}
 @media(prefers-color-scheme:dark){body{background:linear-gradient(165deg,#06251a,#0d2b1f)}.buttonrow button,.qty button,.date-picker-btn,.seg,.seg button{background:#123f2e;color:#fff}.seg button.on{background:#007a4d;color:#fff}}
 body.dark .buttonrow button,body.dark .qty button,body.dark .date-picker-btn,body.dark .seg,body.dark .seg button{background:#123f2e;color:#fff}
 body.dark .seg button.on{background:#007a4d;color:#fff}
+
+
+/* Inline errors, deposit datetime dropdowns, logo upload */
+label .field-error,.field-error{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 0;padding:10px 12px;border-radius:12px;line-height:1.55;white-space:normal;overflow-wrap:anywhere;word-break:normal;clear:both}
+.field-error[hidden]{display:none!important}
+.deposit-datetime{border:2px solid var(--gold-border);border-radius:18px;padding:14px;margin:14px 0;min-inline-size:0;background:var(--surface,#fff);color:var(--surface-ink,#123126)}
+.deposit-datetime legend{font-weight:900;padding:0 8px}
+.datetime-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.datetime-grid label{margin:0;font-size:14px}
+.datetime-grid select{width:100%;min-height:56px;font-size:17px;text-align:center;border:2px solid var(--gold-border)!important}
+.deposit-datetime-value{font-weight:900;text-align:center;margin:12px 0 0;font-size:18px}
+.logo-upload-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo-slot{width:118px;height:118px;flex:0 0 118px;border:3px solid var(--gold-border);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;color:#063d2a;font-weight:900;text-align:center}
+.logo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-slot img[hidden],.logo-slot span[hidden]{display:none!important}
+.logo-upload-actions{flex:1 1 180px;display:grid;gap:10px}
+.logo-upload-actions .btn{width:100%}
+@media(max-width:390px){.datetime-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.logo-slot{width:104px;height:104px;flex-basis:104px}}
