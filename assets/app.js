@@ -12,28 +12,312 @@ function publicBase(){const c=global.LINK_PLATFORM_CONFIG||{};if(c.publicBaseUrl
 function stableProfileUrl(slug,base){return (base||publicBase())+'profile.html?slug='+encodeURIComponent(slugify(slug))}
 function defaultButtons(){return BUTTON_DEFS.map(([key,label])=>({key,label,visible:true}))}
 function moveButton(buttons,index,dir){const a=buttons.slice();const j=index+dir;if(index<0||j<0||index>=a.length||j>=a.length)return a;[a[index],a[j]]=[a[j],a[index]];return a}
+function isoDay(offsetDays){const d=new Date();d.setDate(d.getDate()+(offsetDays||0));return d.toISOString().slice(0,10)}
 function demoProfile(){return{slug:'demo',business_name:'صفحة تجريبية — Demo',template:'shop',plan:'pro',status:'active',
  colors:{primary:'#0e7c3e',accent:'#c9a227',bg:'#f4faf2'},logo_url:'',
- data:{tagline:'دي صفحة تجريبية لعرض الشكل فقط، مش بيانات عميل حقيقي.',whatsapp:'',call:'',menu:'',facebook:'',instagram:'',location:'',review:'',instapay:'',wallet:'',address:'',hours:'',order_status:''},
- buttons:defaultButtons().map(b=>({...b,visible:['menu','whatsapp','location','review'].includes(b.key)}))}}
+ data:{tagline:'دي صفحة تجريبية لعرض الشكل فقط، مش بيانات عميل حقيقي.',tagline_en:'A demo page showing the layout only — not a real client.',
+ whatsapp:'',call:'',menu:'',facebook:'',instagram:'',location:'',review:'',instapay:'',wallet:'',address:'',hours:'',order_status:'',
+ status_enabled:true,appointment_enabled:true,currency:'EGP',
+ appointment_services:[{name:'استشارة',name_en:'Consultation'},{name:'حجز خدمة',name_en:'Service booking'}],
+ branches:[{id:'main',name:'الفرع الرئيسي',name_en:'Main branch',address:'عنوان تجريبي',hours:'يوميًا 10 صباحًا – 10 مساءً'},
+           {id:'branch-2',name:'فرع تجريبي تاني',name_en:'Second demo branch',address:'عنوان تجريبي آخر',hours:'يوميًا 11 صباحًا – 11 مساءً'}],
+ offers:[{id:'demo-offer',title:'عرض تجريبي مؤقت',title_en:'Temporary demo offer',description:'مثال على عرض بيظهر ويختفي حسب التاريخ.',description_en:'An example offer shown only within its dates.',starts_at:isoDay(-1),ends_at:isoDay(14)}],
+ catalog:[{id:'demo-1',name:'منتج تجريبي 1',name_en:'Demo product 1',description:'وصف قصير للمنتج',price:100,available:true},
+          {id:'demo-2',name:'منتج تجريبي 2',name_en:'Demo product 2',description:'وصف قصير للمنتج',price:150,old_price:180,available:true},
+          {id:'demo-3',name:'منتج تجريبي 3',name_en:'Demo product 3',description:'مثال على منتج غير متاح',price:200,available:false}]},
+ buttons:defaultButtons().map(b=>({...b,visible:['menu','whatsapp','location','review','order_status'].includes(b.key)}))}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function safeUrl(v){v=String(v||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v)||/^tel:/i.test(v))return v;return'https://'+v}
+function safeUrl(v){v=String(v||'').trim();if(!v)return'';
+ if(/^(javascript|data|vbscript):/i.test(v))return'';
+ if(/^https?:\/\//i.test(v)||/^tel:/i.test(v)||/^mailto:/i.test(v))return v;
+ if(/^[^\s]+\.[^\s]+/.test(v))return'https://'+v;return''}
+function safeImageUrl(v){v=String(v||'').trim();if(!v)return'';
+ if(/^data:image\/(png|jpe?g|webp|gif|svg\+xml);/i.test(v))return v;return safeUrl(v)}
 function digits(v){return String(v||'').replace(/\D/g,'')}
 function waLink(phone){let d=digits(phone);if(d.startsWith('0'))d='20'+d.slice(1);return d?'https://wa.me/'+d:''}
+function waLinkText(phone,text){const base=waLink(phone);return base?base+(text?'?text='+encodeURIComponent(text):''):''}
+function telLink(phone){const d=digits(phone);return d?'tel:'+(String(phone).trim().startsWith('+')?'+':'')+d:''}
+
+/* ---------- campaign source (?src=) ---------- */
+function cleanSource(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}
+function campaignSource(search){
+ let src='';
+ try{const q=new URLSearchParams(search!=null?search:(typeof location!=='undefined'?location.search:''));
+  src=cleanSource(q.get('src')||q.get('utm_source')||q.get('ref')||'')}catch(e){}
+ if(!src&&typeof sessionStorage!=='undefined'){try{src=cleanSource(sessionStorage.getItem('hamzat_src')||'')}catch(e){}}
+ if(src&&typeof sessionStorage!=='undefined'){try{sessionStorage.setItem('hamzat_src',src)}catch(e){}}
+ return src}
+function withSource(url,src){if(!url||!src)return url||'';
+ return url+(url.includes('?')?'&':'?')+'src='+encodeURIComponent(src)}
+
+/* ---------- language / theme (auto + manual toggle) ---------- */
+const PUBLIC_I18N={
+ ar:{langName:'العربية',themeAuto:'تلقائي',themeLight:'فاتح',themeDark:'داكن',home:'همزة وصل',terms:'الشروط',privacy:'الخصوصية',
+  orderStatus:'متابعة الطلب',monthlyReport:'التقرير الشهري',demoBadge:'Demo — صفحة تجريبية',trialBadge:'نسخة تجريبية',
+  trialWatermark:'نسخة تجريبية — همزة وصل',pausedTitle:'الصفحة متوقفة مؤقتًا',
+  pausedBody:'أهلًا بيك. الصفحة دي متوقفة مؤقتًا دلوقتي، وهنرجع قريب إن شاء الله. شكرًا لتفهمك.',
+  notFoundTitle:'الصفحة غير موجودة أو غير مفعّلة',notFoundBody:'اتأكد من الرابط أو تواصل مع صاحب النشاط.',
+  noLinks:'لسه مفيش روابط مفعّلة في الصفحة دي.',qrHint:'امسح QR أو قرّب موبايلك من NFC للوصول لنفس الصفحة دائمًا.',
+  branches:'الفروع',chooseBranch:'اختر الفرع',branchPage:'صفحة الفرع',allBranches:'كل الفروع',
+  offers:'عروض مؤقتة',offerEnds:'ينتهي في',offerToday:'آخر يوم النهاردة',offerDays:'باقي {n} يوم',orderOffer:'اطلب العرض واتساب',
+  catalog:'الكتالوج',orderWhatsApp:'اطلب واتساب',unavailable:'غير متاح حاليًا',priceOnRequest:'السعر عند الطلب',
+  selectedTotal:'إجمالي المختار',orderAll:'اطلب المختار كله واتساب',noWhatsApp:'رقم واتساب النشاط غير مضاف في الصفحة دي لسه.',
+  appointment:'طلب حجز موعد',apptName:'الاسم',apptPhone:'رقم الموبايل / واتساب',apptService:'الخدمة',apptBranch:'الفرع',
+  apptDate:'التاريخ المفضل',apptTime:'الوقت المفضل',apptNotes:'ملاحظات (اختياري)',apptSubmit:'إرسال طلب الحجز',
+  apptSending:'جاري إرسال طلب الحجز…',apptSaved:'تم استلام طلب الحجز. النشاط هيتواصل معاك للتأكيد.',
+  apptCode:'كود الطلب',apptFailed:'تعذر حفظ طلب الحجز إلكترونيًا دلوقتي. بياناتك لسه موجودة — ابعتها واتساب عشان ما تضيعش.',
+  apptWhatsApp:'إرسال طلب الحجز واتساب',apptInvalid:'راجع الاسم ورقم الموبايل والتاريخ قبل الإرسال.',
+  reviewGoogle:'قيّمنا على Google ⭐',menu:'المنيو الإلكتروني',capmoneyStatus:'متابعة طلبك',
+  walletCopied:'تم نسخ رقم المحفظة ✓',currency:'جنيه'},
+ en:{langName:'English',themeAuto:'Auto',themeLight:'Light',themeDark:'Dark',home:'Hamzat Wasl',terms:'Terms',privacy:'Privacy',
+  orderStatus:'Track your order',monthlyReport:'Monthly report',demoBadge:'Demo page',trialBadge:'Trial',
+  trialWatermark:'Trial — Hamzat Wasl',pausedTitle:'This page is temporarily paused',
+  pausedBody:'Hello, and thanks for stopping by. This page is paused for now and will be back soon.',
+  notFoundTitle:'Page not found or not active',notFoundBody:'Check the link or contact the business.',
+  noLinks:'No links are active on this page yet.',qrHint:'Scan the QR code or tap NFC to reach this same page, always.',
+  branches:'Branches',chooseBranch:'Choose a branch',branchPage:'Branch page',allBranches:'All branches',
+  offers:'Limited-time offers',offerEnds:'Ends',offerToday:'Last day today',offerDays:'{n} days left',orderOffer:'Order this offer on WhatsApp',
+  catalog:'Catalog',orderWhatsApp:'Order on WhatsApp',unavailable:'Currently unavailable',priceOnRequest:'Price on request',
+  selectedTotal:'Selected total',orderAll:'Order selected items on WhatsApp',noWhatsApp:'This business has not added a WhatsApp number yet.',
+  appointment:'Book an appointment',apptName:'Name',apptPhone:'Mobile / WhatsApp number',apptService:'Service',apptBranch:'Branch',
+  apptDate:'Preferred date',apptTime:'Preferred time',apptNotes:'Notes (optional)',apptSubmit:'Send booking request',
+  apptSending:'Sending your booking request…',apptSaved:'Your booking request was received. The business will contact you to confirm.',
+  apptCode:'Request code',apptFailed:'We could not save the booking online right now. Your details are still here — send them on WhatsApp so nothing is lost.',
+  apptWhatsApp:'Send booking request on WhatsApp',apptInvalid:'Please check your name, mobile number and date before sending.',
+  reviewGoogle:'Review us on Google ⭐',menu:'Electronic menu',capmoneyStatus:'Track your order',
+  walletCopied:'Wallet number copied ✓',currency:'EGP'}};
+const BUTTON_LABELS_EN={menu:'Electronic menu',whatsapp:'WhatsApp',call:'Call us',facebook:'Facebook',instagram:'Instagram',
+ location:'Location',review:'Review us on Google ⭐',instapay:'InstaPay',wallet:'Copy wallet number',order_status:'Track your order',
+ capmoney:'Track your order',website:'Website',tiktok:'TikTok',youtube:'YouTube',telegram:'Telegram',email:'Email'};
+function t(lang,key){const d=PUBLIC_I18N[lang]||PUBLIC_I18N.ar;return d[key]||PUBLIC_I18N.ar[key]||key}
+function storedPref(key){try{return localStorage.getItem(key)||''}catch(e){return''}}
+function savePref(key,val){try{localStorage.setItem(key,val)}catch(e){}}
+function resolveLang(search){let lang='';
+ try{lang=new URLSearchParams(search!=null?search:(typeof location!=='undefined'?location.search:'')).get('lang')||''}catch(e){}
+ lang=String(lang||storedPref('hamzat_lang')||'ar').toLowerCase();
+ return lang.startsWith('en')?'en':'ar'}
+function resolveThemePref(search){let pref='';
+ try{pref=new URLSearchParams(search!=null?search:(typeof location!=='undefined'?location.search:'')).get('theme')||''}catch(e){}
+ pref=String(pref||storedPref('hamzat_theme')||'auto').toLowerCase();
+ return['auto','light','dark'].includes(pref)?pref:'auto'}
+function effectiveTheme(pref){if(pref==='light'||pref==='dark')return pref;
+ if(typeof matchMedia!=='undefined'&&matchMedia('(prefers-color-scheme: dark)').matches)return'dark';return'light'}
+function applyChrome(lang,themePref){
+ if(typeof document==='undefined')return effectiveTheme(themePref);
+ const theme=effectiveTheme(themePref);
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+ document.documentElement.dataset.theme=theme;document.documentElement.dataset.themePref=themePref;
+ document.documentElement.style.colorScheme=theme;
+ savePref('hamzat_lang',lang);savePref('hamzat_theme',themePref);
+ return theme}
+function chromeHtml(lang,themePref){
+ const seg=(group,items,active)=>'<div class="seg" role="group" aria-label="'+group+'">'+items.map(([v,label])=>
+  '<button type="button" data-chrome="'+group+'" data-value="'+v+'" aria-pressed="'+(v===active)+'" class="'+(v===active?'on':'')+'">'+esc(label)+'</button>').join('')+'</div>';
+ return '<div class="chrome-bar no-print">'+seg('lang',[['ar','عربي'],['en','EN']],lang)
+  +seg('theme',[['auto',t(lang,'themeAuto')],['light',t(lang,'themeLight')],['dark',t(lang,'themeDark')]],themePref)+'</div>'}
+function ensurePublicStyles(){
+ if(typeof document==='undefined'||document.getElementById('hamzat-public-css'))return;
+ const s=document.createElement('style');s.id='hamzat-public-css';s.textContent=PUBLIC_CSS;document.head.appendChild(s)}
+const PUBLIC_CSS=[
+'.chrome-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:4px 0 2px}',
+'.seg{display:inline-flex;border:2px solid #c9a227;border-radius:999px;overflow:hidden;background:#fff}',
+'.seg button{min-width:52px;min-height:48px;padding:8px 14px;border:0;background:transparent;color:#17251b;font-weight:800;font-size:15px;cursor:pointer}',
+'.seg button.on{background:#0e7c3e;color:#fff}',
+'button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c9a227;outline-offset:2px}',
+'.trial-wrap{position:relative;overflow:hidden}',
+'.trial-watermark{position:absolute;inset:-30% -10%;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-24deg);font-size:clamp(26px,8vw,40px);font-weight:900;line-height:2.4;color:rgba(14,124,62,.16);pointer-events:none;z-index:2;white-space:pre-line}',
+'.trial-wrap>*{position:relative;z-index:1}.trial-wrap>.trial-watermark{z-index:2}',
+'.linkbtn.review-btn{background:linear-gradient(145deg,#c9a227,#a8841a);color:#fff}',
+'.linkbtn .sub{display:block;font-size:13px;font-weight:700;opacity:.92}',
+'.section-title{margin:22px 0 6px;font-size:21px}',
+'.offer-card{border:2px dashed #c9a227;border-radius:16px;padding:14px;margin:10px 0;text-align:start;background:#fffdf4}',
+'.offer-card img,.product-card img{width:100%;height:150px;object-fit:cover;border-radius:12px}',
+'.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:10px}',
+'.product-card{border:1.5px solid #d8e6da;border-radius:16px;padding:12px;text-align:start;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:0}',
+'.product-card h3{margin:2px 0;font-size:17px;overflow-wrap:anywhere}.product-card p{margin:0}',
+'.old-price{text-decoration:line-through;opacity:.65;margin-inline-start:6px}',
+'.qty{display:flex;align-items:center;gap:8px;margin-top:auto}',
+'.qty button{width:48px;height:48px;flex:0 0 48px;border-radius:12px;border:2px solid #c9a227;background:#fff;color:#17251b;font-size:22px;font-weight:900;cursor:pointer}',
+'.qty output{min-width:34px;text-align:center;font-weight:900;font-size:18px}',
+'.product-card .btn,.offer-card .btn{width:100%}',
+'.branch-card{border:1.5px solid #d8e6da;border-radius:16px;padding:12px;margin:10px 0;text-align:start;background:#fff}',
+'.branch-card .row .btn{flex:1 1 120px}',
+'details.branch-all summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;padding:6px 2px}',
+'.form-grid{text-align:start}.form-grid .btn{width:100%;margin-top:14px}',
+'.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}',
+'table.report{width:100%;border-collapse:collapse;min-width:300px}',
+'table.report th,table.report td{padding:10px;border-bottom:1px solid #d8e6da;text-align:start;overflow-wrap:anywhere}',
+'table.report th{background:#eef7ee}',
+'.bar-row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;gap:8px;align-items:center;margin:6px 0}',
+'.bar-track{height:16px;border-radius:999px;background:#e3efe4;overflow:hidden}',
+'.bar-fill{height:100%;background:linear-gradient(90deg,#0e7c3e,#c9a227);border-radius:999px}',
+'.steps{display:grid;gap:0;margin:16px 0;text-align:start}',
+'.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;position:relative}',
+'.step .dot{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:2px solid #c9a227;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;color:#5d6d61}',
+'.step.done .dot{background:#0e7c3e;color:#fff}.step.now .dot{background:#c9a227;color:#fff}',
+'.step.bad .dot{background:#b01e28;color:#fff;border-color:#b01e28}',
+'.step .when{font-size:13px}',
+'html[data-theme="dark"] body{background:#0b1510;color:#eef7ee}',
+'html[data-theme="dark"] .profile{background:#0b1510}',
+'html[data-theme="dark"] .card{background:#122019;color:#eef7ee;border-color:#c9a227}',
+'html[data-theme="dark"] .muted,html[data-theme="dark"] footer{color:#b7c9bb}',
+'html[data-theme="dark"] a{color:#7fd6a4}',
+'html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0e1a13;color:#eef7ee;border-color:#3c5a45}',
+'html[data-theme="dark"] .linkbtn.light{background:#1a2c20;color:#eef7ee}',
+'html[data-theme="dark"] .btn.secondary{background:#1a2c20;color:#a9e8c0}',
+'html[data-theme="dark"] .notice{background:#2a2410;color:#f5ead0}',
+'html[data-theme="dark"] .notice.ok{background:#12301d;color:#d8f3df}',
+'html[data-theme="dark"] .notice.err{background:#3a1518;color:#f6d7d9}',
+'html[data-theme="dark"] .seg{background:#122019}html[data-theme="dark"] .seg button{color:#eef7ee}',
+'html[data-theme="dark"] .seg button.on{background:#0e7c3e;color:#fff}',
+'html[data-theme="dark"] .offer-card{background:#1d2412}',
+'html[data-theme="dark"] .product-card,html[data-theme="dark"] .branch-card{background:#16261b;border-color:#33503c}',
+'html[data-theme="dark"] .qty button{background:#1a2c20;color:#eef7ee}',
+'html[data-theme="dark"] .stat{background:#16261b}',
+'html[data-theme="dark"] table.report th{background:#16261b}',
+'html[data-theme="dark"] table.report th,html[data-theme="dark"] table.report td{border-color:#33503c}',
+'html[data-theme="dark"] .bar-track{background:#24382a}',
+'html[data-theme="dark"] .step .dot{background:#16261b;color:#b7c9bb}',
+'html[data-theme="dark"] .stable{background:#16261b}',
+'@media(max-width:390px){.seg button{min-width:48px;padding:8px 10px}.chrome-bar{gap:8px}}',
+'@media print{.no-print,.chrome-bar{display:none!important}body{background:#fff!important;color:#000!important}',
+'.card{box-shadow:none!important;border-color:#999!important;background:#fff!important;color:#000!important}',
+'.muted,footer{color:#333!important}a{color:#000!important;text-decoration:none}}'
+].join('\n');
+
+/* ---------- profile data shapes (tolerant: top-level or data.*) ---------- */
+function profileData(p){return Object.assign({},p||{},(p&&p.data)||{})}
+function field(p,names){const d=profileData(p);for(const n of names){if(d[n]!=null&&d[n]!=='')return d[n]}return''}
+function asArray(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.values(v);return[]}
+function isTrialProfile(p){const d=profileData(p);
+ if(['trial','trialing'].includes(String(p&&p.status||'').toLowerCase()))return true;
+ if(String(p&&p.plan||'').toLowerCase()==='trial')return true;
+ if(d.trial===true||d.is_trial===true||d.trial_mode===true)return true;
+ const until=d.trial_until||d.trial_ends_at||d.trial_end||'';
+ return !!(until&&new Date(until).getTime()>Date.now())}
+function isPausedProfile(p){const d=profileData(p);
+ if(['paused','disabled','suspended','pending'].includes(String(p&&p.status||'').toLowerCase()))return true;
+ return d.paused===true||d.is_paused===true||d.page_paused===true}
+function branchesOf(p){return asArray(field(p,['branches'])).filter(b=>b&&typeof b==='object')}
+function catalogOf(p){return asArray(field(p,['catalog','products','catalog_items','items']))
+ .filter(x=>x&&typeof x==='object'&&(x.name||x.title))}
+function servicesOf(p){return asArray(field(p,['appointment_services','services','booking_services']))
+ .map(s=>typeof s==='string'?{name:s}:s).filter(s=>s&&(s.name||s.title))}
+function offerWindow(o){const start=o.starts_at||o.start_date||o.from||'';const end=o.ends_at||o.end_date||o.until||o.to||'';
+ const parse=(v,endOfDay)=>{if(!v)return null;const s=String(v);
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(s)?new Date(s+'T'+(endOfDay?'23:59:59':'00:00:00')):new Date(s);
+  return isNaN(d)?null:d};
+ return{start:parse(start,false),end:parse(end,true),startRaw:start,endRaw:end}}
+function activeOffers(p,now){const at=now?new Date(now):new Date();
+ return asArray(field(p,['offers','temporary_offers','promotions']))
+  .filter(o=>o&&typeof o==='object'&&(o.title||o.name)&&o.active!==false&&o.visible!==false)
+  .map(o=>({offer:o,...offerWindow(o)}))
+  .filter(x=>(!x.start||x.start<=at)&&(!x.end||x.end>=at))
+  .sort((a,b)=>(a.end?a.end.getTime():Infinity)-(b.end?b.end.getTime():Infinity))
+  .map(x=>x.offer)}
+function localized(obj,base,lang){if(!obj)return'';
+ if(lang==='en'&&obj[base+'_en'])return obj[base+'_en'];
+ return obj[base]||obj[base+'_ar']||''}
+function formatPrice(v,lang,currency){const n=Number(v);
+ if(v===''||v==null||isNaN(n))return'';
+ const num=n.toLocaleString(lang==='en'?'en-US':'ar-EG',{maximumFractionDigits:2});
+ return num+' '+(currency&&currency!=='EGP'?currency:t(lang,'currency'))}
+function formatDate(v,lang){if(!v)return'';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v))?v+'T12:00:00':v);
+ if(isNaN(d))return String(v);
+ try{return d.toLocaleDateString(lang==='en'?'en-GB':'ar-EG',{year:'numeric',month:'short',day:'numeric'})}catch(e){return d.toISOString().slice(0,10)}}
+function formatDateTime(v,lang){if(!v)return'';const d=new Date(v);if(isNaN(d))return String(v);
+ try{return d.toLocaleString(lang==='en'?'en-GB':'ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+ catch(e){return d.toISOString().slice(0,16).replace('T',' ')}}
+
+/* ---------- order status / report helpers ---------- */
+const ORDER_STATUS={
+ pending:{step:0,ar:'بانتظار المراجعة',en:'Pending review'},
+ received:{step:0,ar:'تم استلام الطلب',en:'Order received'},
+ new:{step:0,ar:'طلب جديد',en:'New order'},
+ paid:{step:1,ar:'تم تأكيد الدفع / العربون',en:'Payment / deposit confirmed'},
+ confirmed:{step:1,ar:'تم تأكيد الطلب',en:'Order confirmed'},
+ preparing:{step:1,ar:'جاري التجهيز',en:'Being prepared'},
+ on_way:{step:2,ar:'في الطريق إليك',en:'On its way'},
+ shipped:{step:2,ar:'تم الشحن',en:'Shipped'},
+ activated:{step:2,ar:'تم التفعيل',en:'Activated'},
+ delivered:{step:2,ar:'تم التسليم',en:'Delivered'},
+ completed:{step:2,ar:'مكتمل',en:'Completed'},
+ rejected:{step:-1,ar:'لم يتم قبول الطلب',en:'Order not accepted'},
+ cancelled:{step:-1,ar:'تم إلغاء الطلب',en:'Order cancelled'},
+ canceled:{step:-1,ar:'تم إلغاء الطلب',en:'Order cancelled'}};
+function orderStatusMeta(status,lang){const key=String(status||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+ const m=ORDER_STATUS[key];
+ if(!m)return{key,step:0,label:status?String(status):(lang==='en'?'Unknown status':'حالة غير معروفة')};
+ return{key,step:m.step,label:lang==='en'?m.en:m.ar}}
+function monthKey(d){const x=d?new Date(d):new Date();
+ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+function monthRange(month){const m=/^(\d{4})-(\d{2})$/.exec(String(month||''));
+ const now=new Date();const y=m?+m[1]:now.getFullYear(),mo=m?+m[2]-1:now.getMonth();
+ const start=new Date(y,mo,1),end=new Date(y,mo+1,1);
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ return{month:iso(start).slice(0,7),start:iso(start),end:iso(end)}}
+function csvCell(v){let s=String(v??'');
+ if(/^[=+\-@\t\r]/.test(s))s="'"+s; /* spreadsheet formula-injection guard */
+ return '"'+s.replace(/"/g,'""')+'"'}
+function buildCsv(rows){return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'}
+function downloadText(filename,text,mime){
+ const blob=new Blob([text],{type:(mime||'text/plain')+';charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- RPC ---------- */
 async function rpc(name,args){const c=global.LINK_PLATFORM_CONFIG||{};if(!c.supabaseUrl||!c.supabaseAnonKey)throw new Error('Supabase غير مضبوط');
  const r=await fetch(c.supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  const t=await r.text();let data=null;try{data=t?JSON.parse(t):null}catch(e){data=t}
- if(!r.ok)throw new Error((data&&data.message)||('HTTP '+r.status));return data}
+ if(!r.ok){const err=new Error((data&&data.message)||('HTTP '+r.status));
+  err.status=r.status;err.code=(data&&data.code)||'';err.rpcName=name;throw err}
+ return data}
+function rpcMissing(err){return !!err&&(err.status===404||err.code==='PGRST202'||
+ /could not find the function|function .* does not exist|schema cache/i.test(String(err.message||'')))}
+/* Try documented RPC signature variants; fall through ONLY when the function
+   itself is not deployed, never on a validation/auth error (no retry storms,
+   no password guessing across signatures). */
+async function rpcFirst(calls){let lastErr=null;
+ for(const [name,args] of calls){try{return await rpc(name,args)}
+  catch(e){lastErr=e;if(!rpcMissing(e))throw e}}
+ throw lastErr||new Error('RPC unavailable')}
 const LS='linkplatform_v1_';
 function localProfiles(){try{return JSON.parse(localStorage.getItem(LS+'profiles')||'{}')}catch(e){return{}}}
 function saveLocalProfile(p,password){const all=localProfiles();const old=all[p.slug];
  if(old&&password&&old._demoPassword&&old._demoPassword!==password)throw new Error('كلمة سر التعديل غير صحيحة');
  all[p.slug]={...p,_demoPassword:password||old?._demoPassword||''};localStorage.setItem(LS+'profiles',JSON.stringify(all));return p}
 function localProfile(slug){const p=localProfiles()[slug];if(!p)return null;const{_demoPassword,...pub}=p;return pub}
-function localEvent(slug,type,key){const k=LS+'events';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({slug,type,key,at:Date.now()});localStorage.setItem(k,JSON.stringify(a.slice(-5000)))}
-function localStats(slug){const a=JSON.parse(localStorage.getItem(LS+'events')||'[]').filter(e=>e.slug===slug);
+function verifyLocalProfile(slug,password){const p=localProfiles()[slug];
+ if(!p)return false;if(!p._demoPassword)return true;return p._demoPassword===password}
+function localEvent(slug,type,key,meta){try{const k=LS+'events';
+ const a=JSON.parse(localStorage.getItem(k)||'[]');
+ a.push({slug,type,key,src:cleanSource(meta&&meta.src),detail:(meta&&meta.detail)||'',at:Date.now()});
+ localStorage.setItem(k,JSON.stringify(a.slice(-5000)))}catch(e){}}
+function localEvents(slug){try{return JSON.parse(localStorage.getItem(LS+'events')||'[]').filter(e=>e.slug===slug)}catch(e){return[]}}
+function localStats(slug){const a=localEvents(slug);
  const by={};a.filter(e=>e.type==='click'&&e.key).forEach(e=>by[e.key]=(by[e.key]||0)+1);
  return{views:a.filter(e=>e.type==='view').length,clicks:a.filter(e=>e.type==='click').length,by_button:by}}
+function localMonthlyReport(slug,month){const range=monthRange(month);
+ const start=new Date(range.start+'T00:00:00').getTime(),end=new Date(range.end+'T00:00:00').getTime();
+ const a=localEvents(slug).filter(e=>e.at>=start&&e.at<end);
+ const byButton={},bySource={},byDay={};
+ a.forEach(e=>{const day=new Date(e.at).toISOString().slice(0,10);
+  byDay[day]=byDay[day]||{date:day,views:0,clicks:0};
+  if(e.type==='view')byDay[day].views++;else byDay[day].clicks++;
+  if(e.type==='click'&&e.key)byButton[e.key]=(byButton[e.key]||0)+1;
+  const src=e.src||'direct';bySource[src]=bySource[src]||{views:0,clicks:0};
+  if(e.type==='view')bySource[src].views++;else bySource[src].clicks++});
+ return{slug,month:range.month,source:'local',
+  views:a.filter(e=>e.type==='view').length,clicks:a.filter(e=>e.type==='click').length,
+  by_button:byButton,by_source:bySource,by_day:Object.values(byDay).sort((x,y)=>x.date<y.date?-1:1)}}
+/* Campaign-aware tracking: prefers link_track_event(...,p_source) when the
+   backend provides it, falls back to the deployed 3-arg signature. */
+async function trackEvent(slug,type,key,src,detail){
+ localEvent(slug,type,key,{src,detail});
+ const base={p_slug:slug,p_event_type:type,p_button_key:key?String(key).slice(0,40):null};
+ try{if(src){try{await rpc('link_track_event',{...base,p_source:cleanSource(src)});return}
+   catch(e){if(!rpcMissing(e))throw e}}
+  await rpc('link_track_event',base)}catch(e){}}
 function renderQr(el,url){if(!el)return;const qr=global.qrcode(0,'M');qr.addData(url);qr.make();el.innerHTML=qr.createSvgTag({cellSize:8,margin:24,scalable:true});el.dataset.qrUrl=url}
 function downloadQrPng(url,filename){const qr=global.qrcode(0,'M');qr.addData(url);qr.make();const n=qr.getModuleCount(),cell=16,margin=64,size=n*cell+margin*2;
  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);x.fillStyle='#000';
@@ -42,6 +326,12 @@ function downloadQrPng(url,filename){const qr=global.qrcode(0,'M');qr.addData(ur
 function downloadQrSvg(url,filename){const qr=global.qrcode(0,'M');qr.addData(url);qr.make();
  const blob=new Blob([qr.createSvgTag({cellSize:16,margin:64,scalable:true})],{type:'image/svg+xml'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename||'qr.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-global.LinkPlatform={BUTTON_DEFS,TEMPLATES,slugify,validSlug,stableProfileUrl,defaultButtons,moveButton,demoProfile,esc,safeUrl,digits,waLink,rpc,saveLocalProfile,localProfile,localEvent,localStats,renderQr,downloadQrPng,downloadQrSvg};
+global.LinkPlatform={BUTTON_DEFS,TEMPLATES,PUBLIC_I18N,BUTTON_LABELS_EN,slugify,validSlug,stableProfileUrl,defaultButtons,moveButton,
+ demoProfile,esc,safeUrl,safeImageUrl,digits,waLink,waLinkText,telLink,cleanSource,campaignSource,withSource,
+ t,resolveLang,resolveThemePref,effectiveTheme,applyChrome,chromeHtml,ensurePublicStyles,
+ profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,catalogOf,servicesOf,activeOffers,offerWindow,
+ localized,formatPrice,formatDate,formatDateTime,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
+ rpc,rpcMissing,rpcFirst,saveLocalProfile,localProfile,verifyLocalProfile,localEvent,localEvents,localStats,localMonthlyReport,
+ trackEvent,renderQr,downloadQrPng,downloadQrSvg};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.LinkPlatform;
 })(typeof window!=='undefined'?window:globalThis);

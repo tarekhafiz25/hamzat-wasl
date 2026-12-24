@@ -35,3 +35,22 @@ footer{text-align:center;color:#5d6d61;padding:24px 12px 42px}img{max-width:100%
 .preview-shield{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(23,37,27,.92);color:#fff;font-weight:900;text-align:center;padding:20px}
 .preview-shield[hidden]{display:none}
 @media print{#previewSection,.preview-protected{display:none!important}}
+
+/* Child-simple global emerald/gold redesign */
+:root{--emerald:#007a4d;--emerald2:#00a86b;--deep:#063d2a;--gold:#d4af37;--gold2:#f3d27a;--ink:#123126;--paper:#fffdf7}
+html{overflow-x:hidden}body{background:radial-gradient(circle at 85% -5%,#ffe9a8 0,transparent 28%),radial-gradient(circle at 0 20%,#bff0d6 0,transparent 32%),linear-gradient(160deg,#f7fff8,#fff8df);color:var(--ink);font-size:18px}
+.wrap{width:min(980px,100%);padding:14px}.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--deep),var(--emerald) 58%,#00a86b);border:3px solid var(--gold);border-radius:36px;padding:30px 18px}
+.hero:before,.hero:after{content:"";position:absolute;border:18px solid rgba(212,175,55,.35);border-radius:50%;width:220px;height:220px}.hero:before{inset:-120px auto auto -80px}.hero:after{inset:auto -90px -130px auto}
+.hero>*{position:relative;z-index:1}.brandlogo{width:min(190px,58vw);border-radius:32px;box-shadow:0 16px 35px #0004}
+h1{font-size:clamp(38px,10vw,64px)!important}h2{font-size:clamp(27px,7vw,40px);line-height:1.3}h3{font-size:23px}
+.card{border:2px solid #e5c766;border-radius:30px;padding:22px;box-shadow:0 14px 35px rgba(6,61,42,.12);background:rgba(255,255,255,.94)}
+.btn{min-height:62px;border-radius:999px;background:linear-gradient(135deg,var(--emerald2),var(--emerald));border:3px solid var(--gold);font-size:19px;padding:14px 22px;box-shadow:0 8px 20px rgba(0,122,77,.25)}
+.btn.secondary{background:#fff;color:var(--deep)}input,select,textarea{min-height:58px;border:2px solid #9fd8ba;border-radius:18px;font-size:18px;padding:14px;background:#fff}
+label{font-size:18px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.step{text-align:center;background:#eafff2;border:2px solid #bfe8d2;border-radius:20px;padding:12px 4px;font-weight:900}.step b{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:auto;border-radius:50%;background:var(--gold);color:var(--deep);font-size:22px}.step.active{background:#fff3c4;border-color:var(--gold)}
+.bigchoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}.choice{min-height:112px;border-radius:26px;border:3px solid #bfe8d2;background:#fff;font:inherit;font-weight:900;cursor:pointer;padding:16px}.choice span{display:block;font-size:38px}.choice.selected{border-color:var(--gold);background:#fff8d8}
+.featuregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}.feature{background:linear-gradient(145deg,#eafff2,#fff8d8);border-radius:24px;padding:18px;text-align:center;font-weight:800}.feature span{display:block;font-size:36px}
+.linkbtn{min-height:66px;border-radius:999px;font-size:20px;background:linear-gradient(135deg,var(--emerald2),var(--emerald))}
+.price{font-size:36px}.notice{border-radius:20px;padding:16px}.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px}.toolbar button{min-height:48px;border-radius:999px;border:2px solid var(--gold);background:#fff;font:inherit;font-weight:800;padding:8px 16px}
+@media(max-width:480px){body{font-size:17px}.wrap,.narrow{padding:10px}.card{padding:17px;border-radius:24px}.steps{grid-template-columns:repeat(2,1fr)}.btn{width:100%}.row>*{flex-basis:100%}}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(160deg,#06251a,#10251c);color:#f4fff7}.card{background:#0d3526;color:#f4fff7;border-color:#8a6d1f}input,select,textarea{background:#123f2e;color:#fff;border-color:#2f7a58}.muted{color:#c8e6d4}.feature,.step{background:#123f2e;color:#fff}}
+body.dark{background:linear-gradient(160deg,#06251a,#10251c);color:#f4fff7}body.dark .card{background:#0d3526;color:#f4fff7}body.dark input,body.dark select,body.dark textarea{background:#123f2e;color:#fff}
