@@ -58,4 +58,12 @@ assert.ok(statusPage.includes('link_order_status')&&reportPage.includes('link_mo
 assert.ok(profile.includes('link_request_appointment')&&profile.includes('p_request:payload'),'appointment RPC contract');
 assert.ok(css.includes('--emerald')&&css.includes('--gold')&&css.includes('.simple-hero')&&css.includes('.progress'),'emerald gold simple first screen wizard');
 const hero=index.slice(index.indexOf('simple-hero'),index.indexOf('id="orderCard"'));assert.ok(hero.includes('كل روابطنا في مكان واحد')&&hero.includes('ابدأ صفحتك')&&!hero.includes('إزاي بيشتغل')&&!hero.includes('الباقات'),'first screen minimal');assert.ok(index.indexOf('id="orderCard"')<index.indexOf('عايز تعرف أكتر؟'),'details collapsed below order');
+
+// Contrast pairs must stay readable in light and dark (WCAG ratio >= 4.5)
+function lum(hex){const c=hex.replace('#','');const rgb=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+for(const [bg,fg,label] of [['#ffe1e4','#7a0c16','error'],['#d9f5e3','#063d2a','ok'],['#fff3c4','#4a3500','notice'],['#ffffff','#123126','light surface'],['#0d3526','#f4fff7','dark surface'],['#123f2e','#ffffff','dark field'],['#007a4d','#ffffff','primary button'],['#b01e28','#ffffff','danger button']])assert.ok(ratio(bg,fg)>=4.5,label+' contrast '+ratio(bg,fg).toFixed(2));
+assert.ok(css.includes('--err-bg:#ffe1e4')&&css.includes('--err-ink:#7a0c16')&&css.includes('body.dark .notice.err')&&css.includes('input::placeholder'),'explicit contrast overrides');
+assert.ok(index.includes('validPhone')&&index.includes('arabicOrderError')&&index.includes('رقم واتساب العميل ناقص'),'phone validation and Arabic order errors');
+
 console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides');

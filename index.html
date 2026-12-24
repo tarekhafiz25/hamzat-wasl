@@ -30,7 +30,7 @@
 </div>
 <div class="row"><button class="btn secondary" type="button" data-back="3">رجوع</button><button class="btn" type="button" data-next="5">التالي</button></div></section>
 <section class="wstep" data-step="5" hidden><h3>ابعت واتساب</h3><p class="notice">هنحفظ طلبك ونفتح واتساب. ارفق صورة إيصال العربون هناك.</p>
-<button class="btn" type="submit" id="orderSubmit" disabled>حفظ الطلب وإرسال الواتساب</button><p id="orderMsg" role="status"></p><p id="orderWa"></p>
+<button class="btn" type="submit" id="orderSubmit" disabled>حفظ الطلب وإرسال الواتساب</button><p id="orderMsg" role="alert" aria-live="polite"></p><p id="orderWa"></p>
 <div class="row"><button class="btn secondary" type="button" data-back="4">رجوع</button></div></section>
 </form></section>
 <details class="more"><summary>عايز تعرف أكتر؟</summary>
@@ -66,7 +66,7 @@ const msg=document.getElementById('orderMsg');msg.className='notice';msg.textCon
 document.getElementById('orderForm').addEventListener('input',e=>{if(!e.target.closest('#depositSection'))invalidatePreview()});
 function previewData(){const f=new FormData(document.getElementById('orderForm'));return{name:String(f.get('customer_name')||'اسم النشاط'),tagline:String(f.get('tagline')||'كل روابطنا في مكان واحد'),logo:String(f.get('logo_url')||''),primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg'),address:f.get('address'),hours:f.get('hours')}}
 document.getElementById('previewBtn').onclick=()=>{const form=document.getElementById('orderForm');
-for(const name of['customer_name','template','plan','phone']){const el=form.elements[name];if(!el.value.trim()){el.focus();el.reportValidity();return}}
+for(const name of['customer_name','template','plan','phone']){const el=form.elements[name];if(name==='phone'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم واتساب كاملًا، مثال: 01012345678');showStep(1);el.focus();el.reportValidity();return}el.setCustomValidity('');if(!el.value.trim()){showStep(1);el.focus();el.reportValidity();return}}
 const d=previewData(),pv=document.getElementById('pagePreview');pv.style.background=d.bg;
 const visible=orderButtons.filter(b=>b.visible);
 pv.innerHTML=(d.logo?`<canvas class="pvlogo" id="pvLogoCanvas" width="236" height="236" aria-label="لوجو النشاط" style="border:3px solid ${L.esc(d.accent)}"></canvas>`:`<div class="pvlogo" style="margin:auto;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:${L.esc(d.primary)};border:3px solid ${L.esc(d.accent)}">${L.esc(d.name.slice(0,1))}</div>`)
@@ -100,12 +100,26 @@ const wa='https://wa.me/201000783581?text='+encodeURIComponent(text);
 msg.className='notice ok';msg.textContent='اتحفظ الطلب بكود '+code+'. افتح الواتساب وارفق صورة إيصال العربون في نفس المحادثة.';
 document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+wa+'">فتح واتساب وإرفاق الإيصال</a>';
 window.open(wa,'_blank','noopener')}
-catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب: '+err.message+' — بياناتك لسه موجودة في النموذج، راجعها وحاول تاني.'}
+catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب. '+arabicOrderError(err)+' بياناتك لسه موجودة في النموذج.';if(/WhatsApp phone/i.test(String(err.message||'')))showStep(1)}
 finally{btn.disabled=false}});
 
 let currentStep=1;
 function showStep(n){if(n>=4&&!previewConfirmed){n=3}currentStep=n;document.querySelectorAll('.wstep').forEach(x=>x.hidden=+x.dataset.step!==n);document.querySelectorAll('[data-dot]').forEach(x=>x.classList.toggle('active',+x.dataset.dot===n));document.getElementById('orderCard').scrollIntoView({behavior:'smooth',block:'start'})}
-function validStep(n){const sec=document.querySelector('[data-step="'+n+'"]');for(const el of sec.querySelectorAll('[required]')){if(el.type==='checkbox'?!el.checked:!String(el.value||'').trim()){const det=el.closest('details');if(det)det.open=true;el.focus();el.reportValidity();return false}}return true}
+function digitsOf(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
+function validPhone(v){const d=digitsOf(v);return d.length>=10&&d.length<=15}
+function arabicOrderError(err){const m=String(err&&err.message||err||'');
+ if(/valid WhatsApp phone|WhatsApp phone/i.test(m))return 'رقم واتساب العميل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678.';
+ if(/preview confirmation/i.test(m))return 'لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';
+ if(/deposit amount/i.test(m))return 'العربون لازم يكون 200 جنيه بالضبط.';
+ if(/deposit method/i.test(m))return 'اختر طريقة دفع العربون.';
+ if(/deposit sender/i.test(m))return 'رقم أو حساب مرسل العربون ناقص. اكتبه كاملًا.';
+ if(/deposit reference/i.test(m))return 'اكتب رقم عملية التحويل أو وقت التحويل.';
+ if(/deposit confirmation/i.test(m))return 'علّم على تأكيد تحويل العربون وإرفاق الإيصال.';
+ if(/too many orders|already pending/i.test(m))return 'في طلب قريب بنفس الرقم أو الرابط. استنى شوية أو كلمنا واتساب.';
+ if(/coupon/i.test(m))return 'الكوبون غير صالح أو منتهي أو لا يناسب الباقة.';
+ if(/invalid activity|invalid plan|business name/i.test(m))return 'راجع اسم النشاط ونوع النشاط والباقة.';
+ return 'حصلت مشكلة أثناء حفظ الطلب. بياناتك موجودة، حاول مرة تانية أو ابعت لنا واتساب.'}
+function validStep(n){const sec=document.querySelector('[data-step="'+n+'"]');for(const el of sec.querySelectorAll('[required]')){let bad=el.type==='checkbox'?!el.checked:!String(el.value||'').trim();if(el.name==='phone'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم واتساب كاملًا، مثال: 01012345678');bad=true}else if(el.name==='deposit_sender'&&document.querySelector('[name=deposit_method]').value==='vodafone_cash'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم فودافون كاش المرسل كاملًا، مثال: 01012345678');bad=true}else el.setCustomValidity('');if(bad){const det=el.closest('details');if(det)det.open=true;el.focus();el.reportValidity();return false}}return true}
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{if(validStep(currentStep))showStep(+b.dataset.next)});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(+b.dataset.back));
 document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('hamzat_theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('hamzat_theme')==='dark')document.body.classList.add('dark');
