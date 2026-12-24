@@ -473,8 +473,15 @@ function validateFieldValue(name,value){
  if(name==='instapay')return v.length>=3?'':'اكتب عنوان أو رابط InstaPay كامل.';
  if(name==='offer_start'||name==='offer_end')return parseDateDMY(v)?'':'اكتب التاريخ بصيغة 24 Dec 2026';
  return''}
+const AR_SLUG={'ا':'a','أ':'a','إ':'e','آ':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a','و':'o','ؤ':'o','ي':'y','ى':'a','ئ':'y','ء':'','َ':'a','ُ':'o','ِ':'e','ّ':'','ْ':'','ً':'an','ٌ':'on','ٍ':'en','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+const AR_WORD_SLUG={'بيتزا':'pizza','فريش':'fresh','مطعم':'restaurant','كافيه':'cafe','محل':'shop','مكتبة':'library','عيادة':'clinic','صالون':'salon','شركة':'company','زين':'zain','ماركت':'market','الغندور':'elghandour','عسل':'honey','مناحل':'apiaries','همزة':'hamzat','وصل':'wasl'};
+function slugFromName(name){const raw=String(name||'').trim();if(!raw)return'';
+ const words=raw.split(/\s+/).map(w=>AR_WORD_SLUG[w.replace(/[^\u0600-\u06FF]/g,'')]||[...w].map(ch=>AR_SLUG[ch]??ch).join(''));
+ let slug=slugify(words.join('-'));
+ if(slug.length<3){let h=0;for(const ch of raw)h=((h<<5)-h+ch.codePointAt(0))>>>0;slug=('page-'+h.toString(36)).slice(0,50)}
+ return slug}
 function expectedSlug(order){const d=(order&&order.client_data)||{};
- return slugify(order?.requested_slug||d.short_slug||order?.customer_name||'')||'your-page'}
+ return slugify(order?.requested_slug||d.short_slug||'')||slugFromName(order?.customer_name||'')||'hamzat-page'}
 function profileFromOrder(order){
  const d=(order&&order.client_data)||{};const slug=expectedSlug(order);
  return{slug,business_name:String(order?.customer_name||'').trim(),template:d.template||'shop',plan:order?.plan||'basic',
@@ -496,6 +503,6 @@ global.LinkPlatform={BUTTON_DEFS,TEMPLATES,PUBLIC_I18N,BUTTON_LABELS_EN,slugify,
  profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,normalizeBranches,normalizeBranch,initBranchEditor,catalogOf,servicesOf,activeOffers,offerWindow,
  localized,formatPrice,formatDate,formatDateTime,formatDateDMY,parseDateDMY,formatMonth,parseMonth,enhanceDateInputs,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
  rpc,rpcMissing,rpcFirst,saveLocalProfile,localProfile,verifyLocalProfile,localEvent,localEvents,localStats,localMonthlyReport,
- trackEvent,renderQr,downloadQrPng,downloadQrSvg,ACTIVITY_CARDS,COLOR_PALETTES,detectLink,importHints,descriptionTemplate,dominantColorsFromPixels,paletteFromLogoColors,validateFieldValue,expectedSlug,profileFromOrder};
+ trackEvent,renderQr,downloadQrPng,downloadQrSvg,ACTIVITY_CARDS,COLOR_PALETTES,detectLink,importHints,descriptionTemplate,dominantColorsFromPixels,paletteFromLogoColors,validateFieldValue,expectedSlug,slugFromName,profileFromOrder};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.LinkPlatform;
 })(typeof window!=='undefined'?window:globalThis);
