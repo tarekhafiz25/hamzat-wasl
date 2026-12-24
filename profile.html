@@ -26,7 +26,7 @@ function eff(){const d={...data()};const b=selectedBranch();if(!b)return d;
  const pick=(keys,target)=>{for(const k of keys)if(b[k]){d[target]=b[k];return}};
  pick(['whatsapp','whatsapp_number'],'whatsapp');pick(['call','phone','telephone'],'call');
  pick(['location','maps_url','map_url','location_url'],'location');
- pick(['menu','menu_url'],'menu');pick(['order_status','order_status_url','capmoney_url','status_url'],'order_status');
+ pick(['menu','menu_url'],'menu');pick(['order_status','order_status_url','status_url'],'order_status');
  pick(['review','google_review_url','review_url'],'review');
  pick(['address','address_ar'],'address');if(b.address_en)d.address_en=b.address_en;
  pick(['hours','working_hours'],'hours');if(b.hours_en)d.hours_en=b.hours_en;
@@ -34,9 +34,9 @@ function eff(){const d={...data()};const b=selectedBranch();if(!b)return d;
 function internalUrl(page,extra){let u=page+'?slug='+encodeURIComponent(slug);
  if(extra)u+='&'+extra;u=L.withSource(u,src);
  if(lang==='en')u+='&lang=en';return u}
-function statusHref(d){const ext=L.safeUrl(d.order_status||d.order_status_url||d.capmoney_url||d.status_url);
+function statusHref(d){const ext=L.safeUrl(d.order_status||d.order_status_url||d.status_url);
  if(ext)return ext;
- if(d.status_enabled===true||d.order_status_enabled===true||d.capmoney_enabled===true)return internalUrl('status.html');
+ if(d.status_enabled===true||d.order_status_enabled===true)return internalUrl('status.html');
  return''}
 function hrefFor(key,d,b){
  if(b&&(b.url||b.href))return L.safeUrl(b.url||b.href);
@@ -54,7 +54,7 @@ function hrefFor(key,d,b){
   case 'location':return L.safeUrl(d.location||d.maps_url||d.location_url);
   case 'review':case 'google_review':return L.safeUrl(d.review||d.google_review_url||d.review_url);
   case 'instapay':return L.safeUrl(d.instapay);
-  case 'order_status':case 'capmoney':case 'status':return statusHref(d);
+  case 'order_status':case 'status':return statusHref(d);
   default:return''}}
 function buttonLabel(b){const key=b.key;
  if(lang==='en'){
@@ -82,8 +82,8 @@ function buttonsHtml(d){
  const has=k=>list.some(b=>b.key===k);
  /* Google review: direct + tracked, even if the button list predates it. */
  if(!has('review')&&!has('google_review')&&hrefFor('review',d))list=[...list,{key:'review',visible:true}];
- /* Menu / CapMoney status link fields, even if not in the button list. */
- if(!has('order_status')&&!has('capmoney')&&statusHref(d))list=[...list,{key:'order_status',visible:true}];
+ /* Menu / order-status link fields, even if not in the button list. */
+ if(!has('order_status')&&statusHref(d))list=[...list,{key:'order_status',visible:true}];
  if(!has('menu')&&hrefFor('menu',d))list=[...list,{key:'menu',visible:true}];
  const html=list.map(b=>{
   if(b.key==='wallet'){if(!d.wallet)return'';

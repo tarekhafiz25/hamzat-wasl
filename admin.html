@@ -28,7 +28,7 @@
 <label>واتساب<input name="whatsapp" class="ltr" dir="ltr" inputmode="tel"></label>
 <label>رقم الاتصال<input name="call" class="ltr" dir="ltr" inputmode="tel"></label>
 <label>رابط المنيو الإلكتروني<input name="menu" class="ltr" dir="ltr" inputmode="url"></label>
-<label>رابط متابعة الطلب / Cap Money<input name="order_status" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط متابعة الطلب<input name="order_status" class="ltr" dir="ltr" inputmode="url"></label>
 <label>فيسبوك<input name="facebook" class="ltr" dir="ltr" inputmode="url"></label>
 <label>إنستجرام<input name="instagram" class="ltr" dir="ltr" inputmode="url"></label>
 <label>رابط اللوكيشن<input name="location" class="ltr" dir="ltr" inputmode="url"></label>
@@ -47,7 +47,7 @@
 <label>نهاية العرض<input type="date" name="offer_end" class="ltr" dir="ltr" lang="en"></label>
 <label>حجز مواعيد<select name="appointments_enabled"><option value="no">لا</option><option value="yes">نعم</option></select></label>
 <label>كتالوج منتجات (الاسم | السعر)<textarea name="catalog"></textarea></label>
-<label>رابط Cap Money / متابعة الطلب<input name="capmoney_status_url" class="ltr" dir="ltr" type="url"></label>
+
 <label>رابط قصير<input name="short_slug" class="ltr" dir="ltr"></label>
 </div><h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="buttonsEditor"></div>
 <div class="grid"><label>كلمة سر تعديل العميل<input type="password" name="edit_secret" minlength="8" autocomplete="new-password"></label>
@@ -100,7 +100,7 @@ renderButtons();
 function formProfile(){const f=new FormData($('profileForm'));const slug=L.slugify(f.get('slug'));
 return{slug,business_name:String(f.get('business_name')||'').trim(),template:f.get('template'),plan:f.get('plan'),status:f.get('status'),
 colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},logo_url:logoData||String(f.get('logo_url')||'').trim(),custom_domain:String(f.get('custom_domain')||'').trim(),
-data:{expires_at:f.get('expires_at'),pause_message:f.get('pause_message'),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),capmoney_status_url:f.get('capmoney_status_url'),short_slug:L.slugify(f.get('short_slug')),tagline:f.get('tagline'),whatsapp:f.get('whatsapp'),call:f.get('call'),menu:f.get('menu'),order_status:f.get('order_status'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),address:f.get('address'),hours:f.get('hours')},buttons}}
+data:{expires_at:f.get('expires_at'),pause_message:f.get('pause_message'),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),short_slug:L.slugify(f.get('short_slug')),tagline:f.get('tagline'),whatsapp:f.get('whatsapp'),call:f.get('call'),menu:f.get('menu'),order_status:f.get('order_status'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),address:f.get('address'),hours:f.get('hours')},buttons}}
 function showResult(slug){currentSlug=slug;const url=L.stableProfileUrl(slug);$('result').hidden=false;$('stableUrl').textContent=url;
 L.renderQr($('qr'),url);$('openBtn').href=url;$('shareBtn').href='https://wa.me/?text='+encodeURIComponent('صفحة روابطنا: '+url);
 $('slug').readOnly=true;drawStand();$('result').scrollIntoView({behavior:'smooth'})}

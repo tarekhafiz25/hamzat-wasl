@@ -7,7 +7,7 @@
 -- Coverage: 7-day trial + watermark flag, owner coupons, order status by
 -- code+phone, expiry dates + alert data, paused status/message, branches,
 -- campaign sources on events, dated temporary offers, appointment requests,
--- catalog items, menu/CapMoney integration fields + status URL (NO keys are
+-- catalog items, menu/order-status fields (NO keys are
 -- stored anywhere), monthly report RPCs, custom domain + short slug,
 -- review-click tracking via events (button_key='review'/'google_review'),
 -- anti-spam rate limits on orders/appointments (phone + time window + slug;
@@ -43,9 +43,8 @@ alter table public.link_profiles add column if not exists total_amount numeric(1
 alter table public.link_profiles add column if not exists deposit_amount numeric(12,2) not null default 0;
 alter table public.link_profiles add column if not exists paid_amount numeric(12,2) not null default 0;
 alter table public.link_profiles add column if not exists currency text not null default 'EGP';
--- Menu / CapMoney integration: URLs and status only, never API keys.
+-- Menu/order-status link only, never API keys.
 alter table public.link_profiles add column if not exists menu_url text;
-alter table public.link_profiles add column if not exists capmoney_status_url text;
 alter table public.link_profiles add column if not exists integration_status text not null default 'not_connected';
 alter table public.link_profiles add column if not exists integration_meta jsonb not null default '{}'::jsonb;
 alter table public.link_profiles add column if not exists integration_updated_at timestamptz;
@@ -363,8 +362,6 @@ language sql stable security definer set search_path=public as $$
     'custom_domain',p.custom_domain,'domain_status',p.domain_status,
     'menu_url',p.menu_url,
     'integration_status',p.integration_status,
-    'capmoney_status_url', case when p.integration_status='connected'
-                                 then p.capmoney_status_url else null end,
     'whatsapp_templates',p.whatsapp_templates,
     'branches',public.link_branches_json(p.id,true),
     'offers',public.link_offers_json(p.id,true),
@@ -550,7 +547,7 @@ begin
     background_path,data,buttons,custom_domain,domain_status,edit_secret_hash,
     trial_started_at,trial_expires_at,subscription_started_at,expires_at,
     paused_at,paused_message,total_amount,deposit_amount,paid_amount,currency,
-    menu_url,capmoney_status_url,integration_status,integration_meta,whatsapp_templates)
+    menu_url,integration_status,integration_meta,whatsapp_templates)
   values(
     lower(trim(p_profile->>'slug')),
     nullif(lower(trim(coalesce(p_profile->>'short_slug',''))),''),
@@ -575,7 +572,6 @@ begin
     coalesce((p_profile->>'paid_amount')::numeric,0),
     coalesce(nullif(p_profile->>'currency',''),'EGP'),
     public.link_assert_https(p_profile->>'menu_url','menu_url'),
-    public.link_assert_https(p_profile->>'capmoney_status_url','capmoney_status_url'),
     coalesce(p_profile->>'integration_status','not_connected'),
     public.link_assert_no_secrets(p_profile->'integration_meta'),
     coalesce(p_profile->'whatsapp_templates','{}'::jsonb))
@@ -669,15 +665,12 @@ begin
     currency=coalesce(nullif(p_patch->>'currency',''),currency),
     menu_url=case when p_patch ? 'menu_url'
                   then public.link_assert_https(p_patch->>'menu_url','menu_url') else menu_url end,
-    capmoney_status_url=case when p_patch ? 'capmoney_status_url'
-      then public.link_assert_https(p_patch->>'capmoney_status_url','capmoney_status_url')
-      else capmoney_status_url end,
     integration_status=coalesce(nullif(p_patch->>'integration_status',''),integration_status),
     integration_meta=case when p_patch ? 'integration_meta'
                           then public.link_assert_no_secrets(p_patch->'integration_meta')
                           else integration_meta end,
     integration_updated_at=case when p_patch ? 'integration_status'
-                                 or p_patch ? 'capmoney_status_url' or p_patch ? 'menu_url'
+                                 or p_patch ? 'menu_url'
                                 then now() else integration_updated_at end,
     whatsapp_templates=coalesce(p_patch->'whatsapp_templates',whatsapp_templates)
   where id=v.id
@@ -690,7 +683,7 @@ begin
     || jsonb_build_object('total_amount',v.total_amount,'deposit_amount',v.deposit_amount,
          'paid_amount',v.paid_amount,
          'balance',greatest(v.total_amount-v.paid_amount,0),'currency',v.currency,
-         'integration_meta',v.integration_meta,'capmoney_status_url',v.capmoney_status_url);
+         'integration_meta',v.integration_meta);
 end $$;
 
 -- Full admin view for client (edit password) or owner: includes inactive
@@ -710,7 +703,6 @@ begin
     'subscription_started_at',v.subscription_started_at,
     'domain_verified_at',v.domain_verified_at,
     'integration_meta',v.integration_meta,
-    'capmoney_status_url',v.capmoney_status_url,
     'integration_updated_at',v.integration_updated_at,
     'created_at',v.created_at);
 end $$;

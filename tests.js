@@ -64,6 +64,113 @@ function lum(hex){const c=hex.replace('#','');const rgb=[0,2,4].map(i=>parseInt(
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 for(const [bg,fg,label] of [['#ffe1e4','#7a0c16','error'],['#d9f5e3','#063d2a','ok'],['#fff3c4','#4a3500','notice'],['#ffffff','#123126','light surface'],['#0d3526','#f4fff7','dark surface'],['#123f2e','#ffffff','dark field'],['#007a4d','#ffffff','primary button'],['#b01e28','#ffffff','danger button']])assert.ok(ratio(bg,fg)>=4.5,label+' contrast '+ratio(bg,fg).toFixed(2));
 assert.ok(css.includes('--err-bg:#ffe1e4')&&css.includes('--err-ink:#7a0c16')&&css.includes('body.dark .notice.err')&&css.includes('input::placeholder'),'explicit contrast overrides');
-assert.ok(index.includes('validPhone')&&index.includes('arabicOrderError')&&index.includes('رقم واتساب العميل ناقص'),'phone validation and Arabic order errors');
+assert.ok(index.includes('validateCustomerPhone')&&index.includes('validateDepositSender')&&index.includes('arabicOrderError')&&index.includes('رقم واتساب العميل ناقص'),'phone validation and Arabic order errors');
 
-console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides');
+/* ---- phone validation: unit + DOM gate simulation (incomplete 0100) ---- */
+assert.ok(!L.validWhatsAppPhone('0100'),'incomplete 0100 rejected');
+assert.ok(!L.validWhatsAppPhone('0101234567'),'10-digit Egyptian number rejected');
+assert.ok(!L.validWhatsAppPhone('01312345678'),'invalid Egyptian prefix rejected');
+assert.ok(!L.validWhatsAppPhone('1012345678'),'missing trunk/country prefix rejected');
+assert.ok(L.validWhatsAppPhone('01012345678'),'complete Egyptian WhatsApp accepted');
+assert.ok(L.validWhatsAppPhone('+20 101 234 5678'),'international Egyptian WhatsApp accepted');
+assert.ok(L.validWhatsAppPhone('٠١٠١٢٣٤٥٦٧٨'),'Arabic-Indic digits accepted');
+assert.ok(!L.validEgyptianMobile('0100')&&L.validEgyptianMobile('01012345678')&&!L.validEgyptianMobile('+14155552671'),'Vodafone sender must be complete Egyptian mobile');
+
+const phoneGateTests=(function domPhoneGates(){
+ const vm=require('vm');
+ class El{constructor(tag='div'){this.tagName=tag.toUpperCase();this.dataset={};this.style={};this.children=[];
+   this._classes=new Set();this.hidden=false;this.value='';this.checked=false;this.type='text';this.name='';
+   this.textContent='';this._innerHTML='';this.disabled=false;this.focused=false;this.reported=false;this.customValidity='';
+   this.classList={add:(...c)=>c.forEach(x=>this._classes.add(x)),remove:(...c)=>c.forEach(x=>this._classes.delete(x)),
+    contains:c=>this._classes.has(c),toggle:(c,on)=>{if(on===undefined)on=!this._classes.has(c);on?this._classes.add(c):this._classes.delete(c);return on}};
+   this._listeners={};}
+  set innerHTML(v){this._innerHTML=String(v)}get innerHTML(){return this._innerHTML}
+  set className(v){this._classes=new Set(String(v).split(/\s+/).filter(Boolean))}get className(){return[...this._classes].join(' ')}
+  setAttribute(k,v){this[k]=v}getAttribute(k){return this[k]}
+  addEventListener(ev,fn){(this._listeners[ev]=this._listeners[ev]||[]).push(fn)}
+  closest(){return null}focus(){this.focused=true}reportValidity(){this.reported=true;return !this.customValidity}
+  setCustomValidity(v){this.customValidity=v}scrollIntoView(){}
+  querySelectorAll(){return this._required||[]}}
+ const byId={};const mk=(id,tag)=>{const e=new El(tag);e.id=id;byId[id]=e;return e};
+ ['templates','orderTemplate','orderButtons','previewBtn','previewFrame','pagePreview','previewShield','editPreviewBtn',
+  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle']
+  .forEach(id=>mk(id));
+ byId.orderSubmit.disabled=true;byId.phoneError.hidden=true;byId.depositSenderError.hidden=true;
+ const form=mk('orderForm','form');form.elements={};
+ const field=(name,value='',type='text')=>{const e=new El(type==='select'?'select':'input');e.name=name;e.value=value;e.type=type;form.elements[name]=e;return e};
+ field('customer_name','محل اختبار');field('template','shop','select');field('plan','basic','select');
+ const phone=field('phone','0100','tel');
+ ['requested_slug','logo_url','tagline','address','hours','call','menu','facebook','instagram','location','review',
+  'instapay','wallet','notes','coupon_code','branches','offer_text','offer_start','offer_end','catalog',
+  'order_status','custom_domain','short_slug','deposit_reference'].forEach(n=>field(n));
+ field('primary','#0e7c3e','color');field('accent','#c9a227','color');field('bg','#f4faf2','color');
+ field('trial_requested','yes','select');field('appointments_enabled','no','select');
+ field('deposit_amount','200','hidden');field('deposit_method','','select');
+ const sender=field('deposit_sender','','tel');const confirmed=field('deposit_confirmed','','checkbox');
+ const steps=[],dots=[];
+ for(let n=1;n<=5;n++){const sec=new El('section');sec.dataset.step=String(n);sec.hidden=n!==1;
+  sec._required=n===1?[form.elements.customer_name,form.elements.template,form.elements.plan,phone]
+   :n===4?[form.elements.deposit_method,sender,form.elements.deposit_reference,confirmed]:[];
+  steps.push(sec);const d=new El('span');d.dataset.dot=String(n);dots.push(d)}
+ const next2=new El('button');next2.dataset.next='2';
+ const next5=new El('button');next5.dataset.next='5';
+ const back1=new El('button');back1.dataset.back='1';
+ const documentStub={getElementById:id=>byId[id]||null,documentElement:new El('html'),body:new El('body'),
+  addEventListener(){},querySelector(sel){const m=/data-step="(\d)"/.exec(sel);return m?steps[+m[1]-1]:null},
+  querySelectorAll(sel){if(sel==='.wstep')return steps;if(sel==='[data-dot]')return dots;
+   if(sel==='[data-next]')return[next2,next5];if(sel==='[data-back]')return[back1];return[]}};
+ let rpcCalls=0;const origRpc=L.rpc;L.rpc=async()=>{rpcCalls++;return{id:'00000000-0000-4000-8000-000000000001',order_code:'TEST0001'}};
+ class FakeFormData{constructor(f){this.f=f}get(n){const e=this.f.elements[n];if(!e)return null;
+  return e.type==='checkbox'?(e.checked?'on':null):e.value}}
+ const sandbox={console,document:documentStub,localStorage:{getItem:()=>null,setItem(){}},navigator:{clipboard:{writeText:async()=>{}}},
+  location:{href:'https://example.test/hamzat-wasl/index.html'},URL,FormData:FakeFormData,Image:class{},
+  LinkPlatform:L,HamzatPricing:undefined,addEventListener(){},open(){}};
+ sandbox.window=sandbox;sandbox.globalThis=sandbox;
+ const scripts=[...index.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+ assert.ok(scripts.length,'inline script found');
+ vm.runInNewContext(scripts[scripts.length-1],sandbox,{filename:'index-inline.js'});
+ const visibleStep=()=>steps.findIndex(x=>!x.hidden)+1;
+ const submit=async()=>{for(const fn of form._listeners.submit||[])await fn({preventDefault(){},target:form})};
+ return (async()=>{
+  /* Gate 1: step-1 next with incomplete WhatsApp */
+  next2.onclick();
+  assert.strictEqual(visibleStep(),1,'step1 next blocked for 0100');
+  assert.ok(!byId.phoneError.hidden&&byId.phoneError.textContent.includes('ناقص'),'Arabic phone error shown at step1');
+  assert.ok(phone.focused&&phone.value==='0100','focus returns to phone, data preserved');
+  /* Gate 2: preview generation */
+  byId.previewBtn.onclick();
+  assert.strictEqual(visibleStep(),1,'preview generation blocked for 0100');
+  assert.strictEqual(byId.pagePreview.innerHTML,'','no preview rendered for incomplete phone');
+  /* Complete number reaches preview */
+  phone.value='01012345678';next2.onclick();assert.strictEqual(visibleStep(),2,'complete phone advances to links');
+  byId.previewBtn.onclick();assert.strictEqual(visibleStep(),3,'complete phone generates preview');
+  /* Gate 3: preview confirm after number becomes incomplete */
+  phone.value='0100';byId.confirmPreviewBtn.onclick();
+  assert.strictEqual(visibleStep(),1,'preview confirm blocked and returns to data step');
+  assert.ok(byId.orderSubmit.disabled,'submit stays disabled after blocked confirm');
+  /* Gate 4: deposit step via confirm, then Vodafone sender completeness */
+  phone.value='01012345678';next2.onclick();byId.previewBtn.onclick();byId.confirmPreviewBtn.onclick();
+  assert.strictEqual(visibleStep(),4,'confirmed preview reaches deposit');
+  form.elements.deposit_method.value='vodafone_cash';sender.value='0100';
+  form.elements.deposit_reference.value='123456';confirmed.checked=true;
+  next5.onclick();
+  assert.strictEqual(visibleStep(),4,'deposit next blocked for incomplete Vodafone sender');
+  assert.ok(!byId.depositSenderError.hidden&&byId.depositSenderError.textContent.includes('فودافون'),'Arabic sender error shown');
+  assert.strictEqual(sender.value,'0100','sender data preserved');
+  sender.value='01012345678';next5.onclick();assert.strictEqual(visibleStep(),5,'complete sender reaches WhatsApp step');
+  /* Gate 5a: submit with customer WhatsApp turned incomplete */
+  phone.value='0100';await submit();
+  assert.strictEqual(rpcCalls,0,'submit blocked before RPC for incomplete customer phone');
+  assert.strictEqual(visibleStep(),1,'submit returns to data step');
+  assert.strictEqual(form.elements.customer_name.value,'محل اختبار','order data preserved after blocked submit');
+  /* Gate 5b: submit with Vodafone sender turned incomplete */
+  phone.value='01012345678';next2.onclick();byId.previewBtn.onclick();byId.confirmPreviewBtn.onclick();
+  next5.onclick();assert.strictEqual(visibleStep(),5,'back at WhatsApp step for sender submit gate');
+  sender.value='0100';await submit();
+  assert.strictEqual(rpcCalls,0,'submit blocked before RPC for incomplete Vodafone sender');
+  assert.strictEqual(visibleStep(),4,'submit returns to deposit step for sender fix');
+  L.rpc=origRpc;
+ })().catch(e=>{L.rpc=origRpc;console.error(e);process.exit(1)});
+})();
+
+phoneGateTests.then(()=>console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides'));

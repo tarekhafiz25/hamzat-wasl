@@ -7,11 +7,11 @@
 <section class="card wizard" id="orderCard"><h2>ابدأ صفحتك</h2>
 <div class="progress" aria-label="تقدم الطلب"><span data-dot="1" class="active">1<br>بياناتك</span><span data-dot="2">2<br>روابطك</span><span data-dot="3">3<br>المعاينة</span><span data-dot="4">4<br>العربون</span><span data-dot="5">5<br>واتساب</span></div>
 <form id="orderForm" novalidate>
-<section class="wstep" data-step="1"><h3>بياناتك الأساسية</h3><label>اسم النشاط *<input name="customer_name" required maxlength="120"></label><label>نوع النشاط *<select name="template" id="orderTemplate" required></select></label><label>الباقة *<select name="plan" required><option value="basic">أساسية — 499 جنيه/سنة</option><option value="pro">احترافية — 999 جنيه/سنة</option><option value="vip">VIP — 1,999 جنيه/سنة</option></select></label><label>واتساب العميل *<input name="phone" class="ltr" dir="ltr" inputmode="tel" required></label>
+<section class="wstep" data-step="1"><h3>بياناتك الأساسية</h3><label>اسم النشاط *<input name="customer_name" required maxlength="120"></label><label>نوع النشاط *<select name="template" id="orderTemplate" required></select></label><label>الباقة *<select name="plan" required><option value="basic">أساسية — 499 جنيه/سنة</option><option value="pro">احترافية — 999 جنيه/سنة</option><option value="vip">VIP — 1,999 جنيه/سنة</option></select></label><label>واتساب العميل *<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required aria-describedby="phoneError"><span id="phoneError" class="notice err" role="alert" hidden></span></label>
 <details class="optional"><summary>إضافات اختيارية</summary><label>الرابط المطلوب بالإنجليزي<input name="requested_slug" class="ltr" dir="ltr" placeholder="my-shop"></label><label>رابط اللوجو<input name="logo_url" class="ltr" dir="ltr" inputmode="url"></label><label>وصف قصير يظهر تحت الاسم<input name="tagline" maxlength="180" placeholder="كل روابطنا في مكان واحد"></label><label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label><label>لون الإطار<input type="color" name="accent" value="#c9a227"></label><label>لون الخلفية<input type="color" name="bg" value="#f4faf2"></label><label>العنوان<input name="address" maxlength="300"></label><label>مواعيد العمل<input name="hours" maxlength="200"></label><p class="small muted">لو اللوجو ملف، ابعته في واتساب مع الإيصال.</p></details>
 <div class="row"><button class="btn" type="button" data-next="2">التالي</button></div></section>
 <section class="wstep" data-step="2" hidden><h3>روابطك</h3><label>رقم الاتصال<input name="call" class="ltr" dir="ltr" inputmode="tel"></label><label>رابط المنيو<input name="menu" class="ltr" dir="ltr" inputmode="url"></label><label>فيسبوك<input name="facebook" class="ltr" dir="ltr" inputmode="url"></label><label>إنستجرام<input name="instagram" class="ltr" dir="ltr" inputmode="url"></label><label>رابط اللوكيشن / Maps<input name="location" class="ltr" dir="ltr" inputmode="url"></label><label>رابط تقييم Google<input name="review" class="ltr" dir="ltr" inputmode="url"></label>
-<details class="optional"><summary>إضافات اختيارية</summary><label>InstaPay الخاص بالنشاط<input name="instapay" class="ltr" dir="ltr"></label><label>رقم محفظة النشاط<input name="wallet" class="ltr" dir="ltr" inputmode="tel"></label><label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label><label>بعد العربون، تحب تبدأ بتجربة ٧ أيام؟<select name="trial_requested"><option value="yes">أيوه، بعد العربون تجربة ٧ أيام بعلامة مائية</option><option value="no">لا، تفعيل مباشر بعد العربون</option></select></label><label>كوبون خصم إن وجد<input name="coupon_code" class="ltr" dir="ltr" maxlength="40" placeholder="CODE"></label><label>الفروع (كل فرع في سطر: الاسم | الرابط)<textarea name="branches" maxlength="2000" placeholder="الفرع الرئيسي | https://maps..."></textarea></label><label>عرض مؤقت<textarea name="offer_text" maxlength="300" placeholder="خصم ٢٠٪ هذا الأسبوع"></textarea></label><label>بداية العرض<input type="date" name="offer_start" class="ltr" dir="ltr" lang="en"></label><label>نهاية العرض<input type="date" name="offer_end" class="ltr" dir="ltr" lang="en"></label><label>حجز المواعيد<select name="appointments_enabled"><option value="no">مش محتاج</option><option value="yes">فعّل طلب حجز موعد</option></select></label><label>منتجات الكتالوج (كل منتج: الاسم | السعر)<textarea name="catalog" maxlength="3000" placeholder="بيتزا وسط | ١٨٠"></textarea></label><label>رابط متابعة طلبات المنيو / Cap Money<input name="capmoney_status_url" class="ltr" dir="ltr" type="url"></label><label>دومين خاص مطلوب<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label><label>رابط قصير بديل<input name="short_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
+<details class="optional"><summary>إضافات اختيارية</summary><label>InstaPay الخاص بالنشاط<input name="instapay" class="ltr" dir="ltr"></label><label>رقم محفظة النشاط<input name="wallet" class="ltr" dir="ltr" inputmode="tel"></label><label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label><label>بعد العربون، تحب تبدأ بتجربة ٧ أيام؟<select name="trial_requested"><option value="yes">أيوه، بعد العربون تجربة ٧ أيام بعلامة مائية</option><option value="no">لا، تفعيل مباشر بعد العربون</option></select></label><label>كوبون خصم إن وجد<input name="coupon_code" class="ltr" dir="ltr" maxlength="40" placeholder="CODE"></label><label>الفروع (كل فرع في سطر: الاسم | الرابط)<textarea name="branches" maxlength="2000" placeholder="الفرع الرئيسي | https://maps..."></textarea></label><label>عرض مؤقت<textarea name="offer_text" maxlength="300" placeholder="خصم ٢٠٪ هذا الأسبوع"></textarea></label><label>بداية العرض<input type="date" name="offer_start" class="ltr" dir="ltr" lang="en"></label><label>نهاية العرض<input type="date" name="offer_end" class="ltr" dir="ltr" lang="en"></label><label>حجز المواعيد<select name="appointments_enabled"><option value="no">مش محتاج</option><option value="yes">فعّل طلب حجز موعد</option></select></label><label>منتجات الكتالوج (كل منتج: الاسم | السعر)<textarea name="catalog" maxlength="3000" placeholder="بيتزا وسط | ١٨٠"></textarea></label><label>رابط متابعة الطلبات<input name="order_status" class="ltr" dir="ltr" type="url"></label><label>دومين خاص مطلوب<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label><label>رابط قصير بديل<input name="short_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
 <p class="small muted">بعد دفع العربون 200 جنيه ومراجعة الإيصال تبدأ تجربة ٧ أيام بعلامة مائية، وبعدها التفعيل النهائي وسداد الباقي. الكوبون يراجعه صاحب المنصة.</p><h3>ترتيب الأزرار</h3><div id="orderButtons"></div></details>
 <div class="row"><button class="btn secondary" type="button" data-back="1">رجوع</button><button class="btn" type="button" id="previewBtn">شوف المعاينة</button></div></section>
 <section class="wstep" data-step="3" hidden><h3>شوف المعاينة</h3><div id="previewSection"><h3>معاينة صفحتك</h3><p class="small muted">معاينة محمية بعلامة مائية، والصفحة النهائية بعد التفعيل نظيفة.</p>
@@ -24,7 +24,7 @@
 <input type="hidden" name="deposit_amount" value="200">
 <div class="grid">
 <label>طريقة دفع العربون *<select name="deposit_method" required><option value="">اختر طريقة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option></select></label>
-<label>رقم/حساب المرسل *<input name="deposit_sender" class="ltr" dir="ltr" required minlength="7" maxlength="64"></label>
+<label>رقم/حساب المرسل *<input name="deposit_sender" class="ltr" dir="ltr" required minlength="7" maxlength="64" aria-describedby="depositSenderError"><span id="depositSenderError" class="notice err" role="alert" hidden></span></label>
 <label>رقم العملية أو وقت التحويل *<input name="deposit_reference" required minlength="3" maxlength="200" placeholder="مثال: 123456 أو 8:30 مساءً"></label></div>
 <label><input type="checkbox" name="deposit_confirmed" required style="width:auto"> حوّلت عربون 200 جنيه، وهرفق صورة الإيصال في محادثة الواتساب اللي هتفتح بعد الإرسال *</label>
 </div>
@@ -63,10 +63,25 @@ document.querySelectorAll('[data-omove]').forEach(x=>x.onclick=()=>{const[i,d]=x
 renderOrderButtons();
 function invalidatePreview(){if(!previewConfirmed)return;previewConfirmed=false;document.getElementById('orderSubmit').disabled=true;
 const msg=document.getElementById('orderMsg');msg.className='notice';msg.textContent='عدّلت البيانات بعد المعاينة، لازم تعاين الصفحة وتأكدها تاني قبل العربون.';if(currentStep>3)showStep(3)}
-document.getElementById('orderForm').addEventListener('input',e=>{if(!e.target.closest('#depositSection'))invalidatePreview()});
+document.getElementById('orderForm').addEventListener('input',e=>{if(e.target.name==='phone')validateCustomerPhone(false);
+ if(e.target.name==='deposit_sender'||e.target.name==='deposit_method')validateDepositSender(false);
+ if(!e.target.closest('#depositSection'))invalidatePreview()});
+const PHONE_ERROR='رقم واتساب العميل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678';
+const SENDER_ERROR='رقم فودافون كاش المرسل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678';
+function setFieldError(el,errorId,message){const box=document.getElementById(errorId);el.setCustomValidity(message||'');
+ el.setAttribute('aria-invalid',message?'true':'false');if(box){box.textContent=message||'';box.hidden=!message}}
+function validateCustomerPhone(focusIt){const el=document.getElementById('orderForm').elements.phone;
+ const ok=L.validWhatsAppPhone(el.value);setFieldError(el,'phoneError',ok?'':PHONE_ERROR);
+ if(!ok&&focusIt){renderStep(1);el.focus();el.reportValidity()}return ok}
+function validateDepositSender(focusIt){const form=document.getElementById('orderForm');const el=form.elements.deposit_sender;
+ const method=form.elements.deposit_method.value;
+ const ok=method==='vodafone_cash'?L.validEgyptianMobile(el.value):String(el.value||'').trim().length>=7;
+ setFieldError(el,'depositSenderError',ok?'':(method==='vodafone_cash'?SENDER_ERROR:'اكتب رقم أو حساب مرسل العربون كاملًا.'));
+ if(!ok&&focusIt){renderStep(4);el.focus();el.reportValidity()}return ok}
 function previewData(){const f=new FormData(document.getElementById('orderForm'));return{name:String(f.get('customer_name')||'اسم النشاط'),tagline:String(f.get('tagline')||'كل روابطنا في مكان واحد'),logo:String(f.get('logo_url')||''),primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg'),address:f.get('address'),hours:f.get('hours')}}
 document.getElementById('previewBtn').onclick=()=>{const form=document.getElementById('orderForm');
-for(const name of['customer_name','template','plan','phone']){const el=form.elements[name];if(name==='phone'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم واتساب كاملًا، مثال: 01012345678');showStep(1);el.focus();el.reportValidity();return}el.setCustomValidity('');if(!el.value.trim()){showStep(1);el.focus();el.reportValidity();return}}
+if(!validateCustomerPhone(true))return;
+for(const name of['customer_name','template','plan']){const el=form.elements[name];el.setCustomValidity('');if(!String(el.value||'').trim()){renderStep(1);el.setCustomValidity('املأ الخانة دي قبل المعاينة.');el.focus();el.reportValidity();return}}
 const d=previewData(),pv=document.getElementById('pagePreview');pv.style.background=d.bg;
 const visible=orderButtons.filter(b=>b.visible);
 pv.innerHTML=(d.logo?`<canvas class="pvlogo" id="pvLogoCanvas" width="236" height="236" aria-label="لوجو النشاط" style="border:3px solid ${L.esc(d.accent)}"></canvas>`:`<div class="pvlogo" style="margin:auto;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:${L.esc(d.primary)};border:3px solid ${L.esc(d.accent)}">${L.esc(d.name.slice(0,1))}</div>`)
@@ -84,12 +99,15 @@ document.addEventListener('visibilitychange',()=>shieldPreview(document.hidden))
 window.addEventListener('blur',()=>shieldPreview(true));window.addEventListener('focus',()=>shieldPreview(false));
 document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey))shieldPreview(true)});
 document.getElementById('editPreviewBtn').onclick=()=>{previewConfirmed=false;document.getElementById('orderSubmit').disabled=true;showStep(2)};
-document.getElementById('confirmPreviewBtn').onclick=()=>{previewConfirmed=true;document.getElementById('orderSubmit').disabled=false;showStep(4)};
+document.getElementById('confirmPreviewBtn').onclick=()=>{if(!validateCustomerPhone(true)){previewConfirmed=false;document.getElementById('orderSubmit').disabled=true;return}
+previewConfirmed=true;document.getElementById('orderSubmit').disabled=false;showStep(4)};
 document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');const btn=document.getElementById('orderSubmit');
-const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7,coupon_code:String(f.get('coupon_code')||'').trim().toUpperCase(),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),capmoney_status_url:f.get('capmoney_status_url'),custom_domain:f.get('custom_domain'),short_slug:L.slugify(f.get('short_slug')),template:f.get('template'),tagline:f.get('tagline'),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
+const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7,coupon_code:String(f.get('coupon_code')||'').trim().toUpperCase(),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),order_status:f.get('order_status'),custom_domain:f.get('custom_domain'),short_slug:L.slugify(f.get('short_slug')),template:f.get('template'),tagline:f.get('tagline'),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
 const planTotal={basic:499,pro:999,vip:1999}[f.get('plan')]||499;const order={total_amount:planTotal,coupon_code:client_data.coupon_code,customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
-if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';return}
-if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';return}
+if(!validateCustomerPhone(true)){msg.className='notice err';msg.textContent=PHONE_ERROR;return}
+if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';renderStep(3);return}
+if(!validateDepositSender(true)){msg.className='notice err';msg.textContent=SENDER_ERROR;return}
+if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';renderStep(4);return}
 btn.disabled=true;msg.className='notice';msg.textContent='جاري حفظ الطلب...';
 try{const saved=await L.rpc('link_create_order',{p_order:order});const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
 const adminUrl=new URL('admin.html#order='+encodeURIComponent(id),location.href).href;
@@ -104,9 +122,13 @@ catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الط
 finally{btn.disabled=false}});
 
 let currentStep=1;
-function showStep(n){if(n>=4&&!previewConfirmed){n=3}currentStep=n;document.querySelectorAll('.wstep').forEach(x=>x.hidden=+x.dataset.step!==n);document.querySelectorAll('[data-dot]').forEach(x=>x.classList.toggle('active',+x.dataset.dot===n));document.getElementById('orderCard').scrollIntoView({behavior:'smooth',block:'start'})}
-function digitsOf(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')}
-function validPhone(v){const d=digitsOf(v);return d.length>=10&&d.length<=15}
+function renderStep(n){currentStep=n;document.querySelectorAll('.wstep').forEach(x=>x.hidden=+x.dataset.step!==n);document.querySelectorAll('[data-dot]').forEach(x=>x.classList.toggle('active',+x.dataset.dot===n));document.getElementById('orderCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function showStep(n){
+ /* Preview, deposit and submit steps are unreachable with an incomplete
+    customer WhatsApp number, however navigation was triggered. */
+ if(n>=3&&!validateCustomerPhone(true))return;
+ if(n>=4&&!previewConfirmed){n=3}
+ renderStep(n)}
 function arabicOrderError(err){const m=String(err&&err.message||err||'');
  if(/valid WhatsApp phone|WhatsApp phone/i.test(m))return 'رقم واتساب العميل ناقص أو غير صحيح. اكتب الرقم كاملًا، مثال: 01012345678.';
  if(/preview confirmation/i.test(m))return 'لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';
@@ -119,8 +141,23 @@ function arabicOrderError(err){const m=String(err&&err.message||err||'');
  if(/coupon/i.test(m))return 'الكوبون غير صالح أو منتهي أو لا يناسب الباقة.';
  if(/invalid activity|invalid plan|business name/i.test(m))return 'راجع اسم النشاط ونوع النشاط والباقة.';
  return 'حصلت مشكلة أثناء حفظ الطلب. بياناتك موجودة، حاول مرة تانية أو ابعت لنا واتساب.'}
-function validStep(n){const sec=document.querySelector('[data-step="'+n+'"]');for(const el of sec.querySelectorAll('[required]')){let bad=el.type==='checkbox'?!el.checked:!String(el.value||'').trim();if(el.name==='phone'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم واتساب كاملًا، مثال: 01012345678');bad=true}else if(el.name==='deposit_sender'&&document.querySelector('[name=deposit_method]').value==='vodafone_cash'&&!validPhone(el.value)){el.setCustomValidity('اكتب رقم فودافون كاش المرسل كاملًا، مثال: 01012345678');bad=true}else el.setCustomValidity('');if(bad){const det=el.closest('details');if(det)det.open=true;el.focus();el.reportValidity();return false}}return true}
-document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{if(validStep(currentStep))showStep(+b.dataset.next)});
+function validStep(n){
+ if(n===1&&!validateCustomerPhone(true))return false;
+ if(n===4&&!validateCustomerPhone(true))return false;
+ if(n===4&&!previewConfirmed){renderStep(3);return false}
+ const sec=document.querySelector('[data-step="'+n+'"]');
+ for(const el of sec.querySelectorAll('[required]')){
+  if(el.name==='phone'){if(!validateCustomerPhone(true))return false;continue}
+  if(el.name==='deposit_sender'){if(!validateDepositSender(true))return false;continue}
+  let bad=el.type==='checkbox'?!el.checked:!String(el.value||'').trim();
+  if(el.name==='deposit_reference'&&String(el.value||'').trim().length<3)bad=true;
+  el.setCustomValidity(bad?'املأ الخانة دي قبل ما تكمل.':'');
+  if(bad){const det=el.closest('details');if(det)det.open=true;el.focus();el.reportValidity();return false}}
+ return true}
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{const target=+b.dataset.next;
+ if(target>1&&!validateCustomerPhone(true))return;
+ if(target>=4&&!previewConfirmed){renderStep(3);return}
+ if(validStep(currentStep))showStep(target)});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(+b.dataset.back));
 document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('hamzat_theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('hamzat_theme')==='dark')document.body.classList.add('dark');
 document.getElementById('langToggle').onclick=e=>{const en=document.documentElement.lang!=='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';e.target.textContent=en?'العربية':'English';document.querySelector('.tagline').textContent=en?'All our links in one place':'كل روابطنا في مكان واحد'};
