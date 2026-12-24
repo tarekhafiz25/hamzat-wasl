@@ -58,6 +58,11 @@ assert.ok(admin.includes('ownerDashboard')&&admin.includes('WA_TEMPLATES')&&admi
 assert.ok(statusPage.includes('link_order_status')&&reportPage.includes('link_monthly_report'),'status/report pages');
 assert.ok(profile.includes('link_request_appointment')&&profile.includes('p_request:payload'),'appointment RPC contract');
 assert.ok(css.includes('--emerald')&&css.includes('--gold')&&css.includes('.simple-hero')&&css.includes('.progress'),'emerald gold simple first screen wizard');
+assert.ok((index.match(/<details class="live-preview" open>/g)||[]).length===2&&index.includes('اضغط للإخفاء أو الإظهار'),'live previews are collapsible details below form fields');
+assert.ok(css.includes('.live-preview{position:static;inset:auto;z-index:auto;clear:both')&&!css.includes('.live-preview{position:sticky')&&!css.includes('.live-preview{bottom:'),'live preview cannot overlay paste-link buttons');
+assert.ok(css.includes('.smart-box{position:relative;z-index:1}')&&css.includes('.smart-box button{position:relative;z-index:2;pointer-events:auto;min-width:0}'),'paste-link buttons stay clickable above normal flow');
+assert.ok(css.includes('@media(max-width:390px)')&&css.includes('.smart-box .row>*{flex:1 1 132px}')&&css.includes('@media(max-width:360px)')&&css.includes('.smart-box .row>*{flex-basis:100%}'),'paste-link buttons fit 360/390 widths');
+assert.ok(index.indexOf('id="smartLinkBtn"')<index.indexOf('id="importSuggestion"')&&index.indexOf('id="importSuggestion"')<index.indexOf('id="livePreview2"'),'import suggestion is in flow before live preview');
 const hero=index.slice(index.indexOf('simple-hero'),index.indexOf('id="orderCard"'));assert.ok(hero.includes('كل روابطنا في مكان واحد')&&hero.includes('ابدأ صفحتك')&&!hero.includes('إزاي بيشتغل')&&!hero.includes('الباقات'),'first screen minimal');assert.ok(index.indexOf('id="orderCard"')<index.indexOf('عايز تعرف أكتر؟'),'details collapsed below order');
 
 // Contrast pairs must stay readable in light and dark (WCAG ratio >= 4.5)
@@ -231,7 +236,7 @@ assert.ok(index.includes('name="deposit_day"')&&index.includes('name="deposit_mo
 assert.ok(index.includes('id="logoUploadBtn">ارفع الشعار')&&index.includes('accept="image/png,image/jpeg,image/webp"')&&index.includes('compressLogo')&&index.includes('logoRemoveBtn'),'logo upload button/preview/remove');
 assert.ok(admin.includes("startsWith('data:image/')")&&admin.includes("$('logoPreview').src=logoData"),'admin uses uploaded logo');
 assert.ok(css.includes('.field-error{display:block')&&css.includes('overflow-wrap:anywhere')&&css.includes('.datetime-grid')&&css.includes('.logo-slot'),'inline error/datetime/logo CSS');
-for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1200')&&html.includes('assets/style.css?v=20261224-1200'),'cache-busting version');
+for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1205')&&html.includes('assets/style.css?v=20261224-1205'),'cache-busting version');
 assert.ok(index.includes('invalid order payload')&&index.includes('failed to fetch'),'exact Arabic save errors');
 
 
