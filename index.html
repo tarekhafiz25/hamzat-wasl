@@ -2,9 +2,9 @@
 <title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap">
 <section class="hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><span class="badge">QR وNFC ثابتين مهما عدّلت بياناتك</span><h1>همزة وصل</h1><p class="tagline">كل روابطنا في مكان واحد</p>
 <p>ادخل بياناتك مرة واحدة، وخد رابط ثابت وQR جاهز للطباعة. غيّر رقم الواتساب أو روابط الدفع والسوشيال في أي وقت، والرابط ورسمة الـQR يفضلوا زي ما هما.</p>
-<div class="row"><a class="btn" href="admin.html">إنشاء صفحة من لوحة الإدارة</a><a class="btn secondary" href="profile.html?slug=demo">شوف صفحة تجريبية</a></div></section>
+<div class="toolbar"><button type="button" id="langToggle">English</button><button type="button" id="themeToggle">🌙 ليلي</button><a class="btn secondary" href="status.html">متابعة طلبي</a></div><div class="row"><a class="btn" href="#orderForm">ابدأ صفحتي</a><a class="btn secondary" href="profile.html?slug=demo">شوف مثال</a></div></section>
 
-<section class="card"><h2>إزاي بيشتغل؟</h2><div class="grid">
+<section class="card"><h2>٤ خطوات بس</h2><div class="steps"><div class="step active"><b>١</b>اكتب بياناتك</div><div class="step"><b>٢</b>شوف المعاينة</div><div class="step"><b>٣</b>ادفع ٢٠٠ عربون</div><div class="step"><b>٤</b>استلم رابطك</div></div><div class="featuregrid"><div class="feature"><span>🔗</span>رابط ثابت</div><div class="feature"><span>▦</span>QR ثابت</div><div class="feature"><span>📱</span>NFC</div><div class="feature"><span>⭐</span>تقييم Google</div><div class="feature"><span>📅</span>حجز مواعيد</div><div class="feature"><span>🛍️</span>كتالوج</div><div class="feature"><span>🎁</span>عروض</div><div class="feature"><span>📊</span>تقارير</div></div></section><section class="card"><h2>إزاي بيشتغل؟</h2><div class="grid">
 <div><b>1. بيانات العميل</b><p>الاسم واللوجو والألوان والواتساب والمنيو والدفع والسوشيال واللوكيشن والتقييم.</p></div>
 <div><b>2. رابط ثابت</b><p>كل عميل له slug ثابت لا يتغير بعد الإنشاء، وهو اللي بيتحط في QR وشريحة NFC.</p></div>
 <div><b>3. تعديل فوري</b><p>العميل يعدّل بياناته بكلمة سر، والصفحة تتحدث خلف نفس الرابط من غير إعادة طباعة.</p></div>
@@ -44,7 +44,19 @@
 <label>العنوان<input name="address" maxlength="300"></label>
 <label>مواعيد العمل<input name="hours" maxlength="200"></label></div>
 <p class="small muted">لو اللوجو ملف مش رابط، ابعته مع صورة إيصال العربون في محادثة الواتساب.</p>
-<label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label>
+<label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label><h3>اختيارات إضافية سهلة</h3><div class="grid">
+<label>ابدأ بتجربة ٧ أيام؟<select name="trial_requested"><option value="yes">أيوه، تجربة ٧ أيام بعلامة مائية</option><option value="no">لا، تفعيل مباشر بعد العربون</option></select></label>
+<label>كوبون خصم إن وجد<input name="coupon_code" class="ltr" dir="ltr" maxlength="40" placeholder="CODE"></label>
+<label>الفروع (كل فرع في سطر: الاسم | الرابط)<textarea name="branches" maxlength="2000" placeholder="الفرع الرئيسي | https://maps..."></textarea></label>
+<label>عرض مؤقت<textarea name="offer_text" maxlength="300" placeholder="خصم ٢٠٪ هذا الأسبوع"></textarea></label>
+<label>بداية العرض<input type="date" name="offer_start" class="ltr" dir="ltr" lang="en"></label>
+<label>نهاية العرض<input type="date" name="offer_end" class="ltr" dir="ltr" lang="en"></label>
+<label>حجز المواعيد<select name="appointments_enabled"><option value="no">مش محتاج</option><option value="yes">فعّل طلب حجز موعد</option></select></label>
+<label>منتجات الكتالوج (كل منتج: الاسم | السعر)<textarea name="catalog" maxlength="3000" placeholder="بيتزا وسط | ١٨٠"></textarea></label>
+<label>رابط متابعة طلبات المنيو / Cap Money<input name="capmoney_status_url" class="ltr" dir="ltr" type="url"></label>
+<label>دومين خاص مطلوب<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label>
+<label>رابط قصير بديل<input name="short_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
+</div><p class="small muted">الكوبون لا يغيّر السعر تلقائيًا؛ صاحب المنصة يراجعه ويفعّله. التجربة ٧ أيام بعلامة مائية ثم العربون والتفعيل.</p>
 <h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="orderButtons"></div>
 <div class="row"><button class="btn" type="button" id="previewBtn">2) معاينة صفحتي قبل العربون</button></div>
 <section id="previewSection" hidden><h3>معاينة صفحتك</h3><p class="small muted">دي نفس الصفحة اللي العميل هيشوفها بالألوان والأزرار الظاهرة وترتيبها. المعاينة عليها علامة مائية وحماية من الحفظ والطباعة، والصفحة النهائية بعد التفعيل نظيفة من غير علامة مائية.</p>
@@ -104,8 +116,8 @@ document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e
 document.getElementById('editPreviewBtn').onclick=()=>{previewConfirmed=false;document.getElementById('depositSection').hidden=true;document.getElementById('orderSubmit').disabled=true;document.getElementById('orderForm').scrollIntoView({behavior:'smooth'})};
 document.getElementById('confirmPreviewBtn').onclick=()=>{previewConfirmed=true;document.getElementById('depositSection').hidden=false;document.getElementById('orderSubmit').disabled=false;document.getElementById('depositSection').scrollIntoView({behavior:'smooth'})};
 document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');const btn=document.getElementById('orderSubmit');
-const client_data={template:f.get('template'),tagline:f.get('tagline'),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
-const order={customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
+const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7,coupon_code:String(f.get('coupon_code')||'').trim().toUpperCase(),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),capmoney_status_url:f.get('capmoney_status_url'),custom_domain:f.get('custom_domain'),short_slug:L.slugify(f.get('short_slug')),template:f.get('template'),tagline:f.get('tagline'),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
+const planTotal={basic:499,pro:999,vip:1999}[f.get('plan')]||499;const order={total_amount:planTotal,coupon_code:client_data.coupon_code,customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
 if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';return}
 if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';return}
 btn.disabled=true;msg.className='notice';msg.textContent='جاري حفظ الطلب...';
@@ -120,4 +132,6 @@ document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel
 window.open(wa,'_blank','noopener')}
 catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب: '+err.message+' — بياناتك لسه موجودة في النموذج، راجعها وحاول تاني.'}
 finally{btn.disabled=false}});
+document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('hamzat_theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('hamzat_theme')==='dark')document.body.classList.add('dark');
+document.getElementById('langToggle').onclick=e=>{const en=document.documentElement.lang!=='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';e.target.textContent=en?'العربية':'English';document.querySelector('.tagline').textContent=en?'All our links in one place':'كل روابطنا في مكان واحد'};
 </script></body></html>

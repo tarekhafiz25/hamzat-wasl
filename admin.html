@@ -11,13 +11,13 @@
 <button class="btn" type="button" id="loadOrderBtn">تحميل بيانات الطلب</button></div>
 <p id="orderReviewMsg" role="status"></p><div id="orderDeposit"></div></section>
 
-<section class="card"><h2>بيانات العميل</h2><form id="profileForm">
+<script>(function(){function revealOrder(){var m=location.hash.match(/[#&]order=([^&]+)/);if(!m)return;var id=decodeURIComponent(m[1]);var box=document.getElementById('orderReview');box.hidden=false;box.removeAttribute('hidden');box.style.display='block';document.getElementById('orderIdText').textContent=id;setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'})},50)}window.addEventListener('hashchange',revealOrder);revealOrder()})();</script><section class="card"><h2>بيانات العميل</h2><form id="profileForm">
 <div class="grid"><div><label>اسم النشاط<input name="business_name" required maxlength="120"></label>
 <label>الرابط الثابت slug بالإنجليزي<input name="slug" id="slug" class="ltr" dir="ltr" required placeholder="my-shop"></label>
 <p class="small muted">الـslug يثبت بعد الإنشاء ولا يتغير أبدًا، لأنه داخل QR وNFC.</p></div>
 <div><label>نوع النشاط<select name="template" id="template"></select></label>
 <label>الباقة<select name="plan"><option value="basic">أساسية</option><option value="pro">احترافية</option><option value="vip">VIP</option></select></label>
-<label>حالة الصفحة<select name="status"><option value="active">مفعّلة</option><option value="pending">بانتظار التفعيل</option><option value="disabled">موقوفة</option></select></label></div></div>
+<label>حالة الصفحة<select name="status"><option value="active">مفعّلة</option><option value="pending">بانتظار التفعيل</option><option value="trial">تجربة ٧ أيام</option><option value="paused">إيقاف مؤقت</option><option value="disabled">موقوفة</option></select></label></div></div>
 <label>لوجو العميل<input type="file" id="logoFile" accept="image/*"></label>
 <div class="row"><img id="logoPreview" class="logo" alt="معاينة اللوجو" style="display:none"><div><label>أو رابط لوجو<input name="logo_url" class="ltr" dir="ltr"></label></div></div>
 <div class="grid"><label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label>
@@ -38,7 +38,18 @@
 <label>الدومين الخاص عند توفره<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label>
 </div>
 <label>العنوان<input name="address"></label><label>مواعيد العمل<input name="hours"></label>
-<h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="buttonsEditor"></div>
+<h3>كل المميزات</h3><div class="grid">
+<label>تاريخ الانتهاء<input type="date" name="expires_at" class="ltr" dir="ltr" lang="en"></label>
+<label>رسالة الإيقاف المؤقت<input name="pause_message" placeholder="الصفحة متوقفة مؤقتًا، نرجع قريبًا"></label>
+<label>الفروع (الاسم | الرابط)<textarea name="branches"></textarea></label>
+<label>عرض مؤقت<textarea name="offer_text"></textarea></label>
+<label>بداية العرض<input type="date" name="offer_start" class="ltr" dir="ltr" lang="en"></label>
+<label>نهاية العرض<input type="date" name="offer_end" class="ltr" dir="ltr" lang="en"></label>
+<label>حجز مواعيد<select name="appointments_enabled"><option value="no">لا</option><option value="yes">نعم</option></select></label>
+<label>كتالوج منتجات (الاسم | السعر)<textarea name="catalog"></textarea></label>
+<label>رابط Cap Money / متابعة الطلب<input name="capmoney_status_url" class="ltr" dir="ltr" type="url"></label>
+<label>رابط قصير<input name="short_slug" class="ltr" dir="ltr"></label>
+</div><h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="buttonsEditor"></div>
 <div class="grid"><label>كلمة سر تعديل العميل<input type="password" name="edit_secret" minlength="8" autocomplete="new-password"></label>
 <label>كلمة سر صاحب المنصة للإنشاء الفعلي<input type="password" name="owner_secret" autocomplete="current-password"></label></div>
 <div class="row"><button class="btn" type="submit" id="createBtn">إنشاء والحصول على الرابط وQR</button>
@@ -66,7 +77,12 @@
 <div class="row"><button class="btn" id="standPng">تنزيل الستاند PNG</button><button class="btn secondary" id="standSvg">تنزيل SVG</button>
 <button class="btn secondary" id="standPdf">طباعة / حفظ PDF</button></div></section>
 
-<section class="card" id="pricingEditor"><h2>إعدادات الباقات والأسعار</h2>
+<section class="card" id="ownerDashboard"><h2>لوحة صاحب المنصة</h2><p>العملاء والعربون والباقي والانتهاء وحالة التفعيل. تنبيهات الانتهاء ٣٠ و٧ ويوم واحد تظهر هنا مع رسائل واتساب جاهزة؛ الإرسال يدوي.</p>
+<div class="row"><label>كلمة سر صاحب المنصة<input type="password" id="dashOwnerSecret"></label><button class="btn" type="button" id="loadDashboardBtn">عرض العملاء والتنبيهات</button></div><p id="dashMsg"></p><div id="dashList"></div>
+<h3>كوبونات الخصم</h3><div class="grid"><label>الكود<input id="couponCode" class="ltr" dir="ltr"></label><label>الخصم جنيه<input id="couponAmount" type="number" min="1"></label><label>ينتهي<input id="couponExpiry" type="date" class="ltr" dir="ltr" lang="en"></label></div><button class="btn secondary" type="button" id="saveCouponBtn">إنشاء/تفعيل كوبون</button>
+<h3>نسخ احتياطي واستيراد</h3><div class="row"><button class="btn secondary" type="button" id="backupBtn">تنزيل نسخة JSON</button><label>استيراد JSON<input type="file" id="importFile" accept="application/json"></label></div>
+<h3>رسائل واتساب جاهزة</h3><div class="row"><button class="btn secondary" type="button" data-template="welcome">ترحيب</button><button class="btn secondary" type="button" data-template="renewal">تجديد</button><button class="btn secondary" type="button" data-template="review">طلب تقييم</button><button class="btn secondary" type="button" data-template="deposit">متابعة عربون</button></div><textarea id="waTemplate" readonly></textarea>
+<p class="small muted">الدومين الخاص: أضف CNAME إلى tarekhafiz25.github.io ثم فعّل HTTPS، ولا تطبع QR/NFC قبل ثبات الدومين والمسار.</p></section><section class="card" id="pricingEditor"><h2>إعدادات الباقات والأسعار</h2>
 <p class="notice">الأسعار المعتمدة: أساسية 499، احترافية 999، VIP 1,999 جنيه سنويًا. عدّل هنا للمعاينة على هذا الجهاز، ثم انسخ الإعدادات إلى <span class="ltr" dir="ltr">assets/pricing.js</span> قبل النشر العام.</p>
 <div class="grid"><label>سعر الأساسية<input id="priceBasic" value="499 جنيه/سنة"></label><label>سعر الاحترافية<input id="pricePro" value="999 جنيه/سنة"></label><label>سعر VIP<input id="priceVip" value="1,999 جنيه/سنة"></label></div>
 <label>ملاحظة الدفع والتفعيل<textarea id="paymentNoteAdmin">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</textarea></label>
@@ -84,7 +100,7 @@ renderButtons();
 function formProfile(){const f=new FormData($('profileForm'));const slug=L.slugify(f.get('slug'));
 return{slug,business_name:String(f.get('business_name')||'').trim(),template:f.get('template'),plan:f.get('plan'),status:f.get('status'),
 colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},logo_url:logoData||String(f.get('logo_url')||'').trim(),custom_domain:String(f.get('custom_domain')||'').trim(),
-data:{tagline:f.get('tagline'),whatsapp:f.get('whatsapp'),call:f.get('call'),menu:f.get('menu'),order_status:f.get('order_status'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),address:f.get('address'),hours:f.get('hours')},buttons}}
+data:{expires_at:f.get('expires_at'),pause_message:f.get('pause_message'),branches:f.get('branches'),offer:{text:f.get('offer_text'),start:f.get('offer_start'),end:f.get('offer_end')},appointments_enabled:f.get('appointments_enabled')==='yes',catalog:f.get('catalog'),capmoney_status_url:f.get('capmoney_status_url'),short_slug:L.slugify(f.get('short_slug')),tagline:f.get('tagline'),whatsapp:f.get('whatsapp'),call:f.get('call'),menu:f.get('menu'),order_status:f.get('order_status'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),address:f.get('address'),hours:f.get('hours')},buttons}}
 function showResult(slug){currentSlug=slug;const url=L.stableProfileUrl(slug);$('result').hidden=false;$('stableUrl').textContent=url;
 L.renderQr($('qr'),url);$('openBtn').href=url;$('shareBtn').href='https://wa.me/?text='+encodeURIComponent('صفحة روابطنا: '+url);
 $('slug').readOnly=true;drawStand();$('result').scrollIntoView({behavior:'smooth'})}
@@ -210,7 +226,7 @@ drawStand();
 
 
 const orderHashId=new URLSearchParams(location.hash.replace(/^#/,'')).get('order');
-if(orderHashId){$('orderReview').hidden=false;$('orderIdText').textContent=orderHashId}
+if(orderHashId){$('orderReview').hidden=false;$('orderReview').removeAttribute('hidden');$('orderReview').style.display='block';$('orderIdText').textContent=orderHashId}
 $('loadOrderBtn').onclick=async()=>{const msg=$('orderReviewMsg');
 try{const o=await L.rpc('link_owner_get_order',{p_owner_secret:$('orderOwnerSecret').value,p_order_id:orderHashId});
 const d=o.client_data||{},form=$('profileForm');
@@ -226,4 +242,11 @@ catch(err){msg.className='notice err';msg.textContent='تعذر تحميل ال�
 function pricingFromAdmin(){const base=window.HamzatPricing;return{...base,paymentNote:$('paymentNoteAdmin').value.trim(),plans:{basic:{...base.plans.basic,price:$('priceBasic').value.trim()||'حسب الاتفاق'},pro:{...base.plans.pro,price:$('pricePro').value.trim()||'حسب الاتفاق'},vip:{...base.plans.vip,price:$('priceVip').value.trim()||'حسب الاتفاق'}}}}
 $('savePricing').onclick=()=>{localStorage.setItem('hamzat_pricing_preview',JSON.stringify(pricingFromAdmin()));$('pricingMsg').className='notice ok';$('pricingMsg').textContent='اتحفظت معاينة الأسعار على الجهاز ده. للنشر العام انسخ الإعدادات إلى assets/pricing.js.'};
 $('copyPricing').onclick=async()=>{const txt='window.HamzatPricing='+JSON.stringify(pricingFromAdmin(),null,2)+';';await navigator.clipboard.writeText(txt);$('pricingMsg').className='notice ok';$('pricingMsg').textContent='تم نسخ إعدادات pricing.js'};
+
+const WA_TEMPLATES={welcome:'أهلًا بيك في همزة وصل. صفحتك جاهزة، وكل روابطك في مكان واحد.',renewal:'تذكير من همزة وصل: اشتراك صفحتك قرب ينتهي. جدد عشان الرابط وQR يفضلوا شغالين.',review:'رأيك يهمنا. قيّمنا على Google من رابط التقييم في صفحتنا.',deposit:'تذكير من همزة وصل: لسه منتظرين عربون 200 جنيه وصورة الإيصال عشان نبدأ التنفيذ.'};
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>$('waTemplate').value=WA_TEMPLATES[b.dataset.template]);
+$('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),profile:formProfile()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hamzat-wasl-backup.json';a.click()};
+$('importFile').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());const p=j.profile||j;const f=$('profileForm');for(const[k,v]of Object.entries({business_name:p.business_name,slug:p.slug,template:p.template,plan:p.plan,status:p.status,custom_domain:p.custom_domain,...(p.data||{})}))if(f.elements[k])f.elements[k].value=typeof v==='object'?JSON.stringify(v):(v||'');if(p.buttons){buttons=p.buttons;renderButtons()}$('dashMsg').textContent='تم استيراد البيانات في النموذج. راجعها قبل الحفظ.'}catch(err){$('dashMsg').textContent='ملف الاستيراد غير صالح'}};
+$('saveCouponBtn').onclick=async()=>{try{await L.rpc('link_owner_upsert_coupon',{p_owner_secret:$('dashOwnerSecret').value,p_coupon:{code:$('couponCode').value.trim().toUpperCase(),amount:Number($('couponAmount').value),expires_at:$('couponExpiry').value||null,active:true}});$('dashMsg').textContent='تم حفظ الكوبون'}catch(e){$('dashMsg').textContent=e.message}};
+$('loadDashboardBtn').onclick=async()=>{try{const rows=await L.rpc('link_owner_dashboard',{p_owner_secret:$('dashOwnerSecret').value});const list=Array.isArray(rows)?rows:(rows?.clients||[]);$('dashList').innerHTML=list.map(c=>`<div class="card"><b>${L.esc(c.business_name||c.customer_name||'عميل')}</b><p>الحالة: ${L.esc(c.status||'')} · الباقة: ${L.esc(c.plan||'')}</p><p>العربون: ${L.esc(c.deposit_amount??200)} جنيه · الباقي: ${L.esc(c.balance??'حسب الاتفاق')}</p><p>الانتهاء: <span class="ltr" dir="ltr">${L.esc(c.expires_at||'—')}</span>${c.expiry_alert?` · <b>تنبيه قبل ${L.esc(c.expiry_alert)} يوم</b>`:''}</p></div>`).join('')||'<p>لا يوجد عملاء بعد.</p>'}catch(e){$('dashMsg').textContent=e.message}};
 </script></body></html>

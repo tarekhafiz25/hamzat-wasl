@@ -1,0 +1,157 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة الطلب — همزة وصل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js"></script>
+<script>(function(){var L=window.LinkPlatform;L.ensurePublicStyles();
+L.applyChrome(L.resolveLang(),L.resolveThemePref())})();</script></head>
+<body><main class="profile"><div class="narrow">
+<div id="chrome"></div>
+<section class="card">
+<img class="logo" src="assets/logo.png" alt="همزة وصل" style="width:84px;height:84px">
+<h1 id="title">متابعة الطلب</h1>
+<p class="muted" id="subtitle">ادخل كود الطلب ورقم الموبايل اللي طلبت بيه، وهنعرض لك حالة طلبك.</p>
+<p id="bizLine" hidden></p>
+<form id="statusForm" class="form-grid" novalidate>
+<label><span id="codeLabel">كود الطلب</span>
+<input name="code" id="codeInput" class="ltr" dir="ltr" required maxlength="40" autocomplete="off"
+ autocapitalize="characters" spellcheck="false" placeholder="AB12CD34"></label>
+<label><span id="phoneLabel">رقم الموبايل</span>
+<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="24"
+ placeholder="01xxxxxxxxx"></label>
+<button class="btn" type="submit" id="submitBtn">عرض حالة الطلب</button>
+<p id="msg" role="status"></p>
+</form>
+<div id="result" aria-live="polite"></div>
+<footer id="foot"></footer>
+</section>
+</div></main>
+<script>
+const L=window.LinkPlatform,$=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const slug=L.slugify(params.get('slug')||'');
+const src=L.campaignSource();
+let lang=L.resolveLang(),themePref=L.resolveThemePref(),lastResult=null;
+const STR={
+ ar:{title:'متابعة الطلب',subtitle:'ادخل كود الطلب ورقم الموبايل اللي طلبت بيه، وهنعرض لك حالة طلبك.',
+  code:'كود الطلب',phone:'رقم الموبايل',submit:'عرض حالة الطلب',checking:'جاري البحث عن طلبك…',
+  invalid:'راجع كود الطلب ورقم الموبايل قبل البحث.',
+  notFound:'مش لقينا طلب بالبيانات دي. اتأكد من الكود ورقم الموبايل وحاول تاني.',
+  unavailable:'خدمة متابعة الطلب إلكترونيًا لسه غير مفعّلة. تواصل مع النشاط مباشرة لمتابعة طلبك.',
+  steps:['تم الاستلام','تم التأكيد','اكتمل / تم التفعيل'],current:'الحالة الحالية',
+  created:'تاريخ الطلب',updated:'آخر تحديث',plan:'الباقة',deposit:'العربون',business:'النشاط',
+  next:'الخطوة الجاية',copy:'نسخ كود الطلب',copied:'تم النسخ ✓',backProfile:'رجوع لصفحة النشاط',
+  plans:{basic:'أساسية',pro:'احترافية',vip:'VIP'},egp:'جنيه'},
+ en:{title:'Track your order',subtitle:'Enter your order code and the mobile number you ordered with.',
+  code:'Order code',phone:'Mobile number',submit:'Show order status',checking:'Looking up your order…',
+  invalid:'Please check the order code and mobile number.',
+  notFound:'We could not find an order with those details. Check the code and mobile number and try again.',
+  unavailable:'Online order tracking is not activated yet. Please contact the business directly.',
+  steps:['Received','Confirmed','Completed / activated'],current:'Current status',
+  created:'Order date',updated:'Last update',plan:'Plan',deposit:'Deposit',business:'Business',
+  next:'Next step',copy:'Copy order code',copied:'Copied ✓',backProfile:'Back to business page',
+  plans:{basic:'Basic',pro:'Pro',vip:'VIP'},egp:'EGP'}};
+const S=()=>STR[lang];
+const esc=L.esc;
+function internalUrl(page){let u=page+(slug?'?slug='+encodeURIComponent(slug):'');
+ u=L.withSource(u,src);if(lang==='en')u+=(u.includes('?')?'&':'?')+'lang=en';return u}
+function renderChrome(){$('chrome').innerHTML=L.chromeHtml(lang,themePref);
+ $('chrome').querySelectorAll('[data-chrome]').forEach(btn=>btn.onclick=()=>{
+  if(btn.dataset.chrome==='lang')lang=btn.dataset.value;else themePref=btn.dataset.value;
+  L.applyChrome(lang,themePref);renderChrome();renderTexts();if(lastResult)renderResult(lastResult)})}
+function renderTexts(){const s=S();document.title=s.title+' — '+L.t(lang,'home');
+ $('title').textContent=s.title;$('subtitle').textContent=s.subtitle;
+ $('codeLabel').textContent=s.code;$('phoneLabel').textContent=s.phone;
+ $('submitBtn').textContent=s.submit;
+ $('foot').innerHTML='<a href="index.html">'+esc(L.t(lang,'home'))+'</a>'
+  +(slug?' · <a href="'+esc(internalUrl('profile.html'))+'">'+esc(s.backProfile)+'</a>':'')
+  +' · <a href="terms.html">'+esc(L.t(lang,'terms'))+'</a> · <a href="privacy.html">'+esc(L.t(lang,'privacy'))+'</a>'}
+if(typeof matchMedia!=='undefined'){const mq=matchMedia('(prefers-color-scheme: dark)');
+ if(mq.addEventListener)mq.addEventListener('change',()=>{if(themePref==='auto')L.applyChrome(lang,themePref)})}
+
+/* Prefill code from ?code= only. Phone is never taken from the URL. */
+$('codeInput').value=String(params.get('code')||'').trim().toUpperCase().slice(0,40);
+
+async function lookup(code,phone){
+ /* RPC contract (backend): link_order_status(
+      p_order_code text, p_phone text [, p_slug text])
+    -> jsonb {order_code, status, business_name?, plan?, deposit_amount?,
+              deposit_method?, created_at?, updated_at?, next_step?/message?,
+              requested_slug?/slug?, profile_url?, timeline?}
+    Must match BOTH code and phone; return null / raise a generic error
+    otherwise. Signature variants are tried only if a function is missing. */
+ const calls=[];
+ if(slug)calls.push(['link_order_status',{p_order_code:code,p_phone:phone,p_slug:slug}]);
+ calls.push(['link_order_status',{p_order_code:code,p_phone:phone}]);
+ calls.push(['link_order_status',{p_code:code,p_phone:phone}]);
+ calls.push(['link_order_status',{p_order_code:code,p_phone:phone}]);
+ calls.push(['link_order_status',{p_lookup:{order_code:code,phone,slug:slug||null}}]);
+ return L.rpcFirst(calls)}
+
+function renderResult(o){
+ lastResult=o;const s=S();
+ const meta=L.orderStatusMeta(o.status,lang);
+ const code=o.order_code||o.code||'';
+ const biz=o.business_name||o.customer_name||'';
+ const plan=o.plan?(s.plans[o.plan]||o.plan):'';
+ const deposit=o.deposit_amount!=null?L.formatPrice(o.deposit_amount,lang,'EGP'):'';
+ const next=o.next_step||o.message||o.note||'';
+ const profileSlug=L.slugify(o.requested_slug||o.slug||slug||'');
+ const profileUrl=L.safeUrl(o.profile_url)||(profileSlug&&meta.key==='activated'
+  ?'profile.html?slug='+encodeURIComponent(profileSlug):'');
+ let stepsHtml='';
+ if(meta.step<0){
+  stepsHtml='<div class="steps"><div class="step bad"><span class="dot">✕</span><div><b>'+esc(meta.label)+'</b></div></div></div>';
+ }else{
+  stepsHtml='<div class="steps">'+s.steps.map((label,i)=>{
+   const cls=i<meta.step?'done':(i===meta.step?'now':'');
+   const mark=i<meta.step?'✓':String(i+1);
+   const when=i===meta.step&&o.updated_at
+    ?'<div class="when muted ltr" dir="ltr">'+esc(L.formatDateTime(o.updated_at,lang))+'</div>':'';
+   return '<div class="step '+cls+'"><span class="dot">'+mark+'</span><div><b>'
+    +esc(i===meta.step?meta.label:label)+'</b>'+when+'</div></div>'}).join('')+'</div>'}
+ const rows=[
+  biz?[s.business,esc(biz)]:null,
+  code?[s.code,'<span class="ltr" dir="ltr"><b>'+esc(code)+'</b></span>']:null,
+  plan?[s.plan,esc(plan)]:null,
+  deposit?[s.deposit,'<span class="ltr" dir="ltr">'+esc(deposit)+'</span>']:null,
+  o.created_at?[s.created,'<span class="ltr" dir="ltr">'+esc(L.formatDateTime(o.created_at,lang))+'</span>']:null,
+  o.updated_at?[s.updated,'<span class="ltr" dir="ltr">'+esc(L.formatDateTime(o.updated_at,lang))+'</span>']:null,
+  next?[s.next,esc(next)]:null].filter(Boolean);
+ $('result').innerHTML='<div class="notice ok" style="text-align:start"><b>'+esc(s.current)+': '+esc(meta.label)+'</b></div>'
+  +stepsHtml
+  +'<div class="table-wrap"><table class="report"><tbody>'
+  +rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+r[1]+'</td></tr>').join('')
+  +'</tbody></table></div>'
+  +(code?'<div class="row no-print"><button type="button" class="btn secondary" id="copyCode">'+esc(s.copy)+'</button>'
+    +(profileUrl?'<a class="btn" href="'+esc(L.withSource(profileUrl,src))+'">'+esc(s.backProfile)+'</a>':'')+'</div>':'');
+ const copyBtn=$('copyCode');
+ if(copyBtn)copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(code);
+  copyBtn.textContent=s.copied}catch(e){}};
+ $('result').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+$('statusForm').addEventListener('submit',async e=>{
+ e.preventDefault();const s=S(),msg=$('msg'),btn=$('submitBtn');
+ const f=new FormData(e.target);
+ const code=String(f.get('code')||'').trim().toUpperCase();
+ const phone=String(f.get('phone')||'').trim();
+ $('result').innerHTML='';lastResult=null;
+ if(code.length<4||L.digits(phone).length<7||L.digits(phone).length>15){
+  msg.className='notice err';msg.textContent=s.invalid;return}
+ btn.disabled=true;msg.className='notice';msg.textContent=s.checking;
+ try{
+  const o=await lookup(code,phone);
+  if(!o){msg.className='notice err';msg.textContent=s.notFound;return}
+  msg.className='';msg.textContent='';
+  if(slug)L.trackEvent(slug,'click','order_status_lookup',src,code);
+  renderResult(o);
+ }catch(err){
+  msg.className='notice err';
+  /* Generic on purpose: never reveal whether code or phone was wrong. */
+  msg.textContent=L.rpcMissing(err)?s.unavailable:s.notFound;
+ }finally{btn.disabled=false}});
+
+renderChrome();renderTexts();
+if(slug&&slug!=='demo'){
+ L.rpc('link_get_profile',{p_slug:slug}).then(p=>{
+  if(p&&p.business_name){const line=$('bizLine');line.hidden=false;
+   line.innerHTML='<b>'+esc(p.business_name)+'</b>'}}).catch(()=>{})}
+</script></body></html>

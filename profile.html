@@ -1,37 +1,378 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>همزة وصل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css"></head><body><main class="profile"><div class="narrow" id="app">
-<section class="card"><p>جاري تحميل الصفحة…</p></section></div></main>
-<script src="assets/config.js"></script><script src="assets/app.js"></script><script>
-const L=window.LinkPlatform,app=document.getElementById('app');
-const slug=L.slugify(new URLSearchParams(location.search).get('slug')||location.pathname.split('/').filter(Boolean).pop()||'demo');
-function hrefFor(key,p){const d=p.data||{};switch(key){
-case 'menu':return L.safeUrl(d.menu);case 'whatsapp':return L.waLink(d.whatsapp);
-case 'call':return d.call?'tel:'+L.digits(d.call):'';case 'facebook':return L.safeUrl(d.facebook);
-case 'instagram':return L.safeUrl(d.instagram);case 'location':return L.safeUrl(d.location);
-case 'review':return L.safeUrl(d.review);case 'instapay':return L.safeUrl(d.instapay);
-case 'order_status':return L.safeUrl(d.order_status);default:return''}}
-async function track(type,key){L.localEvent(slug,type,key);try{await L.rpc('link_track_event',{p_slug:slug,p_event_type:type,p_button_key:key||null})}catch(e){}}
-async function load(){let p=null;
-if(slug==='demo')p=L.demoProfile();
-else{try{p=await L.rpc('link_get_profile',{p_slug:slug})}catch(e){} if(!p)p=L.localProfile(slug)}
-if(!p){app.innerHTML='<section class="card"><h1>الصفحة غير موجودة أو غير مفعّلة</h1><p>اتأكد من الرابط أو تواصل مع صاحب النشاط.</p><footer><a href="index.html">همزة وصل</a> · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer></section>';return}
-document.title=p.business_name;const c=p.colors||{};
-document.documentElement.style.setProperty('--primary',c.primary||'#0e7c3e');
-document.documentElement.style.setProperty('--accent',c.accent||'#c9a227');
-document.documentElement.style.setProperty('--bg',c.bg||'#f4faf2');
-const buttons=(p.buttons||L.defaultButtons()).filter(b=>b.visible).map(b=>{
- if(b.key==='wallet'){if(!p.data?.wallet)return'';return `<button class="linkbtn light" data-key="wallet" data-wallet="${L.esc(p.data.wallet)}">${L.esc(b.label)}<span class="ltr" dir="ltr">${L.esc(p.data.wallet)}</span></button>`}
- const href=hrefFor(b.key,p);if(!href)return'';
- return `<a class="linkbtn" data-key="${L.esc(b.key)}" href="${L.esc(href)}" target="_blank" rel="noopener">${L.esc(b.label)}</a>`}).join('');
-app.innerHTML=`<section class="card">${slug==='demo'?'<span class="badge">Demo — صفحة تجريبية</span>':''}
-${p.logo_url?`<div><img class="logo" src="${L.esc(p.logo_url)}" alt="لوجو ${L.esc(p.business_name)}"></div>`:''}
-<h1>${L.esc(p.business_name)}</h1>${p.data?.tagline?`<p>${L.esc(p.data.tagline)}</p>`:''}
-${p.data?.address?`<p class="muted">${L.esc(p.data.address)}</p>`:''}${p.data?.hours?`<p class="muted">${L.esc(p.data.hours)}</p>`:''}
-${buttons||'<p class="notice">لسه مفيش روابط مفعّلة في الصفحة دي.</p>'}
-<p class="small muted">امسح QR أو قرّب موبايلك من NFC للوصول لنفس الصفحة دائمًا.</p><footer><a href="index.html">همزة وصل</a> · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer></section>`;
-app.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('click',async()=>{
- await track('click',el.dataset.key);
- if(el.dataset.key==='wallet'){try{await navigator.clipboard.writeText(el.dataset.wallet);el.textContent='تم نسخ رقم المحفظة ✓'}catch(e){}}}));
-track('view',null)}
+<title>همزة وصل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js"></script>
+<script>/* apply lang/theme before first paint (auto = device preference) */
+(function(){var L=window.LinkPlatform;L.ensurePublicStyles();
+L.applyChrome(L.resolveLang(),L.resolveThemePref())})();</script></head>
+<body><main class="profile"><div class="narrow">
+<div id="chrome"></div><div id="app"><section class="card"><p>جاري تحميل الصفحة…</p></section></div>
+</div></main>
+<script>
+const L=window.LinkPlatform,app=document.getElementById('app'),chromeEl=document.getElementById('chrome');
+const params=new URLSearchParams(location.search);
+const slug=L.slugify(params.get('slug')||location.pathname.split('/').filter(Boolean).pop()||'demo');
+const src=L.campaignSource(); /* ?src= campaign tracking (also utm_source/ref) */
+let lang=L.resolveLang(),themePref=L.resolveThemePref();
+let profile=null,branchId=params.get('branch')||'',quantities={},apptState={},viewTracked=false;
+const T=k=>L.t(lang,k);
+const esc=L.esc;
+
+function data(){return L.profileData(profile)}
+function branches(){return L.branchesOf(profile)}
+function selectedBranch(){const bs=branches();if(!bs.length)return null;
+ return bs.find(b=>String(b.id||b.slug||'')===String(branchId))||bs.find(b=>b.is_main||b.main)||bs[0]}
+/* Branch contact fields override the page-level ones when a branch is chosen. */
+function eff(){const d={...data()};const b=selectedBranch();if(!b)return d;
+ const pick=(keys,target)=>{for(const k of keys)if(b[k]){d[target]=b[k];return}};
+ pick(['whatsapp','whatsapp_number'],'whatsapp');pick(['call','phone','telephone'],'call');
+ pick(['location','maps_url','map_url','location_url'],'location');
+ pick(['menu','menu_url'],'menu');pick(['order_status','order_status_url','capmoney_url','status_url'],'order_status');
+ pick(['review','google_review_url','review_url'],'review');
+ pick(['address','address_ar'],'address');if(b.address_en)d.address_en=b.address_en;
+ pick(['hours','working_hours'],'hours');if(b.hours_en)d.hours_en=b.hours_en;
+ return d}
+function internalUrl(page,extra){let u=page+'?slug='+encodeURIComponent(slug);
+ if(extra)u+='&'+extra;u=L.withSource(u,src);
+ if(lang==='en')u+='&lang=en';return u}
+function statusHref(d){const ext=L.safeUrl(d.order_status||d.order_status_url||d.capmoney_url||d.status_url);
+ if(ext)return ext;
+ if(d.status_enabled===true||d.order_status_enabled===true||d.capmoney_enabled===true)return internalUrl('status.html');
+ return''}
+function hrefFor(key,d,b){
+ if(b&&(b.url||b.href))return L.safeUrl(b.url||b.href);
+ switch(key){
+  case 'menu':return L.safeUrl(d.menu||d.menu_url);
+  case 'whatsapp':return L.waLinkText(d.whatsapp,d.whatsapp_text||'');
+  case 'call':return L.telLink(d.call||d.phone);
+  case 'facebook':return L.safeUrl(d.facebook);
+  case 'instagram':return L.safeUrl(d.instagram);
+  case 'tiktok':return L.safeUrl(d.tiktok);
+  case 'youtube':return L.safeUrl(d.youtube);
+  case 'telegram':return L.safeUrl(d.telegram);
+  case 'website':return L.safeUrl(d.website||d.site);
+  case 'email':return d.email?'mailto:'+String(d.email).trim():'';
+  case 'location':return L.safeUrl(d.location||d.maps_url||d.location_url);
+  case 'review':case 'google_review':return L.safeUrl(d.review||d.google_review_url||d.review_url);
+  case 'instapay':return L.safeUrl(d.instapay);
+  case 'order_status':case 'capmoney':case 'status':return statusHref(d);
+  default:return''}}
+function buttonLabel(b){const key=b.key;
+ if(lang==='en'){
+  const def=(L.BUTTON_DEFS.find(x=>x[0]===key)||[])[1];
+  if(b.label_en)return b.label_en;
+  if(!b.label||b.label===def)return L.BUTTON_LABELS_EN[key]||b.label||key;
+  return b.label}
+ return b.label||(L.BUTTON_DEFS.find(x=>x[0]===key)||[])[1]||key}
+function track(type,key,detail){return L.trackEvent(slug,type,key,src,detail)}
+function footerHtml(){return '<footer><a href="index.html">'+esc(T('home'))+'</a> · <a href="'+esc(internalUrl('status.html'))+'">'
+ +esc(T('orderStatus'))+'</a> · <a href="'+esc(internalUrl('report.html'))+'">'+esc(T('monthlyReport'))+'</a>'
+ +' · <a href="terms.html">'+esc(T('terms'))+'</a> · <a href="privacy.html">'+esc(T('privacy'))+'</a></footer>'}
+function renderChrome(){chromeEl.innerHTML=L.chromeHtml(lang,themePref);
+ chromeEl.querySelectorAll('[data-chrome]').forEach(btn=>btn.onclick=()=>{
+  captureAppt();
+  if(btn.dataset.chrome==='lang')lang=btn.dataset.value;else themePref=btn.dataset.value;
+  L.applyChrome(lang,themePref);renderChrome();render()})}
+if(typeof matchMedia!=='undefined'){const mq=matchMedia('(prefers-color-scheme: dark)');
+ const onChange=()=>{if(themePref==='auto')L.applyChrome(lang,themePref)};
+ if(mq.addEventListener)mq.addEventListener('change',onChange)}
+
+function buttonsHtml(d){
+ let list=(Array.isArray(profile.buttons)&&profile.buttons.length?profile.buttons:L.defaultButtons())
+  .filter(b=>b&&b.visible!==false);
+ const has=k=>list.some(b=>b.key===k);
+ /* Google review: direct + tracked, even if the button list predates it. */
+ if(!has('review')&&!has('google_review')&&hrefFor('review',d))list=[...list,{key:'review',visible:true}];
+ /* Menu / CapMoney status link fields, even if not in the button list. */
+ if(!has('order_status')&&!has('capmoney')&&statusHref(d))list=[...list,{key:'order_status',visible:true}];
+ if(!has('menu')&&hrefFor('menu',d))list=[...list,{key:'menu',visible:true}];
+ const html=list.map(b=>{
+  if(b.key==='wallet'){if(!d.wallet)return'';
+   return '<button type="button" class="linkbtn light" data-key="wallet" data-wallet="'+esc(d.wallet)+'">'
+    +esc(buttonLabel(b))+'<span class="ltr" dir="ltr">'+esc(d.wallet)+'</span></button>'}
+  const href=hrefFor(b.key,d,b);if(!href)return'';
+  const isReview=b.key==='review'||b.key==='google_review';
+  const label=isReview&&lang==='ar'&&(!b.label||b.label==='تقييم Google')?T('reviewGoogle'):buttonLabel(b);
+  const sub=b.key==='menu'&&d.menu_note?'<span class="sub">'+esc(d.menu_note)+'</span>':'';
+  return '<a class="linkbtn'+(isReview?' review-btn':'')+'" data-key="'+esc(b.key)+'" href="'+esc(href)
+   +'" target="_blank" rel="noopener">'+esc(label)+sub+'</a>'}).join('');
+ return html||'<p class="notice">'+esc(T('noLinks'))+'</p>'}
+
+function branchLinksHtml(b,d){
+ const links=[];
+ const wa=L.waLinkText(b.whatsapp||d.whatsapp,'');
+ if(wa)links.push('<a class="btn" data-key="branch_whatsapp" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a>');
+ const tel=L.telLink(b.call||b.phone||d.call);
+ if(tel)links.push('<a class="btn secondary" data-key="branch_call" href="'+esc(tel)+'">'+esc(lang==='en'?'Call':'اتصال')
+  +' <span class="ltr" dir="ltr">'+esc(b.call||b.phone||d.call)+'</span></a>');
+ const loc=L.safeUrl(b.location||b.maps_url||b.location_url);
+ if(loc)links.push('<a class="btn secondary" data-key="branch_location" href="'+esc(loc)+'" target="_blank" rel="noopener">'+esc(lang==='en'?'Location':'اللوكيشن')+'</a>');
+ const menu=L.safeUrl(b.menu||b.menu_url);
+ if(menu)links.push('<a class="btn secondary" data-key="branch_menu" href="'+esc(menu)+'" target="_blank" rel="noopener">'+esc(T('menu'))+'</a>');
+ if(b.slug&&L.slugify(b.slug)!==slug){
+  let u='profile.html?slug='+encodeURIComponent(L.slugify(b.slug));u=L.withSource(u,src);
+  if(lang==='en')u+='&lang=en';
+  links.push('<a class="btn secondary" data-key="branch_profile" href="'+esc(u)+'">'+esc(T('branchPage'))+'</a>')}
+ return links.length?'<div class="row">'+links.join('')+'</div>':''}
+function branchesHtml(d){
+ const bs=branches();if(!bs.length)return'';
+ const cur=selectedBranch();
+ const opts=bs.map(b=>{const id=String(b.id||b.slug||L.localized(b,'name',lang));
+  return '<option value="'+esc(id)+'"'+(b===cur?' selected':'')+'>'+esc(L.localized(b,'name',lang)||id)+'</option>'}).join('');
+ const addr=L.localized(cur,'address',lang),hours=L.localized(cur,'hours',lang);
+ const all=bs.length>1?'<details class="branch-all"><summary>'+esc(T('allBranches'))+' ('+bs.length+')</summary>'
+  +bs.map(b=>'<div class="branch-card"><b>'+esc(L.localized(b,'name',lang))+'</b>'
+   +(L.localized(b,'address',lang)?'<p class="muted">'+esc(L.localized(b,'address',lang))+'</p>':'')
+   +branchLinksHtml(b,d)+'</div>').join('')+'</details>':'';
+ return '<h2 class="section-title">'+esc(T('branches'))+'</h2>'
+  +'<div class="form-grid"><label>'+esc(T('chooseBranch'))
+  +'<select id="branchSelect">'+opts+'</select></label></div>'
+  +'<div class="branch-card"><b>'+esc(L.localized(cur,'name',lang))+'</b>'
+  +(addr?'<p class="muted">'+esc(addr)+'</p>':'')
+  +(hours?'<p class="muted">'+esc(hours)+'</p>':'')
+  +branchLinksHtml(cur,d)+'</div>'+all}
+
+function offersHtml(d){
+ const offers=L.activeOffers(profile);if(!offers.length)return'';
+ const wa=d.whatsapp||d.order_whatsapp||'';
+ const cards=offers.map((o,i)=>{
+  const w=L.offerWindow(o);let until='';
+  if(w.end){const days=Math.ceil((w.end-new Date())/86400000);
+   until='<p class="small muted">'+esc(T('offerEnds'))+' <span class="ltr" dir="ltr">'+esc(L.formatDate(w.endRaw,lang))+'</span>'
+    +' · '+(days<=1?esc(T('offerToday')):esc(T('offerDays').replace('{n}',days)))+'</p>'}
+  const title=L.localized(o,'title',lang)||L.localized(o,'name',lang);
+  const desc=L.localized(o,'description',lang);
+  const img=L.safeImageUrl(o.image_url||o.image);
+  const price=o.price!=null?'<p><b>'+esc(L.formatPrice(o.price,lang,d.currency))+'</b>'
+   +(o.old_price!=null?'<span class="old-price">'+esc(L.formatPrice(o.old_price,lang,d.currency))+'</span>':'')+'</p>':'';
+  const ctaUrl=L.safeUrl(o.cta_url||o.url);
+  const waUrl=wa?L.waLinkText(wa,(lang==='en'?'Hello, I would like this offer: ':'أهلًا، عايز العرض ده: ')+title
+   +(src?(lang==='en'?'\nSource: ':'\nالمصدر: ')+src:'')):'';
+  const href=ctaUrl||waUrl;
+  const cta=href?'<a class="btn" data-key="offer" data-detail="'+esc(o.id||title)+'" href="'+esc(href)
+   +'" target="_blank" rel="noopener">'+esc(o.cta_label||T('orderOffer'))+'</a>':'';
+  return '<div class="offer-card">'+(img?'<img src="'+esc(img)+'" alt="'+esc(title)+'" loading="lazy">':'')
+   +'<h3 style="margin:6px 0">'+esc(title)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+price+until+cta+'</div>'}).join('');
+ return '<h2 class="section-title">'+esc(T('offers'))+'</h2>'+cards}
+
+function catalogHtml(d){
+ const items=L.catalogOf(profile);if(!items.length)return'';
+ const wa=d.catalog_whatsapp||d.order_whatsapp||d.whatsapp||'';
+ const cards=items.map((it,i)=>{
+  const id=String(it.id||i);const qty=quantities[id]||0;
+  const name=L.localized(it,'name',lang)||L.localized(it,'title',lang);
+  const desc=L.localized(it,'description',lang);
+  const img=L.safeImageUrl(it.image_url||it.image);
+  const available=it.available!==false&&it.in_stock!==false;
+  const price=it.price!=null?'<p><b>'+esc(L.formatPrice(it.price,lang,d.currency))+'</b>'
+   +(it.unit?' / '+esc(it.unit):'')
+   +(it.old_price!=null?'<span class="old-price">'+esc(L.formatPrice(it.old_price,lang,d.currency))+'</span>':'')+'</p>'
+   :'<p class="muted">'+esc(T('priceOnRequest'))+'</p>';
+  const orderBtn=available
+   ?'<button type="button" class="btn" data-order="'+esc(id)+'">'+esc(T('orderWhatsApp'))+'</button>'
+   :'<button type="button" class="btn secondary" disabled>'+esc(T('unavailable'))+'</button>';
+  return '<div class="product-card">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy">':'')
+   +'<h3>'+esc(name)+'</h3>'+(desc?'<p class="muted small">'+esc(desc)+'</p>':'')+price
+   +(available?'<div class="qty"><button type="button" data-qty="-1" data-id="'+esc(id)+'" aria-label="-">−</button>'
+     +'<output aria-live="polite">'+qty+'</output>'
+     +'<button type="button" data-qty="1" data-id="'+esc(id)+'" aria-label="+">+</button></div>':'')
+   +orderBtn+'</div>'}).join('');
+ const selected=items.map((it,i)=>({it,qty:quantities[String(it.id||i)]||0})).filter(x=>x.qty>0);
+ const total=selected.reduce((s,x)=>s+(Number(x.it.price)||0)*x.qty,0);
+ const summary=selected.length?'<div class="notice ok" style="margin-top:12px"><b>'+esc(T('selectedTotal'))+': '
+  +esc(L.formatPrice(total,lang,d.currency))+'</b>'
+  +'<button type="button" class="btn" id="orderAllBtn" style="width:100%;margin-top:10px">'+esc(T('orderAll'))+'</button></div>':'';
+ return '<h2 class="section-title">'+esc(T('catalog'))+'</h2><div class="catalog-grid">'+cards+'</div>'
+  +summary+'<p class="notice err" id="catalogMsg" role="alert" hidden></p>'}
+function catalogOrderText(lines,d){
+ const head=lang==='en'?'Hello '+profile.business_name+', I would like to order:'
+  :'أهلًا '+profile.business_name+'، عايز أطلب:';
+ let total=0,hasPrice=false;
+ const body=lines.map(({item,qty})=>{const name=L.localized(item,'name',lang)||L.localized(item,'title',lang);
+  let line='• '+name+' × '+qty;
+  if(item.price!=null){hasPrice=true;total+=Number(item.price)*qty;
+   line+=' = '+L.formatPrice(Number(item.price)*qty,lang,d.currency)}
+  return line});
+ if(hasPrice)body.push((lang==='en'?'Total: ':'الإجمالي: ')+L.formatPrice(total,lang,d.currency));
+ const b=selectedBranch();
+ if(b&&branches().length>1)body.push((lang==='en'?'Branch: ':'الفرع: ')+L.localized(b,'name',lang));
+ if(src)body.push((lang==='en'?'Source: ':'المصدر: ')+src);
+ return head+'\n'+body.join('\n')}
+function sendCatalogOrder(lines,d){
+ const wa=d.catalog_whatsapp||d.order_whatsapp||d.whatsapp||'';
+ const msg=document.getElementById('catalogMsg');
+ if(!wa){if(msg){msg.hidden=false;msg.textContent=T('noWhatsApp')}return false}
+ window.open(L.waLinkText(wa,catalogOrderText(lines,d)),'_blank','noopener');return true}
+
+function appointmentEnabled(d){
+ if(d.appointment_enabled===false||d.booking_enabled===false)return false;
+ if(d.appointment_enabled===true||d.booking_enabled===true)return true;
+ if(L.servicesOf(profile).length)return true;
+ return['clinic','salon'].includes(profile.template||'')}
+function captureAppt(){const f=document.getElementById('apptForm');if(!f)return;
+ apptState=Object.fromEntries(new FormData(f).entries())}
+function appointmentHtml(d){
+ if(!appointmentEnabled(d))return'';
+ const services=L.servicesOf(profile);
+ const svcField=services.length
+  ?'<label>'+esc(T('apptService'))+'<select name="service" required>'
+   +services.map(s=>{const n=L.localized(s,'name',lang)||L.localized(s,'title',lang);
+     return '<option value="'+esc(s.name||s.title||n)+'"'+(apptState.service===(s.name||s.title)?' selected':'')+'>'
+      +esc(n)+(s.price!=null?' — '+esc(L.formatPrice(s.price,lang,d.currency)):'')+'</option>'}).join('')+'</select></label>'
+  :'<label>'+esc(T('apptService'))+'<input name="service" maxlength="120" value="'+esc(apptState.service||'')+'"></label>';
+ const bs=branches();
+ const branchField=bs.length>1?'<label>'+esc(T('apptBranch'))+'<select name="branch">'
+  +bs.map(b=>{const n=L.localized(b,'name',lang);
+    return '<option value="'+esc(b.id||b.slug||n)+'"'+(String(b.id||b.slug||'')===String(branchId||(selectedBranch()||{}).id||'')?' selected':'')+'>'+esc(n)+'</option>'}).join('')
+  +'</select></label>':'';
+ const today=new Date();const min=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')
+  +'-'+String(today.getDate()).padStart(2,'0');
+ return '<h2 class="section-title">'+esc(T('appointment'))+'</h2>'
+  +'<form id="apptForm" class="form-grid" novalidate>'
+  +'<label>'+esc(T('apptName'))+'<input name="customer_name" required maxlength="120" autocomplete="name" value="'+esc(apptState.customer_name||'')+'"></label>'
+  +'<label>'+esc(T('apptPhone'))+'<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="24" value="'+esc(apptState.phone||'')+'"></label>'
+  +svcField+branchField
+  +'<div class="row"><label>'+esc(T('apptDate'))+'<input name="preferred_date" class="ltr" dir="ltr" type="date" min="'+min+'" required value="'+esc(apptState.preferred_date||'')+'"></label>'
+  +'<label>'+esc(T('apptTime'))+'<input name="preferred_time" class="ltr" dir="ltr" type="time" value="'+esc(apptState.preferred_time||'')+'"></label></div>'
+  +'<label>'+esc(T('apptNotes'))+'<textarea name="notes" maxlength="1000">'+esc(apptState.notes||'')+'</textarea></label>'
+  +'<button class="btn" type="submit" id="apptSubmit">'+esc(T('apptSubmit'))+'</button>'
+  +'<p id="apptMsg" role="status"></p><p id="apptWa"></p></form>'}
+function apptWhatsAppText(v,d){
+ const b=branches().find(x=>String(x.id||x.slug||'')===String(v.branch||''))||selectedBranch();
+ const lines=[lang==='en'?'Appointment request':'طلب حجز موعد',
+  (lang==='en'?'Name: ':'الاسم: ')+v.customer_name,
+  (lang==='en'?'Phone: ':'الموبايل: ')+v.phone];
+ if(v.service)lines.push((lang==='en'?'Service: ':'الخدمة: ')+v.service);
+ if(b&&branches().length>1)lines.push((lang==='en'?'Branch: ':'الفرع: ')+L.localized(b,'name',lang));
+ lines.push((lang==='en'?'Preferred: ':'الموعد المفضل: ')+v.preferred_date+(v.preferred_time?' '+v.preferred_time:''));
+ if(v.notes)lines.push((lang==='en'?'Notes: ':'ملاحظات: ')+v.notes);
+ if(src)lines.push((lang==='en'?'Source: ':'المصدر: ')+src);
+ return lines.join('\n')}
+async function submitAppointment(e){
+ e.preventDefault();captureAppt();const v=apptState,d=eff();
+ const msg=document.getElementById('apptMsg'),waBox=document.getElementById('apptWa'),btn=document.getElementById('apptSubmit');
+ const phoneDigits=L.digits(v.phone);
+ if(String(v.customer_name||'').trim().length<2||phoneDigits.length<7||phoneDigits.length>15||!v.preferred_date){
+  msg.className='notice err';msg.textContent=T('apptInvalid');return}
+ const preferredAt=v.preferred_time
+  ?new Date(v.preferred_date+'T'+v.preferred_time+':00').toISOString()
+  :new Date(v.preferred_date+'T12:00:00').toISOString();
+ /* RPC contract (backend): link_request_appointment(
+      p_slug text, p_customer_name text, p_phone text, p_service text,
+      p_branch text, p_preferred_at timestamptz, p_preferred_date date,
+      p_preferred_time text, p_notes text, p_source text)
+    -> jsonb {id?, code?/appointment_code?, status?}
+    Fallback variant: link_request_appointment(p_appointment jsonb) with the
+    same fields minus the p_ prefix. Tried only if the flat one is missing. */
+ const payload={slug,customer_name:String(v.customer_name).trim(),phone:String(v.phone).trim(),
+  service:v.service||'',branch:v.branch||String((selectedBranch()||{}).id||''),
+  preferred_at:preferredAt,preferred_date:v.preferred_date,preferred_time:v.preferred_time||'',
+  notes:String(v.notes||'').trim(),source:src||null};
+ btn.disabled=true;msg.className='notice';msg.textContent=T('apptSending');waBox.innerHTML='';
+ try{
+  const saved=await L.rpcFirst([
+   ['link_request_appointment',{p_slug:payload.slug,p_request:payload}],
+   ['link_request_appointment',{p_appointment:payload}]]);
+  track('click','appointment',payload.service);
+  const code=saved&&(saved.appointment_code||saved.code||(saved.id?String(saved.id).slice(0,8).toUpperCase():''));
+  msg.className='notice ok';
+  msg.textContent=T('apptSaved')+(code?' '+T('apptCode')+': '+code:'');
+  apptState={};e.target.reset();
+ }catch(err){
+  /* Graceful: never claim it saved; keep the data and offer WhatsApp. */
+  msg.className='notice err';msg.textContent=T('apptFailed');
+  const wa=d.whatsapp||d.order_whatsapp||'';
+  if(wa)waBox.innerHTML='<a class="btn" data-key="appointment_whatsapp" href="'
+   +esc(L.waLinkText(wa,apptWhatsAppText(v,d)))+'" target="_blank" rel="noopener">'+esc(T('apptWhatsApp'))+'</a>';
+  bindTracked(waBox);
+ }finally{btn.disabled=false}}
+
+function bindTracked(root){
+ (root||app).querySelectorAll('[data-key]').forEach(el=>{
+  if(el.dataset.bound)return;el.dataset.bound='1';
+  el.addEventListener('click',async()=>{
+   track('click',el.dataset.key,el.dataset.detail||'');
+   if(el.dataset.key==='wallet'){try{await navigator.clipboard.writeText(el.dataset.wallet);
+    el.textContent=T('walletCopied')}catch(e){}}})})}
+
+function render(){
+ if(!profile){app.innerHTML='<section class="card"><h1>'+esc(T('notFoundTitle'))+'</h1><p>'+esc(T('notFoundBody'))+'</p>'
+  +footerHtml()+'</section>';return}
+ const d=eff(),raw=data();
+ document.title=(lang==='en'&&raw.business_name_en)||profile.business_name;
+ const colors=profile.colors||{};
+ const hex=(v,fb)=>/^#[0-9a-f]{3,8}$/i.test(String(v||''))?v:fb;
+ document.documentElement.style.setProperty('--primary',hex(colors.primary,'#0e7c3e'));
+ document.documentElement.style.setProperty('--accent',hex(colors.accent,'#c9a227'));
+ if(L.effectiveTheme(themePref)==='light')
+  document.documentElement.style.setProperty('--bg',hex(colors.bg,'#f4faf2'));
+ const logo=L.safeImageUrl(profile.logo_url||raw.logo_url);
+ const name=(lang==='en'&&raw.business_name_en)||profile.business_name;
+ const tagline=L.localized(raw,'tagline',lang);
+ const head=(slug==='demo'?'<span class="badge">'+esc(T('demoBadge'))+'</span> ':'')
+  +(L.isTrialProfile(profile)?'<span class="badge">'+esc(T('trialBadge'))+'</span>':'')
+  +(logo?'<div><img class="logo" src="'+esc(logo)+'" alt="'+esc(name)+'"></div>':'')
+  +'<h1>'+esc(name)+'</h1>'+(tagline?'<p>'+esc(tagline)+'</p>':'');
+ if(L.isPausedProfile(profile)){
+  const pausedMsg=L.localized(raw,'paused_message',lang)||T('pausedBody');
+  const wa=L.waLinkText(d.whatsapp,''),tel=L.telLink(d.call||d.phone);
+  app.innerHTML='<section class="card">'+head+'<h2>'+esc(T('pausedTitle'))+'</h2><p>'+esc(pausedMsg)+'</p>'
+   +(wa?'<a class="linkbtn" data-key="whatsapp" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a>':'')
+   +(tel?'<a class="linkbtn light" data-key="call" href="'+esc(tel)+'">'+esc(lang==='en'?'Call us':'اتصال')
+     +' <span class="ltr" dir="ltr">'+esc(d.call||d.phone)+'</span></a>':'')
+   +footerHtml()+'</section>';
+  bindTracked(app);return}
+ const address=L.localized(d,'address',lang),hours=L.localized(d,'hours',lang);
+ const trial=L.isTrialProfile(profile);
+ app.innerHTML='<section class="card'+(trial?' trial-wrap':'')+'">'
+  +(trial?'<div class="trial-watermark" aria-hidden="true">'
+    +esc((T('trialWatermark')+'\n').repeat(4))+'</div>':'')
+  +head
+  +(address?'<p class="muted">'+esc(address)+'</p>':'')
+  +(hours?'<p class="muted">'+esc(hours)+'</p>':'')
+  +branchesHtml(raw) /* raw: each branch card falls back to page-level contacts, not the selected branch's */
+  +offersHtml(d)
+  +buttonsHtml(d)
+  +catalogHtml(d)
+  +appointmentHtml(d)
+  +'<p class="small muted">'+esc(T('qrHint'))+'</p>'+footerHtml()+'</section>';
+ bindTracked(app);
+ const sel=document.getElementById('branchSelect');
+ if(sel)sel.onchange=()=>{captureAppt();branchId=sel.value;track('click','branch',branchId);
+  const b=selectedBranch();
+  if(b&&(b.link_only===true||b.profile_only===true)&&b.slug&&L.slugify(b.slug)!==slug){
+   let u='profile.html?slug='+encodeURIComponent(L.slugify(b.slug));u=L.withSource(u,src);
+   if(lang==='en')u+='&lang=en';location.href=u;return}
+  render()};
+ app.querySelectorAll('[data-qty]').forEach(btn=>btn.onclick=()=>{
+  const id=btn.dataset.id;quantities[id]=Math.max(0,Math.min(99,(quantities[id]||0)+Number(btn.dataset.qty)));
+  captureAppt();render()});
+ app.querySelectorAll('[data-order]').forEach(btn=>btn.onclick=()=>{
+  const items=L.catalogOf(profile);
+  const item=items.find((it,i)=>String(it.id||i)===btn.dataset.order);if(!item)return;
+  const qty=Math.max(1,quantities[btn.dataset.order]||0);
+  if(sendCatalogOrder([{item,qty}],eff()))track('click','catalog_order',item.id||item.name)});
+ const allBtn=document.getElementById('orderAllBtn');
+ if(allBtn)allBtn.onclick=()=>{
+  const lines=L.catalogOf(profile)
+   .map((item,i)=>({item,qty:quantities[String(item.id||i)]||0})).filter(x=>x.qty>0);
+  if(lines.length&&sendCatalogOrder(lines,eff()))track('click','catalog_all',String(lines.length))};
+ const form=document.getElementById('apptForm');
+ if(form)form.addEventListener('submit',submitAppointment);
+}
+
+async function load(){
+ renderChrome();
+ if(slug==='demo')profile=L.demoProfile();
+ else{
+  try{profile=await L.rpc('link_get_profile',{p_slug:slug})}catch(e){}
+  if(!profile){
+   /* Extended public profile (trial/paused states the active-only RPC hides).
+      Optional backend RPC: link_get_profile(p_slug) -> same jsonb. */
+   try{profile=await L.rpc('link_get_profile',{p_slug:slug})}catch(e){}
+  }
+  if(!profile)profile=L.localProfile(slug);
+ }
+ render();
+ if(profile&&!viewTracked){viewTracked=true;track('view',null)}}
 load();
 </script></body></html>

@@ -1,0 +1,261 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التقرير الشهري — همزة وصل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script><script src="assets/app.js"></script>
+<script>(function(){var L=window.LinkPlatform;L.ensurePublicStyles();
+L.applyChrome(L.resolveLang(),L.resolveThemePref())})();</script></head>
+<body><main class="wrap" style="max-width:760px">
+<div id="chrome"></div>
+<section class="card no-print">
+<img class="logo" src="assets/logo.png" alt="همزة وصل" style="width:84px;height:84px;display:block;margin:auto">
+<h1 id="title" style="text-align:center">التقرير الشهري</h1>
+<p class="muted" id="subtitle" style="text-align:center">تقرير زيارات وضغطات صفحة النشاط لشهر محدد. الدخول بكلمة سر تعديل العميل، أو كلمة سر صاحب المنصة.</p>
+<form id="reportForm" class="form-grid" novalidate>
+<label><span id="slugLabel">رابط النشاط (slug)</span>
+<input name="slug" id="slugInput" class="ltr" dir="ltr" required maxlength="50" autocomplete="off"
+ autocapitalize="none" spellcheck="false" placeholder="my-shop"></label>
+<label><span id="modeLabel">نوع كلمة السر</span>
+<select name="mode" id="modeSelect">
+<option value="edit" id="modeEdit">كلمة سر تعديل العميل</option>
+<option value="owner" id="modeOwner">كلمة سر صاحب المنصة</option>
+</select></label>
+<label><span id="passLabel">كلمة السر</span>
+<input name="password" id="passInput" type="password" required autocomplete="current-password"></label>
+<label><span id="monthLabel">الشهر</span>
+<input name="month" id="monthInput" class="ltr" dir="ltr" type="month" required></label>
+<button class="btn" type="submit" id="loadBtn">عرض التقرير</button>
+<p id="msg" role="status"></p>
+</form>
+</section>
+<section class="card" id="reportCard" hidden>
+<div id="reportBody"></div>
+<div class="row no-print" style="margin-top:16px">
+<button type="button" class="btn" id="csvBtn">تنزيل CSV</button>
+<button type="button" class="btn secondary" id="printBtn">طباعة / حفظ PDF</button>
+</div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+const L=window.LinkPlatform,$=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const src=L.campaignSource();
+let lang=L.resolveLang(),themePref=L.resolveThemePref();
+let currentReport=null,currentSlug='',sessionSecret='',sessionMode='edit';
+const STR={
+ ar:{title:'التقرير الشهري',subtitle:'تقرير زيارات وضغطات صفحة النشاط لشهر محدد. الدخول بكلمة سر تعديل العميل، أو كلمة سر صاحب المنصة.',
+  slug:'رابط النشاط (slug)',mode:'نوع كلمة السر',modeEdit:'كلمة سر تعديل العميل',modeOwner:'كلمة سر صاحب المنصة',
+  password:'كلمة السر',month:'الشهر',load:'عرض التقرير',loading:'جاري تحميل التقرير…',
+  invalid:'راجع الـslug وكلمة السر والشهر قبل العرض.',
+  authFailed:'تعذر التحقق. راجع الـslug وكلمة السر وحاول تاني.',
+  unavailable:'التقرير الشهري إلكترونيًا لسه غير مفعّل لهذا النوع من الدخول. جرّب كلمة سر تعديل العميل، أو تواصل مع صاحب المنصة.',
+  allTimeNote:'ملحوظة: التقرير الشهري غير مفعّل بعد في قاعدة البيانات، فدي إحصائيات إجمالية لكل الوقت مش للشهر المختار.',
+  localNote:'ملحوظة: ده تقرير محلي من بيانات الجهاز ده (وضع تجريبي).',
+  views:'زيارة',clicks:'ضغطة',ctr:'نسبة الضغط',appointments:'طلب حجز',orders:'طلب',
+  reviewClicks:'ضغطات تقييم Google',whatsappClicks:'ضغطات واتساب',
+  byButton:'الضغطات حسب الزر',bySource:'حسب مصدر الحملة (src)',byDay:'حسب اليوم',
+  button:'الزر',source:'المصدر',day:'اليوم',count:'العدد',direct:'مباشر / بدون مصدر',
+  generated:'اتولّد في',monthOf:'شهر',csv:'تنزيل CSV',print:'طباعة / حفظ PDF',
+  metric:'المؤشر',value:'القيمة',name:'الاسم',phone:'الموبايل',service:'الخدمة',when:'الموعد',status:'الحالة',
+  apptList:'طلبات الحجز',orderList:'الطلبات',noData:'لا توجد بيانات في الفترة دي.',
+  buttons:{menu:'المنيو الإلكتروني',whatsapp:'واتساب',call:'اتصال',facebook:'فيسبوك',instagram:'إنستجرام',
+   location:'اللوكيشن',review:'تقييم Google',google_review:'تقييم Google',instapay:'InstaPay',wallet:'نسخ المحفظة',
+   order_status:'متابعة الطلب',capmoney:'متابعة الطلب',offer:'عرض مؤقت',catalog_order:'طلب منتج واتساب',
+   catalog_all:'طلب الكتالوج واتساب',appointment:'طلب حجز موعد',appointment_whatsapp:'حجز واتساب',branch:'اختيار فرع'}},
+ en:{title:'Monthly report',subtitle:'Visits and clicks for a business page in a chosen month. Sign in with the client edit password or the platform owner password.',
+  slug:'Business link (slug)',mode:'Password type',modeEdit:'Client edit password',modeOwner:'Platform owner password',
+  password:'Password',month:'Month',load:'Show report',loading:'Loading report…',
+  invalid:'Please check the slug, password and month.',
+  authFailed:'Verification failed. Check the slug and password and try again.',
+  unavailable:'The monthly report is not activated for this sign-in type yet. Try the client edit password or contact the platform owner.',
+  allTimeNote:'Note: the monthly report is not activated in the database yet, so these are all-time totals, not the selected month.',
+  localNote:'Note: this is a local report from this device (demo mode).',
+  views:'Views',clicks:'Clicks',ctr:'Click rate',appointments:'Booking requests',orders:'Orders',
+  reviewClicks:'Google review clicks',whatsappClicks:'WhatsApp clicks',
+  byButton:'Clicks by button',bySource:'By campaign source (src)',byDay:'By day',
+  button:'Button',source:'Source',day:'Day',count:'Count',direct:'Direct / no source',
+  generated:'Generated',monthOf:'Month',csv:'Download CSV',print:'Print / save PDF',
+  metric:'Metric',value:'Value',name:'Name',phone:'Mobile',service:'Service',when:'When',status:'Status',
+  apptList:'Booking requests',orderList:'Orders',noData:'No data in this period.',
+  buttons:L.BUTTON_LABELS_EN}};
+const S=()=>STR[lang];
+const esc=L.esc;
+function renderChrome(){$('chrome').innerHTML=L.chromeHtml(lang,themePref);
+ $('chrome').querySelectorAll('[data-chrome]').forEach(btn=>btn.onclick=()=>{
+  if(btn.dataset.chrome==='lang')lang=btn.dataset.value;else themePref=btn.dataset.value;
+  L.applyChrome(lang,themePref);renderChrome();renderTexts();
+  if(currentReport)renderReport(currentReport)})}
+function renderTexts(){const s=S();document.title=s.title+' — '+L.t(lang,'home');
+ $('title').textContent=s.title;$('subtitle').textContent=s.subtitle;
+ $('slugLabel').textContent=s.slug;$('modeLabel').textContent=s.mode;
+ $('modeEdit').textContent=s.modeEdit;$('modeOwner').textContent=s.modeOwner;
+ $('passLabel').textContent=s.password;$('monthLabel').textContent=s.month;
+ $('loadBtn').textContent=s.load;$('csvBtn').textContent=s.csv;$('printBtn').textContent=s.print;
+ $('foot').innerHTML='<a href="index.html">'+esc(L.t(lang,'home'))+'</a>'
+  +' · <a href="terms.html">'+esc(L.t(lang,'terms'))+'</a> · <a href="privacy.html">'+esc(L.t(lang,'privacy'))+'</a>'}
+if(typeof matchMedia!=='undefined'){const mq=matchMedia('(prefers-color-scheme: dark)');
+ if(mq.addEventListener)mq.addEventListener('change',()=>{if(themePref==='auto')L.applyChrome(lang,themePref)})}
+
+$('slugInput').value=L.slugify(params.get('slug')||'');
+$('monthInput').value=L.monthKey();
+
+/* RPC contract (backend): link_monthly_report(
+     p_slug text, p_edit_secret text | p_owner_secret text, p_month text 'YYYY-MM')
+   -> jsonb {business_name?, slug, month, views, clicks,
+             by_button {key:count}, by_source {src:{views,clicks}|count},
+             by_day [{date,views,clicks}] | {date:{views,clicks}},
+             appointments? [{customer_name,phone,service,preferred_at,status}],
+             orders? [{order_code,status,created_at}], totals? {...}}
+   Variants below are tried only when a function signature is missing —
+   never after an auth/validation error. */
+async function fetchReport(slug,mode,secret,month){
+ const range=L.monthRange(month);
+ const calls=mode==='owner'
+  ?[['link_monthly_report',{p_slug:slug,p_edit_secret:secret,p_month:month}],
+    ['link_monthly_report',{p_slug:slug,p_secret:secret,p_secret_type:'owner',p_month:month}],
+    ['link_monthly_report',{p_slug:slug,p_owner_secret:secret,p_month_start:range.start,p_month_end:range.end}]]
+  :[['link_monthly_report',{p_slug:slug,p_edit_secret:secret,p_month:month}],
+    ['link_monthly_report',{p_slug:slug,p_secret:secret,p_secret_type:'edit',p_month:month}],
+    ['link_monthly_report',{p_slug:slug,p_edit_secret:secret,p_month_start:range.start,p_month_end:range.end}]];
+ try{return{report:await L.rpcFirst(calls),kind:'monthly'}}
+ catch(err){
+  if(!L.rpcMissing(err))throw err;
+  /* Local/demo profile on this device. */
+  if(L.localProfile(slug)){
+   if(mode!=='edit'||!L.verifyLocalProfile(slug,secret))throw new Error('auth');
+   const local=L.localMonthlyReport(slug,month);
+   local.business_name=(L.localProfile(slug)||{}).business_name||slug;
+   return{report:local,kind:'local'}}
+  if(slug==='demo'&&mode==='edit'){
+   const local=L.localMonthlyReport('demo',month);
+   local.business_name=L.demoProfile().business_name;
+   return{report:local,kind:'local'}}
+  /* Deployed fallback for edit-password mode: all-time link_stats.
+     Owner secret is deliberately NOT tried as an edit secret. */
+  if(mode==='edit'){
+   const stats=await L.rpc('link_stats',{p_slug:slug,p_edit_secret:secret});
+   return{report:{slug,month,...stats},kind:'alltime'}}
+  throw err}}
+
+function normalize(r,month){
+ const totals=r.totals||{};
+ const num=(...vals)=>{for(const v of vals)if(v!=null&&!isNaN(Number(v)))return Number(v);return 0};
+ const byButton=r.by_button||r.byButton||{};
+ const bySourceRaw=r.by_source||r.bySource||r.sources||{};
+ const bySource={};
+ Object.entries(bySourceRaw).forEach(([k,v])=>{
+  bySource[k]=typeof v==='object'&&v!==null
+   ?{views:num(v.views),clicks:num(v.clicks)}:{views:0,clicks:num(v)}});
+ let byDay=r.by_day||r.byDay||r.days||[];
+ if(byDay&&!Array.isArray(byDay))byDay=Object.entries(byDay)
+  .map(([date,v])=>({date,views:num(v&&v.views),clicks:num(v&&v.clicks)}));
+ byDay=(byDay||[]).slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1);
+ return{business_name:r.business_name||r.name||'',slug:r.slug||currentSlug,
+  month:r.month||month,views:num(r.views,totals.views),clicks:num(r.clicks,totals.clicks),
+  by_button:byButton,by_source:bySource,by_day:byDay,
+  appointments:Array.isArray(r.appointments)?r.appointments:[],
+  orders:Array.isArray(r.orders)?r.orders:[],
+  appointments_count:num(r.appointments_count,totals.appointments,
+   Array.isArray(r.appointments)?r.appointments.length:null),
+  orders_count:num(r.orders_count,totals.orders,Array.isArray(r.orders)?r.orders.length:null),
+  kind:r._kind||'monthly'}}
+function buttonName(key){return S().buttons[key]||key}
+
+function renderReport(raw){
+ const s=S(),r=normalize(raw,raw.month||$('monthInput').value);
+ currentReport={...raw,_normalized:r};
+ const ctr=r.views?Math.round(r.clicks/r.views*100):0;
+ const reviewClicks=(r.by_button.review||0)+(r.by_button.google_review||0);
+ const waClicks=r.by_button.whatsapp||0;
+ const kpis=[[r.views,s.views],[r.clicks,s.clicks],[ctr+'%',s.ctr],
+  [r.appointments_count,s.appointments],[r.orders_count,s.orders],
+  [reviewClicks,s.reviewClicks],[waClicks,s.whatsappClicks]];
+ const btnRows=Object.entries(r.by_button).sort((a,b)=>b[1]-a[1]);
+ const maxBtn=Math.max(1,...btnRows.map(x=>Number(x[1])||0));
+ const srcRows=Object.entries(r.by_source).sort((a,b)=>(b[1].views+b[1].clicks)-(a[1].views+a[1].clicks));
+ const note=r.kind==='alltime'?'<p class="notice">'+esc(s.allTimeNote)+'</p>'
+  :r.kind==='local'?'<p class="notice">'+esc(s.localNote)+'</p>':'';
+ $('reportBody').innerHTML=
+  '<h2 style="margin:4px 0">'+esc(r.business_name||r.slug)+'</h2>'
+  +'<p class="muted">'+esc(s.monthOf)+' <span class="ltr" dir="ltr"><b>'+esc(r.month)+'</b></span>'
+  +' · <span class="ltr" dir="ltr">'+esc(r.slug)+'</span>'
+  +' · '+esc(s.generated)+' <span class="ltr" dir="ltr">'+esc(L.formatDateTime(new Date().toISOString(),lang))+'</span></p>'
+  +note
+  +'<div class="stats">'+kpis.map(([v,label])=>'<div class="stat"><b>'+esc(v)+'</b>'+esc(label)+'</div>').join('')+'</div>'
+  +'<h3>'+esc(s.byButton)+'</h3>'
+  +(btnRows.length?btnRows.map(([k,v])=>'<div class="bar-row"><span>'+esc(buttonName(k))+'</span>'
+    +'<span class="bar-track"><span class="bar-fill" style="display:block;width:'+Math.round((Number(v)||0)/maxBtn*100)+'%"></span></span>'
+    +'<b>'+esc(v)+'</b></div>').join(''):'<p class="muted">'+esc(s.noData)+'</p>')
+  +'<h3>'+esc(s.bySource)+'</h3>'
+  +(srcRows.length?'<div class="table-wrap"><table class="report"><thead><tr><th>'+esc(s.source)+'</th><th>'
+    +esc(s.views)+'</th><th>'+esc(s.clicks)+'</th></tr></thead><tbody>'
+    +srcRows.map(([k,v])=>'<tr><td>'+(k==='direct'||k===''||k==='null'?esc(s.direct)
+      :'<span class="ltr" dir="ltr">'+esc(k)+'</span>')+'</td><td>'+esc(v.views)+'</td><td>'+esc(v.clicks)+'</td></tr>').join('')
+    +'</tbody></table></div>':'<p class="muted">'+esc(s.noData)+'</p>')
+  +'<h3>'+esc(s.byDay)+'</h3>'
+  +(r.by_day.length?'<div class="table-wrap"><table class="report"><thead><tr><th>'+esc(s.day)+'</th><th>'
+    +esc(s.views)+'</th><th>'+esc(s.clicks)+'</th></tr></thead><tbody>'
+    +r.by_day.map(d=>'<tr><td><span class="ltr" dir="ltr">'+esc(d.date)+'</span></td><td>'
+      +esc(d.views||0)+'</td><td>'+esc(d.clicks||0)+'</td></tr>').join('')
+    +'</tbody></table></div>':'<p class="muted">'+esc(s.noData)+'</p>')
+  +(r.appointments.length?'<h3>'+esc(s.apptList)+'</h3><div class="table-wrap"><table class="report"><thead><tr><th>'
+    +esc(s.name)+'</th><th>'+esc(s.phone)+'</th><th>'+esc(s.service)+'</th><th>'+esc(s.when)+'</th><th>'+esc(s.status)
+    +'</th></tr></thead><tbody>'
+    +r.appointments.map(a=>'<tr><td>'+esc(a.customer_name||a.name||'')+'</td>'
+      +'<td><span class="ltr" dir="ltr">'+esc(a.phone||'')+'</span></td><td>'+esc(a.service||'')+'</td>'
+      +'<td><span class="ltr" dir="ltr">'+esc(L.formatDateTime(a.preferred_at||a.created_at||'',lang))+'</span></td>'
+      +'<td>'+esc(a.status||'')+'</td></tr>').join('')+'</tbody></table></div>':'')
+  +(r.orders.length?'<h3>'+esc(s.orderList)+'</h3><div class="table-wrap"><table class="report"><thead><tr><th>'
+    +esc(s.count)+'</th><th>'+esc(s.status)+'</th><th>'+esc(s.when)+'</th></tr></thead><tbody>'
+    +r.orders.map(o=>'<tr><td><span class="ltr" dir="ltr">'+esc(o.order_code||o.code||'')+'</span></td>'
+      +'<td>'+esc(L.orderStatusMeta(o.status,lang).label)+'</td>'
+      +'<td><span class="ltr" dir="ltr">'+esc(L.formatDateTime(o.created_at||'',lang))+'</span></td></tr>').join('')
+    +'</tbody></table></div>':'');
+ $('reportCard').hidden=false}
+
+function exportCsv(){
+ if(!currentReport)return;const s=S(),r=currentReport._normalized;
+ const rows=[[s.title,r.business_name||r.slug],[s.month,r.month],['slug',r.slug],
+  [s.generated,new Date().toISOString()],[],
+  [s.metric,s.value],[s.views,r.views],[s.clicks,r.clicks],
+  [s.appointments,r.appointments_count],[s.orders,r.orders_count],[],
+  [s.byButton,s.count],
+  ...Object.entries(r.by_button).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[buttonName(k)+' ('+k+')',v]),[],
+  [s.bySource,s.views,s.clicks],
+  ...Object.entries(r.by_source).map(([k,v])=>[k==='direct'?s.direct:k,v.views,v.clicks]),[],
+  [s.byDay,s.views,s.clicks],
+  ...r.by_day.map(d=>[d.date,d.views||0,d.clicks||0])];
+ if(r.appointments.length){rows.push([],[s.apptList],[s.name,s.phone,s.service,s.when,s.status],
+  ...r.appointments.map(a=>[a.customer_name||a.name||'',a.phone||'',a.service||'',
+   a.preferred_at||a.created_at||'',a.status||'']))}
+ if(r.orders.length){rows.push([],[s.orderList],['code',s.status,s.when],
+  ...r.orders.map(o=>[o.order_code||o.code||'',o.status||'',o.created_at||'']))}
+ L.downloadText((r.slug||'report')+'-'+r.month+'-report.csv',L.buildCsv(rows),'text/csv')}
+$('csvBtn').onclick=exportCsv;
+$('printBtn').onclick=()=>window.print();
+
+$('reportForm').addEventListener('submit',async e=>{
+ e.preventDefault();const s=S(),msg=$('msg'),btn=$('loadBtn');
+ const slug=L.slugify($('slugInput').value);
+ const mode=$('modeSelect').value;
+ /* Reuse the in-memory secret when only the month changed; never stored. */
+ const secret=$('passInput').value||(slug===currentSlug&&mode===sessionMode?sessionSecret:'');
+ const month=$('monthInput').value;
+ if(!L.validSlug(slug)&&slug!=='demo'||!secret||!/^\d{4}-\d{2}$/.test(month)){
+  msg.className='notice err';msg.textContent=s.invalid;return}
+ btn.disabled=true;msg.className='notice';msg.textContent=s.loading;
+ try{
+  const{report,kind}=await fetchReport(slug,mode,secret,month);
+  if(!report)throw new Error('auth');
+  currentSlug=slug;sessionSecret=secret;sessionMode=mode;
+  $('passInput').value=''; /* clear the field; secret lives in memory only */
+  msg.className='';msg.textContent='';
+  renderReport({...report,_kind:kind,month:report.month||month,slug:report.slug||slug});
+  $('reportCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(err){
+  $('reportCard').hidden=true;currentReport=null;
+  msg.className='notice err';
+  msg.textContent=L.rpcMissing(err)?s.unavailable:s.authFailed;
+ }finally{btn.disabled=false}});
+
+renderChrome();renderTexts();
+</script></body></html>
