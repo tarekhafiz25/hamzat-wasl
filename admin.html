@@ -1,5 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1151"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>همزة وصل — لوحة الإنشاء والتعديل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1151">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1200"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل — لوحة الإنشاء والتعديل</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1200">
 <style>@media print{body>*{display:none!important}#printStand{display:block!important;width:100%}}</style></head><body><main class="wrap">
 <section class="hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><h1>همزة وصل</h1><p>أنشئ صفحة العميل مرة واحدة، وخد رابط وQR وستاند ثابتين. التعديل بعد كده يغيّر المحتوى بس، مش الرابط ولا رسمة QR.</p></section>
 <p class="notice">وضع الإنتاج: إنشاء عميل جديد يحتاج كلمة سر صاحب المنصة المضبوطة في Supabase. من غيرها تقدر تجرب محليًا على الجهاز ده فقط. كلمة سر تعديل العميل لا تُرسل ولا تُحفظ كنص واضح في قاعدة البيانات.</p>
@@ -9,7 +9,11 @@
 <p>كود/رقم الطلب: <span class="ltr" dir="ltr" id="orderIdText"></span></p>
 <div class="row"><label>كلمة سر صاحب المنصة<input type="password" id="orderOwnerSecret" autocomplete="current-password"></label>
 <button class="btn" type="button" id="loadOrderBtn">تحميل بيانات الطلب</button></div>
-<p id="orderReviewMsg" role="status"></p><div id="orderDeposit"></div></section>
+<p id="orderReviewMsg" role="status"></p><div id="orderDeposit"></div>
+<div class="notice"><b>رحلة التفعيل:</b> العميل ملأ البيانات ← عاين ← دفع عربون 200 ← بعت الإيصال واتساب ← انت تراجع الإيصال هنا ← تضغط تفعيل مرة واحدة ← يطلع الرابط الثابت وQR والستاند وتبعتهم للعميل واتساب.</div>
+<div class="row"><button class="btn" type="button" id="activateOrderBtn" disabled>مراجعة الإيصال تمت — إنشاء وتفعيل الصفحة مرة واحدة</button>
+<a class="btn secondary" id="sendClientLinkBtn" target="_blank" rel="noopener" hidden>ابعت الرابط وQR للعميل واتساب</a></div>
+<p class="small muted" id="activateOrderHint">حمّل الطلب الأول بكلمة سر صاحب المنصة، وراجع صورة الإيصال في الواتساب قبل التفعيل.</p></section>
 
 <script>(function(){function revealOrder(){var m=location.hash.match(/[#&]order=([^&]+)/);if(!m)return;var id=decodeURIComponent(m[1]);var box=document.getElementById('orderReview');box.hidden=false;box.removeAttribute('hidden');box.style.display='block';document.getElementById('orderIdText').textContent=id;setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'})},50)}window.addEventListener('hashchange',revealOrder);revealOrder()})();</script><section class="card"><h2>بيانات العميل</h2><form id="profileForm">
 <div class="grid"><div><label>اسم النشاط<input name="business_name" required maxlength="120"></label>
@@ -83,12 +87,12 @@
 <h3>نسخ احتياطي واستيراد</h3><div class="row"><button class="btn secondary" type="button" id="backupBtn">تنزيل نسخة JSON</button><label>استيراد JSON<input type="file" id="importFile" accept="application/json"></label></div>
 <h3>رسائل واتساب جاهزة</h3><div class="row"><button class="btn secondary" type="button" data-template="welcome">ترحيب</button><button class="btn secondary" type="button" data-template="renewal">تجديد</button><button class="btn secondary" type="button" data-template="review">طلب تقييم</button><button class="btn secondary" type="button" data-template="deposit">متابعة عربون</button></div><textarea id="waTemplate" readonly></textarea>
 <p class="small muted">الدومين الخاص: أضف CNAME إلى tarekhafiz25.github.io ثم فعّل HTTPS، ولا تطبع QR/NFC قبل ثبات الدومين والمسار.</p></section><section class="card" id="pricingEditor"><h2>إعدادات الباقات والأسعار</h2>
-<p class="notice">الأسعار المعتمدة: أساسية 499، احترافية 999، VIP 1,999 جنيه سنويًا. عدّل هنا للمعاينة على هذا الجهاز، ثم انسخ الإعدادات إلى <span class="ltr" dir="ltr">assets/pricing.js?v=20261224-1151</span> قبل النشر العام.</p>
+<p class="notice">الأسعار المعتمدة: أساسية 499، احترافية 999، VIP 1,999 جنيه سنويًا. عدّل هنا للمعاينة على هذا الجهاز، ثم انسخ الإعدادات إلى <span class="ltr" dir="ltr">assets/pricing.js?v=20261224-1200</span> قبل النشر العام.</p>
 <div class="grid"><label>سعر الأساسية<input id="priceBasic" value="499 جنيه/سنة"></label><label>سعر الاحترافية<input id="pricePro" value="999 جنيه/سنة"></label><label>سعر VIP<input id="priceVip" value="1,999 جنيه/سنة"></label></div>
 <label>ملاحظة الدفع والتفعيل<textarea id="paymentNoteAdmin">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</textarea></label>
 <div class="row"><button class="btn" type="button" id="savePricing">حفظ معاينة الأسعار</button><button class="btn secondary" type="button" id="copyPricing">نسخ إعدادات pricing.js</button></div><p id="pricingMsg" role="status"></p></section>
 </main><footer>همزة وصل · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer><img id="printStand" style="display:none" alt="">
-<script src="assets/config.js?v=20261224-1151"></script><script src="assets/pricing.js?v=20261224-1151"></script><script src="assets/qrcode.js?v=20261224-1151"></script><script src="assets/app.js?v=20261224-1151"></script><script>
+<script src="assets/config.js?v=20261224-1200"></script><script src="assets/pricing.js?v=20261224-1200"></script><script src="assets/qrcode.js?v=20261224-1200"></script><script src="assets/app.js?v=20261224-1200"></script><script>
 const L=window.LinkPlatform,$=id=>document.getElementById(id);const adminBranchEditor=L.initBranchEditor(document.getElementById('adminBranches'),[]);L.enhanceDateInputs(document);
 let buttons=L.defaultButtons(),logoData='',currentSlug='';
 (()=>{const sel=$('template');const current=sel.value||'restaurant';sel.innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');sel.value=L.TEMPLATES[current]?current:'restaurant'})();
@@ -227,20 +231,42 @@ drawStand();
 
 const orderHashId=new URLSearchParams(location.hash.replace(/^#/,'')).get('order');
 if(orderHashId){$('orderReview').hidden=false;$('orderReview').removeAttribute('hidden');$('orderReview').style.display='block';$('orderIdText').textContent=orderHashId}
+let loadedOrder=null;
 $('loadOrderBtn').onclick=async()=>{const msg=$('orderReviewMsg');
 try{const o=await L.rpc('link_owner_get_order',{p_owner_secret:$('orderOwnerSecret').value,p_order_id:orderHashId});
-const d=o.client_data||{},form=$('profileForm');
+loadedOrder=o;$('activateOrderBtn').disabled=false;const d=o.client_data||{},form=$('profileForm');
 const set=(name,val)=>{if(form.elements[name])form.elements[name].value=val||''};
 set('business_name',o.customer_name);set('slug',o.requested_slug);set('template',d.template||'shop');set('plan',o.plan);set('status','pending');
 if(String(d.logo_url||'').startsWith('data:image/')){logoData=d.logo_url;set('logo_url','');$('logoPreview').src=logoData;$('logoPreview').style.display='block'}else{logoData='';set('logo_url',d.logo_url);$('logoPreview').style.display='none'}set('whatsapp',o.phone);set('call',d.call);set('menu',d.menu);set('facebook',d.facebook);
 set('instagram',d.instagram);set('location',d.location);set('review',d.review);set('instapay',d.instapay);set('wallet',d.wallet);
-set('tagline',d.tagline);if(d.colors){set('primary',d.colors.primary);set('accent',d.colors.accent);set('bg',d.colors.bg)}if(Array.isArray(d.buttons)&&d.buttons.length){buttons=d.buttons;renderButtons()}adminBranchEditor.set(d.branches||[]);set('expires_at',L.formatDateDMY(d.expires_at));set('offer_text',d.offer?.text);set('offer_start',L.formatDateDMY(d.offer?.start));set('offer_end',L.formatDateDMY(d.offer?.end));set('address',d.address);set('hours',d.hours);set('owner_secret',$('orderOwnerSecret').value);
+set('tagline',d.tagline);if(d.colors){set('primary',d.colors.primary);set('accent',d.colors.accent);set('bg',d.colors.bg)}if(Array.isArray(d.buttons)&&d.buttons.length){buttons=d.buttons;renderButtons()}adminBranchEditor.set(d.branches||[]);set('expires_at',L.formatDateDMY(d.expires_at));set('offer_text',d.offer?.text);set('offer_start',L.formatDateDMY(d.offer?.start));set('offer_end',L.formatDateDMY(d.offer?.end));set('address',d.address);set('hours',d.hours);set('order_status',d.order_status);set('custom_domain',d.custom_domain);set('short_slug',d.short_slug);set('appointments_enabled',d.appointments_enabled?'yes':'no');set('status',d.trial_requested?'trial':'active');set('owner_secret',$('orderOwnerSecret').value);if(!form.elements.edit_secret.value)form.elements.edit_secret.value='HW-'+Math.random().toString(36).slice(2,10).toUpperCase();
 $('orderDeposit').innerHTML='<p class="notice ok">العربون: <b>'+L.esc(o.deposit_amount)+' جنيه</b> · الطريقة: '+L.esc(o.deposit_method)+' · المرسل: <span class="ltr" dir="ltr">'+L.esc(o.deposit_sender)+'</span> · المرجع/الوقت: '+L.esc(o.deposit_reference)+'</p>'+(o.notes?'<p>ملاحظات العميل: '+L.esc(o.notes)+'</p>':'');
 msg.className='notice ok';msg.textContent='اتحملت بيانات الطلب '+o.order_code+' في أماكنها. راجع إيصال الواتساب قبل الإنشاء والتفعيل.';drawStand()}
 catch(err){msg.className='notice err';msg.textContent='تعذر تحميل الطلب: '+err.message}};
 
+$('activateOrderBtn').onclick=async()=>{const msg=$('orderReviewMsg'),btn=$('activateOrderBtn');
+ if(!loadedOrder){msg.className='notice err';msg.textContent='حمّل الطلب الأول وراجع الإيصال.';return}
+ const ownerSecret=$('orderOwnerSecret').value;if(!ownerSecret){msg.className='notice err';msg.textContent='ادخل كلمة سر صاحب المنصة.';return}
+ const profile=L.profileFromOrder(loadedOrder);
+ const form=$('profileForm');profile.slug=L.slugify(form.elements.slug.value)||profile.slug;let editSecret=form.elements.edit_secret.value.trim();
+ if(editSecret.length<8){editSecret='HW-'+Math.random().toString(36).slice(2,10).toUpperCase();form.elements.edit_secret.value=editSecret}
+ if(!L.validSlug(profile.slug)){msg.className='notice err';msg.textContent='الرابط المطلوب مش صالح. عدّل slug في بيانات العميل تحت قبل التفعيل.';form.elements.slug.focus();return}
+ btn.disabled=true;msg.className='notice';msg.textContent='جاري إنشاء وتفعيل الصفحة...';
+ try{await L.rpc('link_create_profile',{p_owner_secret:ownerSecret,p_profile:profile,p_edit_secret:editSecret});
+  // reflect exact activated data in form/stand
+  logoData=String(profile.logo_url||'').startsWith('data:image/')?profile.logo_url:'';
+  if(logoData){$('logoPreview').src=logoData;$('logoPreview').style.display='block'}
+  buttons=profile.buttons;renderButtons();adminBranchEditor.set(profile.data.branches||[]);
+  showResult(profile.slug);drawStand();
+  const url=L.stableProfileUrl(profile.slug);
+  const text=['أهلًا بيك في همزة وصل','صفحتك اتفعّلت وكل روابطك في مكان واحد: '+url,'كلمة سر تعديل صفحتك: '+editSecret,'الرابط وQR ثابتين حتى لو عدّلت بياناتك بعد كده.'].join('\n');
+  const wa=L.waLinkText(loadedOrder.phone,text);const send=$('sendClientLinkBtn');
+  send.href=wa;send.hidden=false;
+  msg.className='notice ok';msg.textContent='تم إنشاء وتفعيل الصفحة مرة واحدة. الرابط الثابت وQR والستاند جاهزين تحت، وابعت الرابط للعميل واتساب.';
+ }catch(err){msg.className='notice err';msg.textContent='لم يتم التفعيل: '+err.message;btn.disabled=false}};
+
 function pricingFromAdmin(){const base=window.HamzatPricing;return{...base,paymentNote:$('paymentNoteAdmin').value.trim(),plans:{basic:{...base.plans.basic,price:$('priceBasic').value.trim()||'حسب الاتفاق'},pro:{...base.plans.pro,price:$('pricePro').value.trim()||'حسب الاتفاق'},vip:{...base.plans.vip,price:$('priceVip').value.trim()||'حسب الاتفاق'}}}}
-$('savePricing').onclick=()=>{localStorage.setItem('hamzat_pricing_preview',JSON.stringify(pricingFromAdmin()));$('pricingMsg').className='notice ok';$('pricingMsg').textContent='اتحفظت معاينة الأسعار على الجهاز ده. للنشر العام انسخ الإعدادات إلى assets/pricing.js?v=20261224-1151.'};
+$('savePricing').onclick=()=>{localStorage.setItem('hamzat_pricing_preview',JSON.stringify(pricingFromAdmin()));$('pricingMsg').className='notice ok';$('pricingMsg').textContent='اتحفظت معاينة الأسعار على الجهاز ده. للنشر العام انسخ الإعدادات إلى assets/pricing.js?v=20261224-1200.'};
 $('copyPricing').onclick=async()=>{const txt='window.HamzatPricing='+JSON.stringify(pricingFromAdmin(),null,2)+';';await navigator.clipboard.writeText(txt);$('pricingMsg').className='notice ok';$('pricingMsg').textContent='تم نسخ إعدادات pricing.js'};
 
 const WA_TEMPLATES={welcome:'أهلًا بيك في همزة وصل. صفحتك جاهزة، وكل روابطك في مكان واحد.',renewal:'تذكير من همزة وصل: اشتراك صفحتك قرب ينتهي. جدد عشان الرابط وQR يفضلوا شغالين.',review:'رأيك يهمنا. قيّمنا على Google من رابط التقييم في صفحتنا.',deposit:'تذكير من همزة وصل: لسه منتظرين عربون 200 جنيه وصورة الإيصال عشان نبدأ التنفيذ.'};

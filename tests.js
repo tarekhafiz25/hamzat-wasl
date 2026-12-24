@@ -91,17 +91,17 @@ const phoneGateTests=(function domPhoneGates(){
   addEventListener(ev,fn){(this._listeners[ev]=this._listeners[ev]||[]).push(fn)}
   closest(){return null}focus(){this.focused=true}reportValidity(){this.reported=true;return !this.customValidity}
   setCustomValidity(v){this.customValidity=v}scrollIntoView(){}
-  querySelectorAll(){return this._required||[]}}
+  querySelectorAll(){return this._required||[]}querySelector(){return null}}
  const byId={};const mk=(id,tag)=>{const e=new El(tag);e.id=id;byId[id]=e;return e};
  ['templates','orderTemplate','orderButtons','previewBtn','previewFrame','pagePreview','previewShield','editPreviewBtn',
-  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle','depositDateTimeValue','depositDateTimeError','logoUploadBtn','logoRemoveBtn','logoFile','logoUploadPreview','logoPlaceholder','logoError']
+  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle','depositDateTimeValue','depositDateTimeError','logoUploadBtn','logoRemoveBtn','logoFile','logoUploadPreview','logoPlaceholder','logoError','activityCards','activityHint','paletteGrid','logoColorsBtn','logoColorsMsg','describeBtn','smartLink','smartLinkBtn','importLinkBtn','smartLinkMsg','geoBtn','geoMsg','livePreview1','livePreview2','expectedLink','expectedLinkPreview','expectedLinkFinal','draftMsg','menuLabel']
   .forEach(id=>mk(id));
  byId.orderSubmit.disabled=true;byId.phoneError.hidden=true;byId.depositSenderError.hidden=true;
  const form=mk('orderForm','form');form.elements={};
  const field=(name,value='',type='text')=>{const e=new El(type==='select'?'select':'input');e.name=name;e.value=value;e.type=type;form.elements[name]=e;return e};
  field('customer_name','محل اختبار');field('template','shop','select');field('plan','basic','select');
  const phone=field('phone','0100','tel');
- ['requested_slug','logo_url','tagline','address','hours','call','menu','facebook','instagram','location','review',
+ ['requested_slug','logo_url','tagline','area','address','hours','call','menu','facebook','instagram','location','review',
   'instapay','wallet','notes','coupon_code','branches','offer_text','offer_start','offer_end',
   'order_status','custom_domain','short_slug','deposit_reference','deposit_ref_code','logo_url'].forEach(n=>field(n));
  ['deposit_day','deposit_month','deposit_year','deposit_hour','deposit_minute','deposit_ampm'].forEach(n=>field(n,'','select'));
@@ -124,7 +124,7 @@ const phoneGateTests=(function domPhoneGates(){
  let rpcCalls=0;const origRpc=L.rpc;L.rpc=async()=>{rpcCalls++;return{id:'00000000-0000-4000-8000-000000000001',order_code:'TEST0001'}};
  class FakeFormData{constructor(f){this.f=f}get(n){const e=this.f.elements[n];if(!e)return null;
   return e.type==='checkbox'?(e.checked?'on':null):e.value}}
- const sandbox={console,document:documentStub,localStorage:{getItem:()=>null,setItem(){}},navigator:{clipboard:{writeText:async()=>{}}},
+ const sandbox={console,alert(){},setTimeout,clearTimeout,document:documentStub,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{clipboard:{writeText:async()=>{}}},
   location:{href:'https://example.test/hamzat-wasl/index.html'},URL,FormData:FakeFormData,Image:class{},
   LinkPlatform:L,HamzatPricing:undefined,addEventListener(){},open(){}};
  sandbox.window=sandbox;sandbox.globalThis=sandbox;
@@ -203,5 +203,44 @@ assert.ok(index.includes('name="deposit_day"')&&index.includes('name="deposit_mo
 assert.ok(index.includes('id="logoUploadBtn">ارفع الشعار')&&index.includes('accept="image/png,image/jpeg,image/webp"')&&index.includes('compressLogo')&&index.includes('logoRemoveBtn'),'logo upload button/preview/remove');
 assert.ok(admin.includes("startsWith('data:image/')")&&admin.includes("$('logoPreview').src=logoData"),'admin uses uploaded logo');
 assert.ok(css.includes('.field-error{display:block')&&css.includes('overflow-wrap:anywhere')&&css.includes('.datetime-grid')&&css.includes('.logo-slot'),'inline error/datetime/logo CSS');
-for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1151')&&html.includes('assets/style.css?v=20261224-1151'),'cache-busting version');
+for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1200')&&html.includes('assets/style.css?v=20261224-1200'),'cache-busting version');
 assert.ok(index.includes('invalid order payload')&&index.includes('failed to fetch'),'exact Arabic save errors');
+
+
+/* ---- all 14 ease-of-filling proposals + activation path ---- */
+assert.strictEqual(L.ACTIVITY_CARDS.length,8,'activity visual cards');
+assert.ok(index.includes('activityCards')&&index.includes('applyActivity'),'activity cards adapt fields');
+assert.ok(index.includes('hamzat_order_draft_v1')&&index.includes('restoreDraft')&&index.includes('clearDraft();window.open'),'autosave restore/clear after submit');
+assert.ok((index.match(/data-same-number=/g)||[]).length>=3,'same WhatsApp for call/wallet/sender');
+assert.strictEqual(L.detectLink('https://facebook.com/pizzafresh').field,'facebook');
+assert.strictEqual(L.detectLink('https://instagram.com/pizzafresh').field,'instagram');
+assert.strictEqual(L.detectLink('https://maps.app.goo.gl/abc').field,'location');
+assert.strictEqual(L.detectLink('https://example.com/menu').field,'menu');
+assert.strictEqual(L.detectLink('https://ipn.eg/S/test/instapay/1').field,'instapay');
+assert.strictEqual(L.detectLink('https://wa.me/201012345678').field,'phone');
+assert.ok(index.includes('geoBtn')&&index.includes('navigator.geolocation')&&index.includes('google.com/maps?q='),'geolocation maps link with fallback');
+assert.ok(L.COLOR_PALETTES.length>=6&&index.includes('paletteGrid'),'ready palettes');
+assert.deepStrictEqual(L.dominantColorsFromPixels(new Uint8ClampedArray([0,122,77,255,0,122,77,255,201,162,39,255,255,255,255,255]),2),['#007a4d','#c9a227']);
+assert.strictEqual(L.paletteFromLogoColors(['#007a4d','#c9a227']).accent,'#c9a227');
+assert.ok(index.includes('logoColorsBtn')&&index.includes('dominantColorsFromPixels'),'logo colors extract/apply');
+assert.ok(index.includes('livePreview1')&&index.includes('livePreview2')&&index.includes('updateLivePreview'),'live preview while typing');
+assert.ok(index.includes('إضافات اختيارية'),'optional fields collapsed');
+assert.ok((index.match(/class="example"/g)||[]).length>=8,'examples under fields');
+assert.ok(L.validateFieldValue('menu','not a link')&&!L.validateFieldValue('menu','https://example.com/menu'),'instant validation helper');
+assert.ok(index.includes('instantValidate')&&index.includes('data-error-for'),'instant validation under fields');
+const hints=L.importHints('https://facebook.com/pizza-fresh');
+assert.strictEqual(hints.field,'facebook');assert.ok(hints.needsReview&&hints.message.includes('مش هنخترع'),'import hints honest review');
+assert.ok(index.includes('importLinkBtn')&&index.includes('importHints'),'import from menu/Facebook link');
+assert.ok(L.descriptionTemplate({name:'بيتزا فريش',template:'restaurant',area:'سكينة'}).includes('بيتزا فريش — سكينة'));
+assert.ok(index.includes('describeBtn')&&index.includes('مش ذكاء اصطناعي'),'local description generator editable');
+assert.ok((index.match(/data-help=/g)||[]).length>=4&&index.includes('مش عارف')&&index.includes('هبعتها واتساب بعدين'),'help beside hard fields');
+assert.ok(index.includes('مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل')&&index.includes('profile.html?slug=your-page'),'expected link inactive until activation');
+const mockOrder={customer_name:'بيتزا فريش',phone:'01012345678',requested_slug:'pizza-fresh',plan:'pro',notes:'note',client_data:{template:'restaurant',tagline:'طعم',area:'سكينة',logo_url:'data:image/webp;base64,AAA',colors:{primary:'#b01e28',accent:'#c9a227',bg:'#fff7f2'},call:'01012345678',menu:'https://example.com/menu',facebook:'https://facebook.com/pf',instagram:'',location:'https://maps.example',review:'',instapay:'x@instapay',wallet:'01012345678',address:'سكينة',hours:'يوميًا',branches:[{name:'الرئيسي',address:'سكينة',whatsapp:'01012345678',location:'https://maps.example'}],offer:{text:'خصم',start:'2026-12-24',end:'2027-01-07'},appointments_enabled:true,order_status:'https://example.com/track',custom_domain:'',short_slug:'',trial_requested:false,buttons:L.defaultButtons()}};
+const prof=L.profileFromOrder(mockOrder);
+assert.strictEqual(prof.slug,'pizza-fresh');assert.strictEqual(prof.status,'active');
+assert.strictEqual(prof.logo_url,mockOrder.client_data.logo_url);assert.strictEqual(prof.data.branches[0].name,'الرئيسي');
+assert.strictEqual(prof.data.menu,'https://example.com/menu');assert.strictEqual(prof.colors.primary,'#b01e28');
+assert.ok(prof.buttons.length===L.defaultButtons().length&&prof.data.offers[0].ends_at==='2027-01-07');
+assert.ok(admin.includes('activateOrderBtn')&&admin.includes('profileFromOrder(loadedOrder)')&&admin.includes('link_create_profile')&&admin.includes('sendClientLinkBtn')&&admin.includes('showResult(profile.slug);drawStand()'),'admin one-click create/activate QR stand WhatsApp');
+assert.ok(!/Cap Money|فلوسكاب|capmoney/i.test(index+admin),'still no Cap Money');
+console.log('EASE-OF-FILLING TESTS PASS: 14 proposals + expected link + one-click activation profile mapping');
