@@ -4,6 +4,13 @@
 <section class="hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><h1>همزة وصل</h1><p>أنشئ صفحة العميل مرة واحدة، وخد رابط وQR وستاند ثابتين. التعديل بعد كده يغيّر المحتوى بس، مش الرابط ولا رسمة QR.</p></section>
 <p class="notice">وضع الإنتاج: إنشاء عميل جديد يحتاج كلمة سر صاحب المنصة المضبوطة في Supabase. من غيرها تقدر تجرب محليًا على الجهاز ده فقط. كلمة سر تعديل العميل لا تُرسل ولا تُحفظ كنص واضح في قاعدة البيانات.</p>
 
+<section class="card" id="orderReview" hidden><h2>مراجعة طلب عميل</h2>
+<p class="notice">رابط الطلب فيه رقم الطلب فقط. بيانات العميل والعربون لا تظهر إلا بعد إدخال كلمة سر صاحب المنصة.</p>
+<p>كود/رقم الطلب: <span class="ltr" dir="ltr" id="orderIdText"></span></p>
+<div class="row"><label>كلمة سر صاحب المنصة<input type="password" id="orderOwnerSecret" autocomplete="current-password"></label>
+<button class="btn" type="button" id="loadOrderBtn">تحميل بيانات الطلب</button></div>
+<p id="orderReviewMsg" role="status"></p><div id="orderDeposit"></div></section>
+
 <section class="card"><h2>بيانات العميل</h2><form id="profileForm">
 <div class="grid"><div><label>اسم النشاط<input name="business_name" required maxlength="120"></label>
 <label>الرابط الثابت slug بالإنجليزي<input name="slug" id="slug" class="ltr" dir="ltr" required placeholder="my-shop"></label>
@@ -62,7 +69,7 @@
 <section class="card" id="pricingEditor"><h2>إعدادات الباقات والأسعار</h2>
 <p class="notice">الأسعار المعتمدة: أساسية 499، احترافية 999، VIP 1,999 جنيه سنويًا. عدّل هنا للمعاينة على هذا الجهاز، ثم انسخ الإعدادات إلى <span class="ltr" dir="ltr">assets/pricing.js</span> قبل النشر العام.</p>
 <div class="grid"><label>سعر الأساسية<input id="priceBasic" value="499 جنيه/سنة"></label><label>سعر الاحترافية<input id="pricePro" value="999 جنيه/سنة"></label><label>سعر VIP<input id="priceVip" value="1,999 جنيه/سنة"></label></div>
-<label>ملاحظة الدفع والتفعيل<textarea id="paymentNoteAdmin">الدفع والتفعيل يدويًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</textarea></label>
+<label>ملاحظة الدفع والتفعيل<textarea id="paymentNoteAdmin">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</textarea></label>
 <div class="row"><button class="btn" type="button" id="savePricing">حفظ معاينة الأسعار</button><button class="btn secondary" type="button" id="copyPricing">نسخ إعدادات pricing.js</button></div><p id="pricingMsg" role="status"></p></section>
 </main><footer>همزة وصل · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer><img id="printStand" style="display:none" alt="">
 <script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/qrcode.js"></script><script src="assets/app.js"></script><script>
@@ -200,6 +207,21 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{t
 a.download=(p.slug||'stand')+'-stand.svg';a.click()};
 $('standPdf').onclick=()=>{drawStand();$('printStand').src=$('standCanvas').toDataURL('image/png');setTimeout(()=>window.print(),100)};
 drawStand();
+
+
+const orderHashId=new URLSearchParams(location.hash.replace(/^#/,'')).get('order');
+if(orderHashId){$('orderReview').hidden=false;$('orderIdText').textContent=orderHashId}
+$('loadOrderBtn').onclick=async()=>{const msg=$('orderReviewMsg');
+try{const o=await L.rpc('link_owner_get_order',{p_owner_secret:$('orderOwnerSecret').value,p_order_id:orderHashId});
+const d=o.client_data||{},form=$('profileForm');
+const set=(name,val)=>{if(form.elements[name])form.elements[name].value=val||''};
+set('business_name',o.customer_name);set('slug',o.requested_slug);set('template',d.template||'shop');set('plan',o.plan);set('status','pending');
+set('logo_url',d.logo_url);set('whatsapp',o.phone);set('call',d.call);set('menu',d.menu);set('facebook',d.facebook);
+set('instagram',d.instagram);set('location',d.location);set('review',d.review);set('instapay',d.instapay);set('wallet',d.wallet);
+set('tagline',d.tagline);if(d.colors){set('primary',d.colors.primary);set('accent',d.colors.accent);set('bg',d.colors.bg)}if(Array.isArray(d.buttons)&&d.buttons.length){buttons=d.buttons;renderButtons()}set('address',d.address);set('hours',d.hours);set('owner_secret',$('orderOwnerSecret').value);
+$('orderDeposit').innerHTML='<p class="notice ok">العربون: <b>'+L.esc(o.deposit_amount)+' جنيه</b> · الطريقة: '+L.esc(o.deposit_method)+' · المرسل: <span class="ltr" dir="ltr">'+L.esc(o.deposit_sender)+'</span> · المرجع/الوقت: '+L.esc(o.deposit_reference)+'</p>'+(o.notes?'<p>ملاحظات العميل: '+L.esc(o.notes)+'</p>':'');
+msg.className='notice ok';msg.textContent='اتحملت بيانات الطلب '+o.order_code+' في أماكنها. راجع إيصال الواتساب قبل الإنشاء والتفعيل.';drawStand()}
+catch(err){msg.className='notice err';msg.textContent='تعذر تحميل الطلب: '+err.message}};
 
 function pricingFromAdmin(){const base=window.HamzatPricing;return{...base,paymentNote:$('paymentNoteAdmin').value.trim(),plans:{basic:{...base.plans.basic,price:$('priceBasic').value.trim()||'حسب الاتفاق'},pro:{...base.plans.pro,price:$('pricePro').value.trim()||'حسب الاتفاق'},vip:{...base.plans.vip,price:$('priceVip').value.trim()||'حسب الاتفاق'}}}}
 $('savePricing').onclick=()=>{localStorage.setItem('hamzat_pricing_preview',JSON.stringify(pricingFromAdmin()));$('pricingMsg').className='notice ok';$('pricingMsg').textContent='اتحفظت معاينة الأسعار على الجهاز ده. للنشر العام انسخ الإعدادات إلى assets/pricing.js.'};

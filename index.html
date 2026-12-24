@@ -17,15 +17,50 @@
 <div class="card"><h3>أساسية</h3><div class="price" data-price="basic">499 جنيه/سنة</div><p data-features="basic">صفحة روابط + QR ثابت + تعديل بكلمة سر.</p></div>
 <div class="card"><h3>احترافية</h3><div class="price" data-price="pro">999 جنيه/سنة</div><p data-features="pro">كل الأساسية + إحصائيات + تصميم ستاند + أزرار مرتبة.</p></div>
 <div class="card"><h3>VIP</h3><div class="price" data-price="vip">1,999 جنيه/سنة</div><p data-features="vip">كل الاحترافية + إعداد كامل + دعم أولوية + مراجعة روابط وتقييم Google.</p></div>
-</div><p class="notice" id="paymentNote">الدفع والتفعيل يدويًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</p><p class="small muted">الأسعار قابلة للتعديل من إعدادات صاحب المنصة، ولا تُعتمد نهائيًا إلا بعد تأكيدها للعميل قبل الدفع.</p></section>
+</div><p class="notice" id="paymentNote">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</p><p class="small muted">الأسعار قابلة للتعديل من إعدادات صاحب المنصة، ولا تُعتمد نهائيًا إلا بعد تأكيدها للعميل قبل الدفع.</p></section>
 
-<section class="card"><h2>اطلب صفحتك</h2><form id="orderForm">
-<label>اسم المحل أو النشاط<input name="customer_name" required maxlength="120"></label>
-<label>رقم الواتساب<input name="phone" class="ltr" dir="ltr" inputmode="tel" required></label>
+<section class="card"><h2>اطلب صفحتك — عربون إلزامي 200 جنيه</h2>
+<p class="notice">الخطوات: 1) املأ بيانات نشاطك. 2) عاين صفحتك زي ما العميل هيشوفها وعدّل لو محتاج. 3) بعد تأكيد المعاينة بس هيظهر قسم عربون ثابت <b>200 جنيه</b>. بعد الحفظ هيفتح واتساب برسالة جاهزة فيها كود الطلب ورابط مراجعة البيانات، ولازم ترفق صورة إيصال العربون في نفس محادثة الواتساب. التفعيل بعد مراجعة الإيصال، وباقي قيمة الباقة يُسدد حسب الاتفاق.</p>
+<form id="orderForm">
+<h3>بيانات النشاط</h3><div class="grid">
+<label>اسم النشاط *<input name="customer_name" required maxlength="120"></label>
+<label>نوع النشاط *<select name="template" id="orderTemplate" required></select></label>
 <label>الرابط المطلوب بالإنجليزي<input name="requested_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
-<label>الباقة<select name="plan"><option value="basic">أساسية</option><option value="pro">احترافية</option><option value="vip">VIP</option></select></label>
+<label>الباقة *<select name="plan" required><option value="basic">أساسية — 499 جنيه/سنة</option><option value="pro">احترافية — 999 جنيه/سنة</option><option value="vip">VIP — 1,999 جنيه/سنة</option></select></label>
+<label>واتساب العميل *<input name="phone" class="ltr" dir="ltr" inputmode="tel" required></label>
+<label>رقم الاتصال<input name="call" class="ltr" dir="ltr" inputmode="tel"></label>
+<label>رابط المنيو<input name="menu" class="ltr" dir="ltr" inputmode="url"></label>
+<label>فيسبوك<input name="facebook" class="ltr" dir="ltr" inputmode="url"></label>
+<label>إنستجرام<input name="instagram" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط اللوكيشن / Maps<input name="location" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط تقييم Google<input name="review" class="ltr" dir="ltr" inputmode="url"></label>
+<label>InstaPay الخاص بالنشاط<input name="instapay" class="ltr" dir="ltr"></label>
+<label>رقم محفظة النشاط<input name="wallet" class="ltr" dir="ltr" inputmode="tel"></label>
+<label>رابط اللوجو<input name="logo_url" class="ltr" dir="ltr" inputmode="url"></label>
+<label>وصف قصير يظهر تحت الاسم<input name="tagline" maxlength="180" placeholder="كل روابطنا في مكان واحد"></label>
+<label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label>
+<label>لون الإطار<input type="color" name="accent" value="#c9a227"></label>
+<label>لون الخلفية<input type="color" name="bg" value="#f4faf2"></label>
+<label>العنوان<input name="address" maxlength="300"></label>
+<label>مواعيد العمل<input name="hours" maxlength="200"></label></div>
+<p class="small muted">لو اللوجو ملف مش رابط، ابعته مع صورة إيصال العربون في محادثة الواتساب.</p>
 <label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label>
-<button class="btn" type="submit">إرسال طلب التفعيل</button><p id="orderMsg" role="status"></p></form></section>
+<h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="orderButtons"></div>
+<div class="row"><button class="btn" type="button" id="previewBtn">2) معاينة صفحتي قبل العربون</button></div>
+<section id="previewSection" hidden><h3>معاينة صفحتك</h3><p class="small muted">دي نفس الصفحة اللي العميل هيشوفها بالألوان والأزرار الظاهرة وترتيبها. المعاينة عليها علامة مائية وحماية من الحفظ والطباعة، والصفحة النهائية بعد التفعيل نظيفة من غير علامة مائية.</p>
+<div class="phoneframe preview-protected" id="previewFrame"><div id="pagePreview" class="pagepreview"></div><div class="preview-watermark" aria-hidden="true">معاينة — همزة وصل<br>معاينة — همزة وصل<br>معاينة — همزة وصل</div><div class="preview-shield" id="previewShield" hidden>المعاينة محمية ومخفية مؤقتًا<br><span>ارجع للصفحة لعرضها</span></div></div>
+<div class="row"><button class="btn secondary" type="button" id="editPreviewBtn">تعديل البيانات</button>
+<button class="btn" type="button" id="confirmPreviewBtn">المعاينة صح — أكمل للعربون</button></div></section>
+<section id="depositSection" hidden><h3>العربون الإلزامي — 200 جنيه ثابت</h3>
+<div class="grid"><div class="card"><b>فودافون كاش</b><p class="ltr" dir="ltr">01000783581</p><button class="btn secondary" type="button" data-copy="01000783581">نسخ الرقم</button></div>
+<div class="card"><b>InstaPay</b><p class="ltr" dir="ltr">tarekneb@instapay</p><button class="btn secondary" type="button" data-copy="tarekneb@instapay">نسخ العنوان</button></div></div>
+<input type="hidden" name="deposit_amount" value="200">
+<div class="grid">
+<label>طريقة دفع العربون *<select name="deposit_method" required><option value="">اختر طريقة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option></select></label>
+<label>رقم/حساب المرسل *<input name="deposit_sender" class="ltr" dir="ltr" required minlength="7" maxlength="64"></label>
+<label>رقم العملية أو وقت التحويل *<input name="deposit_reference" required minlength="3" maxlength="200" placeholder="مثال: 123456 أو 8:30 مساءً"></label></div>
+<label><input type="checkbox" name="deposit_confirmed" required style="width:auto"> حوّلت عربون 200 جنيه، وهرفق صورة الإيصال في محادثة الواتساب اللي هتفتح بعد الإرسال *</label>
+</section><button class="btn" type="submit" id="orderSubmit" disabled>حفظ الطلب وإرسال الواتساب</button><p id="orderMsg" role="status"></p><p id="orderWa"></p></form></section>
 
 <section class="card"><h2>الأمان والاستقرار</h2><ul>
 <li>الـQR وNFC بيحملوا رابط الصفحة الثابت فقط، مش بيانات العميل.</li>
@@ -36,9 +71,53 @@
 </main><footer>همزة وصل — كل روابطنا في مكان واحد · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
 <script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/app.js"></script><script>
 const L=window.LinkPlatform;const pricing=JSON.parse(localStorage.getItem('hamzat_pricing_preview')||'null')||window.HamzatPricing;if(pricing){document.querySelectorAll('[data-price]').forEach(el=>{const plan=pricing.plans?.[el.dataset.price];if(plan)el.textContent=plan.price});document.querySelectorAll('[data-features]').forEach(el=>{const plan=pricing.plans?.[el.dataset.features];if(plan)el.textContent=plan.features});if(pricing.paymentNote)document.getElementById('paymentNote').textContent=pricing.paymentNote}document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
-document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');
-const order={customer_name:f.get('customer_name'),phone:f.get('phone'),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes')};
-try{await L.rpc('link_create_order',{p_order:order});msg.className='notice ok';msg.textContent='وصل طلبك. صاحب المنصة هيتواصل معاك لتأكيد الدفع والتفعيل.';e.target.reset()}
-catch(err){const a=JSON.parse(localStorage.getItem('linkplatform_v1_orders')||'[]');a.push(order);localStorage.setItem('linkplatform_v1_orders',JSON.stringify(a));
-msg.className='notice';msg.textContent='اتحفظ الطلب محليًا في وضع التجربة. التفعيل الفعلي يحتاج اتصال Supabase وصاحب المنصة.'}});
+document.getElementById('orderTemplate').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
+
+let orderButtons=L.defaultButtons(),previewConfirmed=false;
+function renderOrderButtons(){document.getElementById('orderButtons').innerHTML=orderButtons.map((b,i)=>`<div class="buttonrow"><label style="margin:0"><input type="checkbox" data-ovis="${i}" ${b.visible?'checked':''} style="width:auto"> ${L.esc(b.label)}</label><button type="button" data-omove="${i}:-1" aria-label="نقل لأعلى">↑</button><button type="button" data-omove="${i}:1" aria-label="نقل لأسفل">↓</button><span class="muted">${i+1}</span></div>`).join('');
+document.querySelectorAll('[data-ovis]').forEach(x=>x.onchange=()=>{orderButtons[+x.dataset.ovis].visible=x.checked;invalidatePreview()});
+document.querySelectorAll('[data-omove]').forEach(x=>x.onclick=()=>{const[i,d]=x.dataset.omove.split(':').map(Number);orderButtons=L.moveButton(orderButtons,i,d);renderOrderButtons();invalidatePreview()})}
+renderOrderButtons();
+function invalidatePreview(){if(!previewConfirmed)return;previewConfirmed=false;document.getElementById('depositSection').hidden=true;document.getElementById('orderSubmit').disabled=true;
+const msg=document.getElementById('orderMsg');msg.className='notice';msg.textContent='عدّلت البيانات بعد المعاينة، لازم تعاين الصفحة وتأكدها تاني قبل العربون.'}
+document.getElementById('orderForm').addEventListener('input',e=>{if(!e.target.closest('#depositSection'))invalidatePreview()});
+function previewData(){const f=new FormData(document.getElementById('orderForm'));return{name:String(f.get('customer_name')||'اسم النشاط'),tagline:String(f.get('tagline')||'كل روابطنا في مكان واحد'),logo:String(f.get('logo_url')||''),primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg'),address:f.get('address'),hours:f.get('hours')}}
+document.getElementById('previewBtn').onclick=()=>{const form=document.getElementById('orderForm');
+for(const name of['customer_name','template','plan','phone']){const el=form.elements[name];if(!el.value.trim()){el.focus();el.reportValidity();return}}
+const d=previewData(),pv=document.getElementById('pagePreview');pv.style.background=d.bg;
+const visible=orderButtons.filter(b=>b.visible);
+pv.innerHTML=(d.logo?`<canvas class="pvlogo" id="pvLogoCanvas" width="236" height="236" aria-label="لوجو النشاط" style="border:3px solid ${L.esc(d.accent)}"></canvas>`:`<div class="pvlogo" style="margin:auto;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:${L.esc(d.primary)};border:3px solid ${L.esc(d.accent)}">${L.esc(d.name.slice(0,1))}</div>`)
++`<h2 style="margin:12px 0 4px">${L.esc(d.name)}</h2><p class="muted">${L.esc(d.tagline)}</p>`
++visible.map(b=>`<div class="pvbtn" style="background:${L.esc(d.primary)};border:2px solid ${L.esc(d.accent)}">${L.esc(b.label)}</div>`).join('')
++(d.address?`<p>${L.esc(d.address)}</p>`:'')+(d.hours?`<p class="muted">${L.esc(d.hours)}</p>`:'')
++'<p class="small muted">همزة وصل — كل روابطنا في مكان واحد</p>';
+if(d.logo){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const c=document.getElementById('pvLogoCanvas');if(c)c.getContext('2d').drawImage(img,0,0,236,236)};img.src=d.logo}
+document.getElementById('previewSection').hidden=false;document.getElementById('previewSection').scrollIntoView({behavior:'smooth'})};
+
+const previewFrame=document.getElementById('previewFrame');
+['contextmenu','dragstart','selectstart'].forEach(ev=>previewFrame.addEventListener(ev,e=>e.preventDefault()));
+function shieldPreview(on){document.getElementById('previewShield').hidden=!on;document.getElementById('pagePreview').style.filter=on?'blur(18px)':'none'}
+document.addEventListener('visibilitychange',()=>shieldPreview(document.hidden));
+window.addEventListener('blur',()=>shieldPreview(true));window.addEventListener('focus',()=>shieldPreview(false));
+document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey))shieldPreview(true)});
+document.getElementById('editPreviewBtn').onclick=()=>{previewConfirmed=false;document.getElementById('depositSection').hidden=true;document.getElementById('orderSubmit').disabled=true;document.getElementById('orderForm').scrollIntoView({behavior:'smooth'})};
+document.getElementById('confirmPreviewBtn').onclick=()=>{previewConfirmed=true;document.getElementById('depositSection').hidden=false;document.getElementById('orderSubmit').disabled=false;document.getElementById('depositSection').scrollIntoView({behavior:'smooth'})};
+document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');const btn=document.getElementById('orderSubmit');
+const client_data={template:f.get('template'),tagline:f.get('tagline'),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
+const order={customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
+if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';return}
+if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';return}
+btn.disabled=true;msg.className='notice';msg.textContent='جاري حفظ الطلب...';
+try{const saved=await L.rpc('link_create_order',{p_order:order});const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
+const adminUrl=new URL('admin.html#order='+encodeURIComponent(id),location.href).href;
+const planName={basic:'أساسية',pro:'احترافية',vip:'VIP'}[order.plan]||order.plan;
+const methodName=order.deposit_method==='vodafone_cash'?'فودافون كاش':'InstaPay';
+const text=['طلب جديد من همزة وصل','كود الطلب: '+code,'النشاط: '+order.customer_name,'الباقة: '+planName,'العربون: 200 جنيه','طريقة الدفع: '+methodName,'رقم/حساب المرسل: '+order.deposit_sender,'رقم العملية/وقت التحويل: '+order.deposit_reference,'رابط مراجعة بيانات العميل: '+adminUrl,'','من فضلك ارفق صورة إيصال العربون في محادثة الواتساب دي، ولو اللوجو ملف ابعته هنا كمان.'].join(String.fromCharCode(10));
+const wa='https://wa.me/201000783581?text='+encodeURIComponent(text);
+msg.className='notice ok';msg.textContent='اتحفظ الطلب بكود '+code+'. افتح الواتساب وارفق صورة إيصال العربون في نفس المحادثة.';
+document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+wa+'">فتح واتساب وإرفاق الإيصال</a>';
+window.open(wa,'_blank','noopener')}
+catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب: '+err.message+' — بياناتك لسه موجودة في النموذج، راجعها وحاول تاني.'}
+finally{btn.disabled=false}});
 </script></body></html>

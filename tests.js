@@ -9,7 +9,7 @@ assert.strictEqual(before,after,'QR URL must not change after data edit');
 assert.ok(!before.includes('01000000000')&&!before.includes('facebook'),'QR URL carries no profile data');
 let b=L.defaultButtons();b=L.moveButton(b,1,-1);assert.strictEqual(b[0].key,'whatsapp');
 b[0].visible=false;assert.strictEqual(b.filter(x=>x.visible)[0].key,'menu');
-const files=['index.html','admin.html','profile.html','terms.html','privacy.html','assets/style.css','assets/app.js','assets/pricing.js','assets/logo.png','supabase-link-platform.sql','supabase-storage.sql','docs/owner-password-setup.md','docs/nfc-stand-guide.md','docs/domain-research.md','docs/pizza-fresh-intake.md','docs/phone-qa-checklist.md'];
+const files=['index.html','admin.html','profile.html','terms.html','privacy.html','assets/style.css','assets/app.js','assets/pricing.js','assets/logo.png','supabase-link-platform.sql','supabase-storage.sql','supabase-deposit-orders.sql','docs/owner-password-setup.md','docs/nfc-stand-guide.md','docs/domain-research.md','docs/pizza-fresh-intake.md','docs/phone-qa-checklist.md'];
 for(const f of files)assert.ok(fs.existsSync(path.join(__dirname,f)),f+' exists');
 const admin=fs.readFileSync(path.join(__dirname,'admin.html'),'utf8');
 const profile=fs.readFileSync(path.join(__dirname,'profile.html'),'utf8');
@@ -37,4 +37,14 @@ assert.ok(!/create policy[^;]+for (insert|update|delete) to anon/i.test(storage)
 for(const guide of ['docs/owner-password-setup.md','docs/nfc-stand-guide.md','docs/domain-research.md','docs/pizza-fresh-intake.md','docs/phone-qa-checklist.md']){
  const text=fs.readFileSync(path.join(__dirname,guide),'utf8');assert.ok(text.length>500,guide+' substantive');}
 assert.ok(fs.readFileSync(path.join(__dirname,'docs/nfc-stand-guide.md'),'utf8').includes('NTAG215'));
+assert.ok(index.includes('عربون إلزامي 200 جنيه')&&index.includes('01000783581')&&index.includes('tarekneb@instapay')&&index.includes('deposit_confirmed')&&index.includes('wa.me/201000783581'),'mandatory deposit WhatsApp flow');
+assert.ok(admin.includes('link_owner_get_order')&&admin.includes('orderReview'),'owner-gated order prefill');
+const depositSql=fs.readFileSync(path.join(__dirname,'supabase-deposit-orders.sql'),'utf8');
+assert.ok(depositSql.includes('exactly 200 EGP')&&depositSql.includes('link_owner_get_order')&&depositSql.includes('revoke all on public.link_orders from anon'),'deposit SQL guards');
+assert.ok(pricing.includes('عربون إلزامي 200 جنيه')&&terms.includes('عربون ثابت 200 جنيه'),'deposit pricing/terms');
+assert.ok(index.includes('previewSection')&&index.includes('confirmPreviewBtn')&&index.includes('editPreviewBtn')&&index.includes('phoneframe')&&index.includes('invalidatePreview'),'mandatory preview before deposit');
+assert.ok(index.includes('id="depositSection" hidden')&&index.includes('id="orderSubmit" disabled'),'deposit hidden until preview confirmed');
+assert.ok(depositSql.includes('preview confirmation is required'),'server preview guard');
+assert.ok(index.includes('معاينة — همزة وصل')&&index.includes('preview-watermark')&&index.includes('pvLogoCanvas')&&index.includes('visibilitychange')&&index.includes('الصفحة النهائية بعد التفعيل نظيفة'),'watermarked protected preview');
+assert.ok(css.includes('-webkit-touch-callout:none')&&css.includes('@media print')&&css.includes('#previewSection'),'preview print/touch deterrents');
 console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides');
