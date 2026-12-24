@@ -31,7 +31,6 @@ footer{text-align:center;color:#5d6d61;padding:24px 12px 42px}img{max-width:100%
 
 .preview-protected{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .preview-protected img,.preview-protected canvas{-webkit-user-drag:none;user-drag:none;pointer-events:none}
-.preview-watermark{position:absolute;inset:-20%;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-28deg);font-size:34px;font-weight:900;line-height:2.2;color:rgba(14,124,62,.20);pointer-events:none;z-index:3;text-shadow:0 1px 0 rgba(255,255,255,.65)}
 .preview-shield{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(23,37,27,.92);color:#fff;font-weight:900;text-align:center;padding:20px}
 .preview-shield[hidden]{display:none}
 @media print{#previewSection,.preview-protected{display:none!important}}
@@ -96,7 +95,6 @@ input:disabled,select:disabled,textarea:disabled{background:#e8eee9;color:#40584
 .buttonrow button,.qty button{background:#ffffff;color:#123126}
 table.report th{background:#eafff2;color:#123126}table.report td{background:var(--surface);color:var(--surface-ink)}
 .pagepreview{color:#123126}.pagepreview .muted{color:#40584c}.pagepreview .pvbtn{color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-.preview-watermark{color:rgba(0,92,56,.28)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#0d3526;--surface-ink:#f4fff7;--muted-ink:#c8e6d4;--field-bg:#123f2e;--field-ink:#ffffff;--placeholder:#b9d8c5}
 body{color:#f4fff7}a{color:#8ff0b3}footer,.muted{color:#c8e6d4}
 .card,.feature,.choice,.offer-card,.product-card,.branch-card,.stat,.stable{background:#0d3526;color:#f4fff7}
@@ -117,3 +115,49 @@ body.dark .notice.err,body.dark .err,html[data-theme="dark"] .notice.err,html[da
 body.dark .btn.secondary,body.dark .toolbar button,body.dark .buttonrow button,body.dark .qty button,html[data-theme="dark"] .btn.secondary,html[data-theme="dark"] .qty button{background:#123f2e;color:#ffffff}
 body.dark .step,body.dark .progress span{background:#123f2e;color:#ffffff}body.dark .step.active,body.dark .progress span.active{background:#fff3c4;color:#4a3500}
 body.dark footer,body.dark .muted,html[data-theme="dark"] footer,html[data-theme="dark"] .muted{color:#c8e6d4}
+
+/* Repeatable branches + d M Y date picker */
+.branch-editor{display:grid;gap:12px;margin:8px 0 14px}
+.branch-list{display:grid;gap:12px}
+.branch-card-edit{border:2px solid var(--border,#b9cdbd);border-radius:16px;padding:14px;background:var(--surface,#fff);color:var(--text,#17251b)}
+.branch-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.branch-card-head b{font-size:18px}
+.branch-remove{min-height:44px;padding:8px 14px}
+.branch-add{width:100%;min-height:56px;font-size:18px}
+.date-picker-wrap{position:relative;display:block}
+.date-picker-wrap .date-dmy{padding-inline-end:58px}
+.date-picker-btn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;background:transparent;font-size:22px;cursor:pointer}
+.date-picker-native{position:absolute;inset-inline-end:6px;top:50%;width:44px;height:44px;opacity:0;pointer-events:none}
+
+
+/* Final calm design: clean preview, gold borders on every button */
+:root{--gold-border:#c9a227;--gold-border-strong:#d4af37}
+body{background:linear-gradient(165deg,#f6fbf4 0%,#fffaf0 100%);line-height:1.55}
+.hero{border:2px solid var(--gold-border);border-radius:28px;box-shadow:0 10px 28px rgba(6,61,42,.14)}
+.hero:before,.hero:after{border-color:rgba(212,175,55,.18)}
+.card{border:1.5px solid #e3cf8d;border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(6,61,42,.07)}
+h2{font-size:clamp(25px,6vw,34px)}h3{font-size:21px}
+label{margin:10px 0 4px}
+input,select,textarea{min-height:54px;border-radius:14px;padding:12px 14px}
+button,.btn,a.btn,.linkbtn,.pvbtn,.toolbar button,.choice,.more>summary,.optional>summary,.branch-all>summary,.buttonrow button,.qty button,.date-picker-btn,.seg button{border:2px solid var(--gold-border)!important}
+.btn,.linkbtn,.pvbtn{box-shadow:0 5px 14px rgba(0,122,77,.16)}
+.btn{min-height:56px;border-radius:999px;padding:12px 20px}
+.linkbtn,.pagepreview .pvbtn{min-height:58px;border-radius:999px}
+.toolbar button,.choice{border-radius:999px}
+.choice{border-radius:20px}
+.more>summary,.optional>summary,.branch-all>summary{border-radius:999px;min-height:54px}
+.buttonrow button,.qty button{border-radius:12px;background:#fff;color:#123126}
+.date-picker-btn{border-radius:12px;background:#fffdf7;color:#063d2a}
+.seg{border:2px solid var(--gold-border)!important;background:#fff}
+.seg button{border-radius:999px;margin:2px;background:#fff;color:#123126}
+.seg button.on{background:#007a4d;color:#fff}
+button:focus-visible,a.btn:focus-visible,.linkbtn:focus-visible,summary:focus-visible{outline:3px solid rgba(212,175,55,.55);outline-offset:3px}
+button:disabled,.btn:disabled{border-color:var(--gold-border)!important}
+.phoneframe{border:8px solid #123126;border-radius:34px;box-shadow:0 10px 28px rgba(6,61,42,.16)}
+.pagepreview{min-height:560px;padding:24px 16px}
+.progress span,.step,.feature{box-shadow:none}
+@media(max-width:480px){.card{padding:15px;border-radius:20px}.btn{min-height:54px}.simple-hero{gap:6px}.tiny-steps span{padding:8px 12px}}
+@media(max-width:390px){.wrap,.narrow{padding:8px}.card{padding:14px}.pagepreview{min-height:520px;padding:20px 12px}.progress{font-size:11px}}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(165deg,#06251a,#0d2b1f)}.buttonrow button,.qty button,.date-picker-btn,.seg,.seg button{background:#123f2e;color:#fff}.seg button.on{background:#007a4d;color:#fff}}
+body.dark .buttonrow button,body.dark .qty button,body.dark .date-picker-btn,body.dark .seg,body.dark .seg button{background:#123f2e;color:#fff}
+body.dark .seg button.on{background:#007a4d;color:#fff}

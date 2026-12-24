@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 const BUTTON_DEFS=[
- ['menu','المنيو الإلكتروني'],['whatsapp','واتساب'],['call','اتصال'],['facebook','فيسبوك'],
+ ['menu','شوف المنيو'],['whatsapp','واتساب'],['call','اتصال'],['facebook','فيسبوك'],
  ['instagram','إنستجرام'],['location','اللوكيشن'],['review','تقييم Google'],['instapay','InstaPay'],
  ['wallet','نسخ رقم المحفظة'],['order_status','متابعة الطلب']];
 const TEMPLATES={restaurant:'مطعم',cafe:'كافيه',shop:'محل',library:'مكتبة',clinic:'عيادة',salon:'صالون',company:'شركة',personal:'صفحة شخصية'};
@@ -22,9 +22,7 @@ function demoProfile(){return{slug:'demo',business_name:'صفحة تجريبية
  branches:[{id:'main',name:'الفرع الرئيسي',name_en:'Main branch',address:'عنوان تجريبي',hours:'يوميًا 10 صباحًا – 10 مساءً'},
            {id:'branch-2',name:'فرع تجريبي تاني',name_en:'Second demo branch',address:'عنوان تجريبي آخر',hours:'يوميًا 11 صباحًا – 11 مساءً'}],
  offers:[{id:'demo-offer',title:'عرض تجريبي مؤقت',title_en:'Temporary demo offer',description:'مثال على عرض بيظهر ويختفي حسب التاريخ.',description_en:'An example offer shown only within its dates.',starts_at:isoDay(-1),ends_at:isoDay(14)}],
- catalog:[{id:'demo-1',name:'منتج تجريبي 1',name_en:'Demo product 1',description:'وصف قصير للمنتج',price:100,available:true},
-          {id:'demo-2',name:'منتج تجريبي 2',name_en:'Demo product 2',description:'وصف قصير للمنتج',price:150,old_price:180,available:true},
-          {id:'demo-3',name:'منتج تجريبي 3',name_en:'Demo product 3',description:'مثال على منتج غير متاح',price:200,available:false}]},
+ catalog:[]},
  buttons:defaultButtons().map(b=>({...b,visible:['menu','whatsapp','location','review','order_status'].includes(b.key)}))}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(v){v=String(v||'').trim();if(!v)return'';
@@ -73,7 +71,7 @@ const PUBLIC_I18N={
   apptSending:'جاري إرسال طلب الحجز…',apptSaved:'تم استلام طلب الحجز. النشاط هيتواصل معاك للتأكيد.',
   apptCode:'كود الطلب',apptFailed:'تعذر حفظ طلب الحجز إلكترونيًا دلوقتي. بياناتك لسه موجودة — ابعتها واتساب عشان ما تضيعش.',
   apptWhatsApp:'إرسال طلب الحجز واتساب',apptInvalid:'راجع الاسم ورقم الموبايل والتاريخ قبل الإرسال.',
-  reviewGoogle:'قيّمنا على Google ⭐',menu:'المنيو الإلكتروني',
+  reviewGoogle:'قيّمنا على Google ⭐',menu:'شوف المنيو',
   walletCopied:'تم نسخ رقم المحفظة ✓',currency:'جنيه'},
  en:{langName:'English',themeAuto:'Auto',themeLight:'Light',themeDark:'Dark',home:'Hamzat Wasl',terms:'Terms',privacy:'Privacy',
   orderStatus:'Track your order',monthlyReport:'Monthly report',demoBadge:'Demo page',trialBadge:'Trial',
@@ -127,7 +125,7 @@ function ensurePublicStyles(){
 const PUBLIC_CSS=[
 '.chrome-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:4px 0 2px}',
 '.seg{display:inline-flex;border:2px solid #c9a227;border-radius:999px;overflow:hidden;background:#fff}',
-'.seg button{min-width:52px;min-height:48px;padding:8px 14px;border:0;background:transparent;color:#17251b;font-weight:800;font-size:15px;cursor:pointer}',
+'.seg button{min-width:52px;min-height:48px;padding:8px 14px;border:2px solid #c9a227;border-radius:999px;margin:2px;background:transparent;color:#17251b;font-weight:800;font-size:15px;cursor:pointer}',
 '.seg button.on{background:#0e7c3e;color:#fff}',
 'button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c9a227;outline-offset:2px}',
 '.trial-wrap{position:relative;overflow:hidden}',
@@ -279,6 +277,11 @@ function formatDate(v){return formatDateDMY(v)}
 function formatDateTime(v){if(!v)return'';const d=new Date(v);if(isNaN(d))return formatDateDMY(v)||String(v);
  let h=d.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;
  return formatDateDMY(isoLocal(d))+' '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
+function formatMonth(v){const m=/^(\d{4})-(\d{2})$/.exec(String(v||''));return m?MONTHS_EN[+m[2]-1]+' '+m[1]:''}
+function parseMonth(v){const raw=String(v||'').trim();let m=/^(\d{4})-(\d{2})$/.exec(raw);if(m)return raw;
+ m=/^([A-Za-z]{3,9})\s+(\d{4})$/.exec(raw);if(m){const mon=MONTHS_EN.findIndex(x=>x.toLowerCase()===m[1].slice(0,3).toLowerCase());
+  return mon<0?'':m[2]+'-'+String(mon+1).padStart(2,'0')}
+ const iso=parseDateDMY(raw);return iso?iso.slice(0,7):''}
 function enhanceDateInputs(root){if(typeof document==='undefined')return;
  (root||document).querySelectorAll('input[data-date-dmy]').forEach(inp=>{
   if(inp.dataset.dateEnhanced)return;inp.dataset.dateEnhanced='1';
@@ -403,7 +406,7 @@ global.LinkPlatform={BUTTON_DEFS,TEMPLATES,PUBLIC_I18N,BUTTON_LABELS_EN,slugify,
  demoProfile,esc,safeUrl,safeImageUrl,digits,phoneDigits,validEgyptianMobile,validWhatsAppPhone,waLink,waLinkText,telLink,cleanSource,campaignSource,withSource,
  t,resolveLang,resolveThemePref,effectiveTheme,applyChrome,chromeHtml,ensurePublicStyles,
  profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,normalizeBranches,normalizeBranch,initBranchEditor,catalogOf,servicesOf,activeOffers,offerWindow,
- localized,formatPrice,formatDate,formatDateTime,formatDateDMY,parseDateDMY,enhanceDateInputs,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
+ localized,formatPrice,formatDate,formatDateTime,formatDateDMY,parseDateDMY,formatMonth,parseMonth,enhanceDateInputs,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
  rpc,rpcMissing,rpcFirst,saveLocalProfile,localProfile,verifyLocalProfile,localEvent,localEvents,localStats,localMonthlyReport,
  trackEvent,renderQr,downloadQrPng,downloadQrSvg};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.LinkPlatform;
