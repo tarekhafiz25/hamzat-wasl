@@ -1,0 +1,44 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap">
+<section class="hero"><span class="badge">QR وNFC ثابتين مهما عدّلت بياناتك</span><h1>همزة وصل</h1><p class="tagline">كل روابطنا في مكان واحد</p>
+<p>ادخل بياناتك مرة واحدة، وخد رابط ثابت وQR جاهز للطباعة. غيّر رقم الواتساب أو روابط الدفع والسوشيال في أي وقت، والرابط ورسمة الـQR يفضلوا زي ما هما.</p>
+<div class="row"><a class="btn" href="admin.html">إنشاء صفحة من لوحة الإدارة</a><a class="btn secondary" href="profile.html?slug=demo">شوف صفحة تجريبية</a></div></section>
+
+<section class="card"><h2>إزاي بيشتغل؟</h2><div class="grid">
+<div><b>1. بيانات العميل</b><p>الاسم واللوجو والألوان والواتساب والمنيو والدفع والسوشيال واللوكيشن والتقييم.</p></div>
+<div><b>2. رابط ثابت</b><p>كل عميل له slug ثابت لا يتغير بعد الإنشاء، وهو اللي بيتحط في QR وشريحة NFC.</p></div>
+<div><b>3. تعديل فوري</b><p>العميل يعدّل بياناته بكلمة سر، والصفحة تتحدث خلف نفس الرابط من غير إعادة طباعة.</p></div>
+<div><b>4. ستاند حسب النشاط</b><p>تصميم ستاند مختلف للمطعم والكافيه والمحل والمكتبة والعيادة والصالون والشركة والصفحة الشخصية.</p></div>
+</div></section>
+
+<section class="card"><h2>قوالب جاهزة</h2><div class="grid" id="templates"></div></section>
+
+<section class="card"><h2>الباقات</h2><div class="grid">
+<div class="card"><h3>أساسية</h3><div class="price">حسب الاتفاق</div><p>صفحة روابط + QR ثابت + تعديل بكلمة سر.</p></div>
+<div class="card"><h3>احترافية</h3><div class="price">حسب الاتفاق</div><p>كل الأساسية + إحصائيات + تصميم ستاند + أزرار مرتبة.</p></div>
+<div class="card"><h3>VIP</h3><div class="price">حسب الاتفاق</div><p>كل الاحترافية + دومين خاص عند توفره + دعم أولوية.</p></div>
+</div><p class="notice">الدفع والتفعيل يدوي حاليًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</p></section>
+
+<section class="card"><h2>اطلب صفحتك</h2><form id="orderForm">
+<label>اسم المحل أو النشاط<input name="customer_name" required maxlength="120"></label>
+<label>رقم الواتساب<input name="phone" class="ltr" dir="ltr" inputmode="tel" required></label>
+<label>الرابط المطلوب بالإنجليزي<input name="requested_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
+<label>الباقة<select name="plan"><option value="basic">أساسية</option><option value="pro">احترافية</option><option value="vip">VIP</option></select></label>
+<label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label>
+<button class="btn" type="submit">إرسال طلب التفعيل</button><p id="orderMsg" role="status"></p></form></section>
+
+<section class="card"><h2>الأمان والاستقرار</h2><ul>
+<li>الـQR وNFC بيحملوا رابط الصفحة الثابت فقط، مش بيانات العميل.</li>
+<li>الـslug لا يتغير بعد الإنشاء بقاعدة بيانات تمنع تعديله.</li>
+<li>كلمات سر التعديل لا تُخزن كنص واضح في Supabase.</li>
+<li>الإحصائيات تسجل زيارة أو ضغطة زر فقط، من غير بيانات شخصية.</li>
+<li>الدومين الخاص يحتاج شراء وربط DNS قبل اعتباره رابطًا رسميًا.</li></ul></section>
+</main><footer>منصة روابط — نسخة MVP قبل النشر العام</footer>
+<script src="assets/config.js"></script><script src="assets/app.js"></script><script>
+const L=window.LinkPlatform;document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
+document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');
+const order={customer_name:f.get('customer_name'),phone:f.get('phone'),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes')};
+try{await L.rpc('link_create_order',{p_order:order});msg.className='notice ok';msg.textContent='وصل طلبك. صاحب المنصة هيتواصل معاك لتأكيد الدفع والتفعيل.';e.target.reset()}
+catch(err){const a=JSON.parse(localStorage.getItem('linkplatform_v1_orders')||'[]');a.push(order);localStorage.setItem('linkplatform_v1_orders',JSON.stringify(a));
+msg.className='notice';msg.textContent='اتحفظ الطلب محليًا في وضع التجربة. التفعيل الفعلي يحتاج اتصال Supabase وصاحب المنصة.'}});
+</script></body></html>

@@ -1,0 +1,197 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل — لوحة الإنشاء والتعديل</title><link rel="stylesheet" href="assets/style.css">
+<style>@media print{body>*{display:none!important}#printStand{display:block!important;width:100%}}</style></head><body><main class="wrap">
+<section class="hero"><h1>همزة وصل</h1><p>أنشئ صفحة العميل مرة واحدة، وخد رابط وQR وستاند ثابتين. التعديل بعد كده يغيّر المحتوى بس، مش الرابط ولا رسمة QR.</p></section>
+<p class="notice">وضع الإنتاج: إنشاء عميل جديد يحتاج كلمة سر صاحب المنصة المضبوطة في Supabase. من غيرها تقدر تجرب محليًا على الجهاز ده فقط. كلمة سر تعديل العميل لا تُرسل ولا تُحفظ كنص واضح في قاعدة البيانات.</p>
+
+<section class="card"><h2>بيانات العميل</h2><form id="profileForm">
+<div class="grid"><div><label>اسم النشاط<input name="business_name" required maxlength="120"></label>
+<label>الرابط الثابت slug بالإنجليزي<input name="slug" id="slug" class="ltr" dir="ltr" required placeholder="my-shop"></label>
+<p class="small muted">الـslug يثبت بعد الإنشاء ولا يتغير أبدًا، لأنه داخل QR وNFC.</p></div>
+<div><label>نوع النشاط<select name="template" id="template"></select></label>
+<label>الباقة<select name="plan"><option value="basic">أساسية</option><option value="pro">احترافية</option><option value="vip">VIP</option></select></label>
+<label>حالة الصفحة<select name="status"><option value="active">مفعّلة</option><option value="pending">بانتظار التفعيل</option><option value="disabled">موقوفة</option></select></label></div></div>
+<label>لوجو العميل<input type="file" id="logoFile" accept="image/*"></label>
+<div class="row"><img id="logoPreview" class="logo" alt="معاينة اللوجو" style="display:none"><div><label>أو رابط لوجو<input name="logo_url" class="ltr" dir="ltr"></label></div></div>
+<div class="grid"><label>اللون الأساسي<input type="color" name="primary" value="#0e7c3e"></label>
+<label>لون الإطار<input type="color" name="accent" value="#c9a227"></label>
+<label>لون الخلفية<input type="color" name="bg" value="#f4faf2"></label></div>
+<label>وصف قصير<input name="tagline" maxlength="180"></label>
+<div class="grid">
+<label>واتساب<input name="whatsapp" class="ltr" dir="ltr" inputmode="tel"></label>
+<label>رقم الاتصال<input name="call" class="ltr" dir="ltr" inputmode="tel"></label>
+<label>رابط المنيو الإلكتروني<input name="menu" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط متابعة الطلب / Cap Money<input name="order_status" class="ltr" dir="ltr" inputmode="url"></label>
+<label>فيسبوك<input name="facebook" class="ltr" dir="ltr" inputmode="url"></label>
+<label>إنستجرام<input name="instagram" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط اللوكيشن<input name="location" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط تقييم Google<input name="review" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رابط InstaPay<input name="instapay" class="ltr" dir="ltr" inputmode="url"></label>
+<label>رقم المحفظة<input name="wallet" class="ltr" dir="ltr" inputmode="tel"></label>
+<label>الدومين الخاص عند توفره<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label>
+</div>
+<label>العنوان<input name="address"></label><label>مواعيد العمل<input name="hours"></label>
+<h3>الأزرار: إظهار وإخفاء وترتيب</h3><div id="buttonsEditor"></div>
+<div class="grid"><label>كلمة سر تعديل العميل<input type="password" name="edit_secret" minlength="8" autocomplete="new-password"></label>
+<label>كلمة سر صاحب المنصة للإنشاء الفعلي<input type="password" name="owner_secret" autocomplete="current-password"></label></div>
+<div class="row"><button class="btn" type="submit" id="createBtn">إنشاء والحصول على الرابط وQR</button>
+<button class="btn secondary" type="button" id="editBtn">حفظ تعديل عميل موجود</button>
+<button class="btn secondary" type="button" id="statsBtn">عرض الإحصائيات</button></div>
+<p id="msg" role="status"></p></form></section>
+
+<section class="card qrbox" id="result" hidden><h2>الرابط الثابت وQR</h2><div id="qr"></div>
+<p class="stable ltr" dir="ltr" id="stableUrl"></p>
+<p class="notice ok">الـQR بيحمل الرابط الثابت فقط. تعديل أي بيانات بعد كده لا يغيّر الرابط ولا رسمة QR.</p>
+<div class="row"><button class="btn" id="copyBtn">نسخ الرابط</button><a class="btn secondary" id="openBtn" target="_blank" rel="noopener">فتح الصفحة</a>
+<a class="btn secondary" id="shareBtn" target="_blank" rel="noopener">مشاركة واتساب</a></div>
+<div class="row"><button class="btn secondary" id="pngBtn">تنزيل QR PNG</button><button class="btn secondary" id="svgBtn">تنزيل QR SVG</button></div></section>
+
+<section class="card" id="statsCard" hidden><h2>الإحصائيات</h2><div class="stats" id="stats"></div><div id="byButton"></div></section>
+
+<section class="card"><h2>مصمم الستاند حسب النشاط</h2>
+<p>التصميم يتغير حسب نوع النشاط، وبيستخدم لوجو وألوان واسم العميل. أيقونات السوشيال والدفع تظهر فقط لو روابطها مدخلة.</p>
+<div class="grid"><label>مقاس الستاند<select id="standSize"><option value="A6">A6 — 105×148 مم</option><option value="A5">A5 — 148×210 مم</option><option value="custom">مقاس مخصص</option></select></label>
+<label>العرض مم<input id="standW" type="number" min="50" max="300" value="105"></label>
+<label>الطول مم<input id="standH" type="number" min="70" max="420" value="148"></label></div>
+<label>خلفية ستاند مخصصة من العميل (اختياري)<input type="file" id="standBgFile" accept="image/*"></label>
+<p class="small muted">اترك هامش أمان 5 مم على الأقل من كل جهة، و3 مم bleed عند الطباعة الاحترافية. لا تقص قريب من QR.</p>
+<div class="qrbox"><canvas id="standCanvas" width="1050" height="1780" style="width:min(420px,92vw);height:auto;border:1px solid #ddd"></canvas></div>
+<div class="row"><button class="btn" id="standPng">تنزيل الستاند PNG</button><button class="btn secondary" id="standSvg">تنزيل SVG</button>
+<button class="btn secondary" id="standPdf">طباعة / حفظ PDF</button></div></section>
+</main><img id="printStand" style="display:none" alt="">
+<script src="assets/config.js"></script><script src="assets/qrcode.js"></script><script src="assets/app.js"></script><script>
+const L=window.LinkPlatform,$=id=>document.getElementById(id);
+let buttons=L.defaultButtons(),logoData='',currentSlug='';
+$('template').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function renderButtons(){$('buttonsEditor').innerHTML=buttons.map((b,i)=>`<div class="buttonrow"><label style="margin:0"><input type="checkbox" data-vis="${i}" ${b.visible?'checked':''} style="width:auto"> ${L.esc(b.label)}</label>
+<button type="button" data-move="${i}:-1" aria-label="نقل لأعلى">↑</button><button type="button" data-move="${i}:1" aria-label="نقل لأسفل">↓</button><span class="muted">${i+1}</span></div>`).join('');
+document.querySelectorAll('[data-vis]').forEach(x=>x.onchange=()=>buttons[+x.dataset.vis].visible=x.checked);
+document.querySelectorAll('[data-move]').forEach(x=>x.onclick=()=>{const[i,d]=x.dataset.move.split(':').map(Number);buttons=L.moveButton(buttons,i,d);renderButtons();drawStand()})}
+renderButtons();
+function formProfile(){const f=new FormData($('profileForm'));const slug=L.slugify(f.get('slug'));
+return{slug,business_name:String(f.get('business_name')||'').trim(),template:f.get('template'),plan:f.get('plan'),status:f.get('status'),
+colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},logo_url:logoData||String(f.get('logo_url')||'').trim(),custom_domain:String(f.get('custom_domain')||'').trim(),
+data:{tagline:f.get('tagline'),whatsapp:f.get('whatsapp'),call:f.get('call'),menu:f.get('menu'),order_status:f.get('order_status'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),address:f.get('address'),hours:f.get('hours')},buttons}}
+function showResult(slug){currentSlug=slug;const url=L.stableProfileUrl(slug);$('result').hidden=false;$('stableUrl').textContent=url;
+L.renderQr($('qr'),url);$('openBtn').href=url;$('shareBtn').href='https://wa.me/?text='+encodeURIComponent('صفحة روابطنا: '+url);
+$('slug').readOnly=true;drawStand();$('result').scrollIntoView({behavior:'smooth'})}
+function setMsg(t,cls){$('msg').className='notice '+(cls||'');$('msg').textContent=t}
+$('logoFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const img=new Image();
+img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,512/Math.max(img.width,img.height));
+c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+logoData=c.toDataURL('image/png');$('logoPreview').src=logoData;$('logoPreview').style.display='block';drawStand()};
+img.src=URL.createObjectURL(file)});
+$('profileForm').addEventListener('submit',async e=>{e.preventDefault();const p=formProfile();const f=new FormData(e.target);
+if(!L.validSlug(p.slug))return setMsg('الـslug لازم يكون إنجليزي صغير وأرقام وشرطات، 3 حروف على الأقل.','err');
+if(String(f.get('edit_secret')||'').length<8)return setMsg('كلمة سر تعديل العميل لازم 8 حروف على الأقل.','err');
+try{if(f.get('owner_secret')){await L.rpc('link_create_profile',{p_owner_secret:f.get('owner_secret'),p_profile:p,p_edit_secret:f.get('edit_secret')});
+setMsg('تم إنشاء الصفحة فعليًا في Supabase. الرابط وQR ثابتين.','ok')}
+else{L.saveLocalProfile(p,f.get('edit_secret'));setMsg('تم الإنشاء في وضع التجربة المحلي على الجهاز ده. للإنتاج أدخل كلمة سر صاحب المنصة بعد ضبطها في Supabase.','ok')}
+showResult(p.slug)}catch(err){setMsg('لم يتم الإنشاء: '+err.message,'err')}});
+$('editBtn').onclick=async()=>{const p=formProfile();const f=new FormData($('profileForm'));
+try{const local=L.localProfile(p.slug);
+if(local){L.saveLocalProfile(p,f.get('edit_secret'))}
+else await L.rpc('link_update_profile',{p_slug:p.slug,p_edit_secret:f.get('edit_secret'),p_patch:p});
+setMsg('تم حفظ التعديل. الرابط وQR لم يتغيروا.','ok');showResult(p.slug)}catch(err){setMsg('لم يتم التعديل: '+err.message,'err')}};
+$('statsBtn').onclick=async()=>{const p=formProfile();const f=new FormData($('profileForm'));let s;
+try{s=L.localProfile(p.slug)?L.localStats(p.slug):await L.rpc('link_stats',{p_slug:p.slug,p_edit_secret:f.get('edit_secret')})}
+catch(err){return setMsg('تعذر عرض الإحصائيات: '+err.message,'err')}
+$('statsCard').hidden=false;$('stats').innerHTML=`<div class="stat"><b>${s.views||0}</b>زيارة</div><div class="stat"><b>${s.clicks||0}</b>ضغطة</div>`;
+$('byButton').innerHTML='<h3>الضغطات حسب الزر</h3>'+Object.entries(s.by_button||{}).map(([k,v])=>`<p>${L.esc(k)}: <b>${v}</b></p>`).join('')};
+$('copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('stableUrl').textContent);$('copyBtn').textContent='تم النسخ ✓'};
+$('pngBtn').onclick=()=>L.downloadQrPng($('stableUrl').textContent,(currentSlug||'profile')+'-qr.png');
+$('svgBtn').onclick=()=>L.downloadQrSvg($('stableUrl').textContent,(currentSlug||'profile')+'-qr.svg');
+
+const STAND={
+restaurant:{icon:'🍕',scene:['#3b1608','#7a2d0c','#c96a1e'],line:'بيتزا • فطير • كريب • مكرونة',callout:'اطلب هنا',pill:'كل روابطنا في مكان واحد'},
+cafe:{icon:'☕',scene:['#241407','#5a3418','#a9743f'],line:'قهوة • مشروبات • حلويات',callout:'اطلب هنا',pill:'كل روابطنا في مكان واحد'},
+shop:{icon:'🛍️',scene:['#0b2d1d','#17633f','#35a06a'],line:'منتجات • عروض • توصيل',callout:'تسوّق هنا',pill:'كل روابطنا في مكان واحد'},
+library:{icon:'📚',scene:['#101d3d','#24447c','#c9a227'],line:'كتب • أدوات • خدمات',callout:'اطلب هنا',pill:'كل روابطنا في مكان واحد'},
+clinic:{icon:'🩺',scene:['#e8f6f8','#8fd0d8','#14707c'],line:'حجز • استشارة • متابعة',callout:'احجز هنا',pill:'كل روابطنا في مكان واحد'},
+salon:{icon:'✂️',scene:['#351126','#7c2455','#d98ab5'],line:'جمال • عناية • حجز',callout:'احجزي هنا',pill:'كل روابطنا في مكان واحد'},
+company:{icon:'🏢',scene:['#101827','#24344d','#5b7aa6'],line:'خدمات • تواصل • موقعنا',callout:'تواصل هنا',pill:'كل روابطنا في مكان واحد'},
+personal:{icon:'👤',scene:['#191919','#3d3d3d','#8a8a8a'],line:'روابطي • أعمالي • تواصل',callout:'تابعني هنا',pill:'كل روابطنا في مكان واحد'}};
+let standBgData='';
+$('standBgFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{standBgData=r.result;drawStand()};r.readAsDataURL(f)});
+function configuredIcons(p){const d=p.data||{},out=[];if(d.menu)out.push('المنيو');if(d.whatsapp)out.push('واتساب');
+if(d.facebook)out.push('فيسبوك');if(d.instagram)out.push('إنستجرام');if(d.location)out.push('اللوكيشن');
+if(d.review)out.push('تقييم Google');if(d.instapay)out.push('InstaPay');if(d.wallet)out.push('محفظة');return out}
+function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function drawQrCanvas(x,url,left,top,size){const qr=window.qrcode(0,'M');qr.addData(url);qr.make();const n=qr.getModuleCount();
+const quiet=size*0.07,inner=size-quiet*2,cell=inner/n;x.fillStyle='#fff';x.fillRect(left,top,size,size);x.fillStyle='#000';
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))x.fillRect(left+quiet+c*cell,top+quiet+r*cell,Math.ceil(cell),Math.ceil(cell))}
+function drawScene(x,p,W,H,theme){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,theme.scene[0]);g.addColorStop(.55,theme.scene[1]);g.addColorStop(1,theme.scene[2]);
+x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=.16;x.font='150px system-ui';x.textAlign='center';
+for(let r=0;r<6;r++)for(let c=0;c<4;c++)x.fillText(theme.icon,120+c*280+(r%2)*90,190+r*260);x.globalAlpha=1;
+const shade=x.createLinearGradient(0,0,0,H);shade.addColorStop(0,'rgba(0,0,0,.18)');shade.addColorStop(.55,'rgba(0,0,0,.05)');shade.addColorStop(1,'rgba(0,0,0,.42)');
+x.fillStyle=shade;x.fillRect(0,0,W,H)}
+function drawNfcPhone(x,cx,cy,color){x.strokeStyle=color;x.lineWidth=10;x.lineCap='round';
+[34,62,90].forEach(r=>{x.beginPath();x.arc(cx-95,cy,r,-.75,.75);x.stroke()});
+roundRect(x,cx-25,cy-82,92,164,18);x.fillStyle='#111';x.fill();x.strokeStyle=color;x.stroke();
+x.fillStyle='#fff';x.font='bold 30px system-ui';x.textAlign='center';x.fillText('NFC',cx+21,cy+10)}
+function drawStand(){const p=formProfile();const slug=p.slug||'demo';const url=L.stableProfileUrl(slug);
+const c=$('standCanvas'),x=c.getContext('2d'),W=c.width,H=c.height,theme=STAND[p.template]||STAND.shop;
+const primary=p.colors.primary,accent=p.colors.accent;
+const compose=()=>{x.textAlign='center';
+ // large circular logo top center
+ x.beginPath();x.arc(W/2,255,205,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=16;x.strokeStyle=primary;x.stroke();
+ const afterLogo=()=>{x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=10;
+ x.font='bold 46px system-ui';x.fillText(p.data.tagline||theme.line,W/2,535,W-110);
+ x.shadowBlur=0;x.strokeStyle=primary;x.lineWidth=9;x.beginPath();x.moveTo(250,565);x.quadraticCurveTo(W/2,600,W-250,565);x.stroke();
+ // callouts like reference
+ x.fillStyle='#ffe600';x.strokeStyle='#111';x.lineWidth=8;x.font='900 82px system-ui';x.textAlign='center';
+ x.strokeText(theme.callout,225,700);x.fillText(theme.callout,225,700);
+ x.strokeStyle='#ffe600';x.lineWidth=10;x.beginPath();x.moveTo(130,735);x.quadraticCurveTo(250,770,330,735);x.stroke();
+ x.beginPath();x.moveTo(285,760);x.quadraticCurveTo(330,830,300,885);x.stroke();
+ x.beginPath();x.moveTo(300,885);x.lineTo(262,845);x.moveTo(300,885);x.lineTo(345,862);x.stroke();
+ drawNfcPhone(x,545,690,'#fff');
+ x.fillStyle='#fff';x.font='900 48px system-ui';x.fillText('قرّب موبايلك',835,665);
+ roundRect(x,735,690,200,72,20);x.fillStyle=primary;x.fill();x.fillStyle='#fff';x.font='900 52px system-ui';x.fillText('هنا',835,742);
+ // very large QR in white rounded card, quiet zone preserved inside drawQrCanvas
+ roundRect(x,190,875,670,670,42);x.fillStyle='#fff';x.fill();x.lineWidth=14;x.strokeStyle=primary;x.stroke();
+ drawQrCanvas(x,url,215,900,620);
+ // bottom pill
+ roundRect(x,105,1570,840,82,41);x.fillStyle=primary;x.fill();x.lineWidth=6;x.strokeStyle=accent;x.stroke();
+ x.fillStyle='#fff';x.font='900 42px system-ui';x.fillText(theme.pill,W/2,1624,W-150);
+ const icons=configuredIcons(p);if(icons.length){x.font='28px system-ui';x.fillText(icons.join('  •  '),W/2,1705,W-100)}
+ x.font='22px system-ui';x.fillStyle='rgba(255,255,255,.9)';x.fillText(url,W/2,1745,W-100)};
+ if(p.logo_url){const img=new Image();img.onload=()=>{x.save();x.beginPath();x.arc(W/2,255,188,0,7);x.clip();
+ x.fillStyle='#fff';x.fillRect(W/2-188,67,376,376);x.drawImage(img,W/2-188,67,376,376);x.restore();afterLogo()};
+ img.onerror=afterLogo;img.src=p.logo_url}
+ else{x.fillStyle=primary;x.font='150px system-ui';x.fillText(theme.icon,W/2,285);
+ x.fillStyle='#17251b';x.font='900 52px system-ui';x.fillText(p.business_name||'اسم النشاط',W/2,395,W-430);afterLogo()}};
+ if(standBgData){const bg=new Image();bg.onload=()=>{const s=Math.max(W/bg.width,H/bg.height);
+ x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s);
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,W,H);compose()};bg.onerror=()=>{drawScene(x,p,W,H,theme);compose()};bg.src=standBgData}
+ else{drawScene(x,p,W,H,theme);compose()}}
+['input','change'].forEach(ev=>$('profileForm').addEventListener(ev,drawStand));
+$('standSize').onchange=e=>{if(e.target.value==='A6'){$('standW').value=105;$('standH').value=148}
+if(e.target.value==='A5'){$('standW').value=148;$('standH').value=210}drawStand()};
+$('standPng').onclick=()=>{drawStand();const a=document.createElement('a');a.href=$('standCanvas').toDataURL('image/png');
+a.download=(formProfile().slug||'stand')+'-stand.png';a.click()};
+$('standSvg').onclick=()=>{const p=formProfile(),url=L.stableProfileUrl(p.slug||'demo'),theme=STAND[p.template]||STAND.shop;
+const qr=window.qrcode(0,'M');qr.addData(url);qr.make();const n=qr.getModuleCount(),quiet=620*.07,cell=(620-quiet*2)/n;let rects='';
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))rects+=`<rect x="${215+quiet+c*cell}" y="${900+quiet+r*cell}" width="${cell}" height="${cell}"/>`;
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${$('standW').value}mm" height="${$('standH').value}mm" viewBox="0 0 1050 1780">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${theme.scene[0]}"/><stop offset=".55" stop-color="${theme.scene[1]}"/><stop offset="1" stop-color="${theme.scene[2]}"/></linearGradient>
+<clipPath id="logoClip"><circle cx="525" cy="255" r="188"/></clipPath></defs>
+<rect width="1050" height="1780" fill="url(#bg)"/>${standBgData?`<image href="${standBgData}" width="1050" height="1780" preserveAspectRatio="xMidYMid slice"/>`:''}
+<circle cx="525" cy="255" r="205" fill="#fff" stroke="${p.colors.primary}" stroke-width="16"/>
+${p.logo_url?`<image href="${L.esc(p.logo_url)}" x="337" y="67" width="376" height="376" clip-path="url(#logoClip)"/>`:`<text x="525" y="285" text-anchor="middle" font-size="150">${theme.icon}</text><text x="525" y="395" text-anchor="middle" font-size="52" font-weight="900">${L.esc(p.business_name||'اسم النشاط')}</text>`}
+<text x="525" y="535" text-anchor="middle" font-size="46" font-weight="bold" fill="#fff">${L.esc(p.data.tagline||theme.line)}</text>
+<text x="225" y="700" text-anchor="middle" font-size="82" font-weight="900" fill="#ffe600" stroke="#111" stroke-width="3">${theme.callout}</text>
+<text x="835" y="665" text-anchor="middle" font-size="48" font-weight="900" fill="#fff">قرّب موبايلك</text>
+<rect x="735" y="690" width="200" height="72" rx="20" fill="${p.colors.primary}"/><text x="835" y="742" text-anchor="middle" font-size="52" font-weight="900" fill="#fff">هنا</text>
+<text x="545" y="705" text-anchor="middle" font-size="44" font-weight="900" fill="#fff">NFC</text>
+<rect x="190" y="875" width="670" height="670" rx="42" fill="#fff" stroke="${p.colors.primary}" stroke-width="14"/>
+<g fill="#000">${rects}</g>
+<rect x="105" y="1570" width="840" height="82" rx="41" fill="${p.colors.primary}" stroke="${p.colors.accent}" stroke-width="6"/>
+<text x="525" y="1624" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">${theme.pill}</text>
+<text x="525" y="1705" text-anchor="middle" font-size="28" fill="#fff">${L.esc(configuredIcons(p).join('  •  '))}</text>
+<text x="525" y="1745" text-anchor="middle" font-size="22" fill="#fff">${L.esc(url)}</text></svg>`;
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+a.download=(p.slug||'stand')+'-stand.svg';a.click()};
+$('standPdf').onclick=()=>{drawStand();$('printStand').src=$('standCanvas').toDataURL('image/png');setTimeout(()=>window.print(),100)};
+drawStand();
+</script></body></html>

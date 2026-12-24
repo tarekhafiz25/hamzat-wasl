@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="profile"><div class="narrow" id="app">
+<section class="card"><p>جاري تحميل الصفحة…</p></section></div></main>
+<script src="assets/config.js"></script><script src="assets/app.js"></script><script>
+const L=window.LinkPlatform,app=document.getElementById('app');
+const slug=L.slugify(new URLSearchParams(location.search).get('slug')||location.pathname.split('/').filter(Boolean).pop()||'demo');
+function hrefFor(key,p){const d=p.data||{};switch(key){
+case 'menu':return L.safeUrl(d.menu);case 'whatsapp':return L.waLink(d.whatsapp);
+case 'call':return d.call?'tel:'+L.digits(d.call):'';case 'facebook':return L.safeUrl(d.facebook);
+case 'instagram':return L.safeUrl(d.instagram);case 'location':return L.safeUrl(d.location);
+case 'review':return L.safeUrl(d.review);case 'instapay':return L.safeUrl(d.instapay);
+case 'order_status':return L.safeUrl(d.order_status);default:return''}}
+async function track(type,key){L.localEvent(slug,type,key);try{await L.rpc('link_track_event',{p_slug:slug,p_event_type:type,p_button_key:key||null})}catch(e){}}
+async function load(){let p=null;
+if(slug==='demo')p=L.demoProfile();
+else{try{p=await L.rpc('link_get_profile',{p_slug:slug})}catch(e){} if(!p)p=L.localProfile(slug)}
+if(!p){app.innerHTML='<section class="card"><h1>الصفحة غير موجودة أو غير مفعّلة</h1><p>اتأكد من الرابط أو تواصل مع صاحب النشاط.</p></section>';return}
+document.title=p.business_name;const c=p.colors||{};
+document.documentElement.style.setProperty('--primary',c.primary||'#0e7c3e');
+document.documentElement.style.setProperty('--accent',c.accent||'#c9a227');
+document.documentElement.style.setProperty('--bg',c.bg||'#f4faf2');
+const buttons=(p.buttons||L.defaultButtons()).filter(b=>b.visible).map(b=>{
+ if(b.key==='wallet'){if(!p.data?.wallet)return'';return `<button class="linkbtn light" data-key="wallet" data-wallet="${L.esc(p.data.wallet)}">${L.esc(b.label)}<span class="ltr" dir="ltr">${L.esc(p.data.wallet)}</span></button>`}
+ const href=hrefFor(b.key,p);if(!href)return'';
+ return `<a class="linkbtn" data-key="${L.esc(b.key)}" href="${L.esc(href)}" target="_blank" rel="noopener">${L.esc(b.label)}</a>`}).join('');
+app.innerHTML=`<section class="card">${slug==='demo'?'<span class="badge">Demo — صفحة تجريبية</span>':''}
+${p.logo_url?`<div><img class="logo" src="${L.esc(p.logo_url)}" alt="لوجو ${L.esc(p.business_name)}"></div>`:''}
+<h1>${L.esc(p.business_name)}</h1>${p.data?.tagline?`<p>${L.esc(p.data.tagline)}</p>`:''}
+${p.data?.address?`<p class="muted">${L.esc(p.data.address)}</p>`:''}${p.data?.hours?`<p class="muted">${L.esc(p.data.hours)}</p>`:''}
+${buttons||'<p class="notice">لسه مفيش روابط مفعّلة في الصفحة دي.</p>'}
+<p class="small muted">امسح QR أو قرّب موبايلك من NFC للوصول لنفس الصفحة دائمًا.</p></section>`;
+app.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('click',async()=>{
+ await track('click',el.dataset.key);
+ if(el.dataset.key==='wallet'){try{await navigator.clipboard.writeText(el.dataset.wallet);el.textContent='تم نسخ رقم المحفظة ✓'}catch(e){}}}));
+track('view',null)}
+load();
+</script></body></html>
