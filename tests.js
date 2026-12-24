@@ -45,7 +45,8 @@ assert.ok(pricing.includes('عربون إلزامي 200 جنيه')&&terms.includ
 assert.ok(index.includes('previewSection')&&index.includes('confirmPreviewBtn')&&index.includes('editPreviewBtn')&&index.includes('phoneframe')&&index.includes('invalidatePreview'),'mandatory preview before deposit');
 assert.ok(index.includes('data-step="4" hidden')&&index.includes('id="orderSubmit" disabled')&&index.includes('if(n>=4&&!previewConfirmed)'),'deposit step gated until preview confirmed');
 assert.ok(depositSql.includes('preview confirmation is required'),'server preview guard');
-assert.ok(index.includes('معاينة — همزة وصل')&&index.includes('preview-watermark')&&index.includes('pvLogoCanvas')&&index.includes('visibilitychange')&&index.includes('الصفحة النهائية بعد التفعيل نظيفة'),'watermarked protected preview');
+assert.ok(!index.includes('preview-watermark')&&!index.includes('معاينة محمية بعلامة مائية')&&index.includes('دي صفحتك زي ما العميل هيشوفها بالظبط')&&index.includes('pvLogoCanvas')&&index.includes('visibilitychange'),'clean preview without watermark');
+assert.ok(css.includes('button,.btn,a.btn,.linkbtn,.pvbtn')&&css.includes('border:2px solid var(--gold-border)!important')&&css.includes('button:focus-visible'),'gold borders on all buttons');
 assert.ok(css.includes('-webkit-touch-callout:none')&&css.includes('@media print')&&css.includes('#previewSection'),'preview print/touch deterrents');
 const allSql=fs.readFileSync(path.join(__dirname,'supabase-all-proposals.sql'),'utf8');
 const statusPage=fs.readFileSync(path.join(__dirname,'status.html'),'utf8');
