@@ -121,7 +121,7 @@ function branchesHtml(d){
  const addr=L.localized(cur,'address',lang),hours=L.localized(cur,'hours',lang);
  const all=bs.length>1?'<details class="branch-all"><summary>'+esc(T('allBranches'))+' ('+bs.length+')</summary>'
   +bs.map(b=>'<div class="branch-card"><b>'+esc(L.localized(b,'name',lang))+'</b>'
-   +(L.localized(b,'address',lang)?'<p class="muted">'+esc(L.localized(b,'address',lang))+'</p>':'')
+   +(L.localized(b,'address',lang)?'<p class="muted">'+esc(L.localized(b,'address',lang))+'</p>':'')+((b.whatsapp||b.phone)?'<p class="ltr" dir="ltr">'+esc(b.whatsapp||b.phone)+'</p>':'')
    +branchLinksHtml(b,d)+'</div>').join('')+'</details>':'';
  return '<h2 class="section-title">'+esc(T('branches'))+'</h2>'
   +'<div class="form-grid"><label>'+esc(T('chooseBranch'))
@@ -155,6 +155,7 @@ function offersHtml(d){
  return '<h2 class="section-title">'+esc(T('offers'))+'</h2>'+cards}
 
 function catalogHtml(d){
+ if(L.safeUrl(d.menu||d.menu_url))return''; /* menu link replaces duplicated catalog */
  const items=L.catalogOf(profile);if(!items.length)return'';
  const wa=d.catalog_whatsapp||d.order_whatsapp||d.whatsapp||'';
  const cards=items.map((it,i)=>{
@@ -231,7 +232,7 @@ function appointmentHtml(d){
   +'<label>'+esc(T('apptName'))+'<input name="customer_name" required maxlength="120" autocomplete="name" value="'+esc(apptState.customer_name||'')+'"></label>'
   +'<label>'+esc(T('apptPhone'))+'<input name="phone" class="ltr" dir="ltr" inputmode="tel" autocomplete="tel" required maxlength="24" value="'+esc(apptState.phone||'')+'"></label>'
   +svcField+branchField
-  +'<div class="row"><label>'+esc(T('apptDate'))+'<input name="preferred_date" class="ltr" dir="ltr" type="date" min="'+min+'" required value="'+esc(apptState.preferred_date||'')+'"></label>'
+  +'<div class="row"><label>'+esc(T('apptDate'))+'<input name="preferred_date" data-date-dmy data-min="'+min+'" class="ltr" dir="ltr" lang="en" placeholder="24 Dec 2026" required value="'+esc(L.formatDateDMY(apptState.preferred_date))+'"></label>'
   +'<label>'+esc(T('apptTime'))+'<input name="preferred_time" class="ltr" dir="ltr" type="time" value="'+esc(apptState.preferred_time||'')+'"></label></div>'
   +'<label>'+esc(T('apptNotes'))+'<textarea name="notes" maxlength="1000">'+esc(apptState.notes||'')+'</textarea></label>'
   +'<button class="btn" type="submit" id="apptSubmit">'+esc(T('apptSubmit'))+'</button>'
@@ -243,7 +244,7 @@ function apptWhatsAppText(v,d){
   (lang==='en'?'Phone: ':'الموبايل: ')+v.phone];
  if(v.service)lines.push((lang==='en'?'Service: ':'الخدمة: ')+v.service);
  if(b&&branches().length>1)lines.push((lang==='en'?'Branch: ':'الفرع: ')+L.localized(b,'name',lang));
- lines.push((lang==='en'?'Preferred: ':'الموعد المفضل: ')+v.preferred_date+(v.preferred_time?' '+v.preferred_time:''));
+ lines.push((lang==='en'?'Preferred: ':'الموعد المفضل: ')+L.formatDateDMY(v.preferred_date)+(v.preferred_time?' '+v.preferred_time:''));
  if(v.notes)lines.push((lang==='en'?'Notes: ':'ملاحظات: ')+v.notes);
  if(src)lines.push((lang==='en'?'Source: ':'المصدر: ')+src);
  return lines.join('\n')}
@@ -251,11 +252,11 @@ async function submitAppointment(e){
  e.preventDefault();captureAppt();const v=apptState,d=eff();
  const msg=document.getElementById('apptMsg'),waBox=document.getElementById('apptWa'),btn=document.getElementById('apptSubmit');
  const phoneDigits=L.digits(v.phone);
- if(String(v.customer_name||'').trim().length<2||phoneDigits.length<7||phoneDigits.length>15||!v.preferred_date){
+ if(String(v.customer_name||'').trim().length<2||phoneDigits.length<7||phoneDigits.length>15||!L.parseDateDMY(v.preferred_date)){
   msg.className='notice err';msg.textContent=T('apptInvalid');return}
  const preferredAt=v.preferred_time
-  ?new Date(v.preferred_date+'T'+v.preferred_time+':00').toISOString()
-  :new Date(v.preferred_date+'T12:00:00').toISOString();
+  ?new Date(L.parseDateDMY(v.preferred_date)+'T'+v.preferred_time+':00').toISOString()
+  :new Date(L.parseDateDMY(v.preferred_date)+'T12:00:00').toISOString();
  /* RPC contract (backend): link_request_appointment(
       p_slug text, p_customer_name text, p_phone text, p_service text,
       p_branch text, p_preferred_at timestamptz, p_preferred_date date,
@@ -265,7 +266,7 @@ async function submitAppointment(e){
     same fields minus the p_ prefix. Tried only if the flat one is missing. */
  const payload={slug,customer_name:String(v.customer_name).trim(),phone:String(v.phone).trim(),
   service:v.service||'',branch:v.branch||String((selectedBranch()||{}).id||''),
-  preferred_at:preferredAt,preferred_date:v.preferred_date,preferred_time:v.preferred_time||'',
+  preferred_at:preferredAt,preferred_date:L.parseDateDMY(v.preferred_date),preferred_time:v.preferred_time||'',
   notes:String(v.notes||'').trim(),source:src||null};
  btn.disabled=true;msg.className='notice';msg.textContent=T('apptSending');waBox.innerHTML='';
  try{
@@ -357,7 +358,7 @@ function render(){
    .map((item,i)=>({item,qty:quantities[String(item.id||i)]||0})).filter(x=>x.qty>0);
   if(lines.length&&sendCatalogOrder(lines,eff()))track('click','catalog_all',String(lines.length))};
  const form=document.getElementById('apptForm');
- if(form)form.addEventListener('submit',submitAppointment);
+ if(form){L.enhanceDateInputs(form);form.addEventListener('submit',submitAppointment)}
 }
 
 async function load(){

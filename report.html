@@ -21,7 +21,7 @@ L.applyChrome(L.resolveLang(),L.resolveThemePref())})();</script></head>
 <label><span id="passLabel">كلمة السر</span>
 <input name="password" id="passInput" type="password" required autocomplete="current-password"></label>
 <label><span id="monthLabel">الشهر</span>
-<input name="month" id="monthInput" class="ltr" dir="ltr" type="month" required></label>
+<input name="month" id="monthInput" class="ltr" dir="ltr" lang="en" placeholder="Dec 2026" required></label>
 <button class="btn" type="submit" id="loadBtn">عرض التقرير</button>
 <p id="msg" role="status"></p>
 </form>
@@ -96,7 +96,7 @@ if(typeof matchMedia!=='undefined'){const mq=matchMedia('(prefers-color-scheme: 
  if(mq.addEventListener)mq.addEventListener('change',()=>{if(themePref==='auto')L.applyChrome(lang,themePref)})}
 
 $('slugInput').value=L.slugify(params.get('slug')||'');
-$('monthInput').value=L.monthKey();
+$('monthInput').value=L.formatMonth(L.monthKey());
 
 /* RPC contract (backend): link_monthly_report(
      p_slug text, p_edit_secret text | p_owner_secret text, p_month text 'YYYY-MM')
@@ -161,7 +161,7 @@ function normalize(r,month){
 function buttonName(key){return S().buttons[key]||key}
 
 function renderReport(raw){
- const s=S(),r=normalize(raw,raw.month||$('monthInput').value);
+ const s=S(),r=normalize(raw,raw.month||L.parseMonth($('monthInput').value));
  currentReport={...raw,_normalized:r};
  const ctr=r.views?Math.round(r.clicks/r.views*100):0;
  const reviewClicks=(r.by_button.review||0)+(r.by_button.google_review||0);
@@ -176,7 +176,7 @@ function renderReport(raw){
   :r.kind==='local'?'<p class="notice">'+esc(s.localNote)+'</p>':'';
  $('reportBody').innerHTML=
   '<h2 style="margin:4px 0">'+esc(r.business_name||r.slug)+'</h2>'
-  +'<p class="muted">'+esc(s.monthOf)+' <span class="ltr" dir="ltr"><b>'+esc(r.month)+'</b></span>'
+  +'<p class="muted">'+esc(s.monthOf)+' <span class="ltr" dir="ltr"><b>'+esc(L.formatDateDMY(r.month+'-01').replace(/^\d+\s+/,''))+'</b></span>'
   +' · <span class="ltr" dir="ltr">'+esc(r.slug)+'</span>'
   +' · '+esc(s.generated)+' <span class="ltr" dir="ltr">'+esc(L.formatDateTime(new Date().toISOString(),lang))+'</span></p>'
   +note
@@ -194,7 +194,7 @@ function renderReport(raw){
   +'<h3>'+esc(s.byDay)+'</h3>'
   +(r.by_day.length?'<div class="table-wrap"><table class="report"><thead><tr><th>'+esc(s.day)+'</th><th>'
     +esc(s.views)+'</th><th>'+esc(s.clicks)+'</th></tr></thead><tbody>'
-    +r.by_day.map(d=>'<tr><td><span class="ltr" dir="ltr">'+esc(d.date)+'</span></td><td>'
+    +r.by_day.map(d=>'<tr><td><span class="ltr" dir="ltr">'+esc(L.formatDateDMY(d.date))+'</span></td><td>'
       +esc(d.views||0)+'</td><td>'+esc(d.clicks||0)+'</td></tr>').join('')
     +'</tbody></table></div>':'<p class="muted">'+esc(s.noData)+'</p>')
   +(r.appointments.length?'<h3>'+esc(s.apptList)+'</h3><div class="table-wrap"><table class="report"><thead><tr><th>'
@@ -239,7 +239,7 @@ $('reportForm').addEventListener('submit',async e=>{
  const mode=$('modeSelect').value;
  /* Reuse the in-memory secret when only the month changed; never stored. */
  const secret=$('passInput').value||(slug===currentSlug&&mode===sessionMode?sessionSecret:'');
- const month=$('monthInput').value;
+ const month=L.parseMonth($('monthInput').value);if(!month){msg.textContent=lang==='en'?'Write month as Dec 2026':'اكتب الشهر بصيغة Dec 2026';$('monthInput').focus();return}
  if(!L.validSlug(slug)&&slug!=='demo'||!secret||!/^\d{4}-\d{2}$/.test(month)){
   msg.className='notice err';msg.textContent=s.invalid;return}
  btn.disabled=true;msg.className='notice';msg.textContent=s.loading;

@@ -101,7 +101,7 @@ const phoneGateTests=(function domPhoneGates(){
  field('customer_name','محل اختبار');field('template','shop','select');field('plan','basic','select');
  const phone=field('phone','0100','tel');
  ['requested_slug','logo_url','tagline','address','hours','call','menu','facebook','instagram','location','review',
-  'instapay','wallet','notes','coupon_code','branches','offer_text','offer_start','offer_end','catalog',
+  'instapay','wallet','notes','coupon_code','branches','offer_text','offer_start','offer_end',
   'order_status','custom_domain','short_slug','deposit_reference'].forEach(n=>field(n));
  field('primary','#0e7c3e','color');field('accent','#c9a227','color');field('bg','#f4faf2','color');
  field('trial_requested','yes','select');field('appointments_enabled','no','select');
@@ -173,4 +173,17 @@ const phoneGateTests=(function domPhoneGates(){
  })().catch(e=>{L.rpc=origRpc;console.error(e);process.exit(1)});
 })();
 
-phoneGateTests.then(()=>console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides'));
+phoneGateTests.then(()=>
+assert.ok(index.includes('id="orderBranches"')&&admin.includes('id="adminBranches"'),'repeatable branch editor'));
+assert.ok(!index.includes('كل فرع في سطر')&&!admin.includes('الفروع (الاسم | الرابط)'),'branch textarea removed');
+const Ltest=require('./assets/app.js');
+assert.deepStrictEqual(Ltest.normalizeBranches('الفرع الرئيسي | https://maps.example/main\nفرع سموحة | شارع فوزي معاذ | 01012345678 | https://maps.example/smouha').map(b=>[b.name,b.address,b.whatsapp,b.location]),[['الفرع الرئيسي','','','https://maps.example/main'],['فرع سموحة','شارع فوزي معاذ','01012345678','https://maps.example/smouha']]);
+assert.strictEqual(Ltest.formatDateDMY('2026-12-24'),'24 Dec 2026');
+assert.strictEqual(Ltest.parseDateDMY('24 Dec 2026'),'2026-12-24');
+assert.strictEqual(Ltest.parseDateDMY('31 Feb 2026'),'');
+assert.strictEqual(Ltest.formatMonth('2026-12'),'Dec 2026');
+assert.strictEqual(Ltest.parseMonth('Dec 2026'),'2026-12');
+for(const html of[index,admin,profile])assert.ok(html.includes('placeholder="24 Dec 2026"')&&!html.includes('type="date"'),'d M Y date inputs');
+assert.ok(!index.includes('منتجات الكتالوج')&&!admin.includes('كتالوج منتجات')&&index.includes('رابط المنيو الإلكتروني')&&index.includes('مش هتحتاج تدخل المنتجات واحدة واحدة'),'menu link only, no manual catalog entry');
+assert.ok(profile.includes("if(L.safeUrl(d.menu||d.menu_url))return''"),'menu link hides duplicated catalog');
+console.log('ALL TESTS PASS: slug, stable QR URL after edit, reorder/hide, RTL/LTR, mobile CSS, stand designer, legal pages, editable pricing, storage guards, launch guides');
