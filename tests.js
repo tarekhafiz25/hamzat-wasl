@@ -31,7 +31,7 @@ const storage=fs.readFileSync(path.join(__dirname,'supabase-storage.sql'),'utf8'
 for(const html of [index,terms,privacy])assert.ok(html.includes('lang="ar" dir="rtl"')&&html.includes('assets/logo.png'));
 for(const html of [index,admin,profile])assert.ok(html.includes('terms.html')&&html.includes('privacy.html'),'legal footer links');
 assert.ok(index.includes('brandlogo')&&admin.includes('brandlogo'),'approved logo preserved');
-assert.ok(pricing.includes('حسب الاتفاق')&&admin.includes('pricingEditor')&&admin.includes('savePricing'),'editable pricing, no invented final prices');
+assert.ok(pricing.includes('499 جنيه/سنة')&&pricing.includes('999 جنيه/سنة')&&pricing.includes('1,999 جنيه/سنة')&&admin.includes('pricingEditor')&&admin.includes('savePricing'),'approved editable pricing');
 assert.ok(storage.includes("'link-assets','link-assets',false,2097152")&&storage.includes('link_assets_active_select'));
 assert.ok(!/create policy[^;]+for (insert|update|delete) to anon/i.test(storage),'no anon storage writes');
 for(const guide of ['docs/owner-password-setup.md','docs/nfc-stand-guide.md','docs/domain-research.md','docs/pizza-fresh-intake.md','docs/phone-qa-checklist.md']){
