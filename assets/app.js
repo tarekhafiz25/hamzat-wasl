@@ -240,7 +240,7 @@ function catalogOf(p){return asArray(field(p,['catalog','products','catalog_item
  .filter(x=>x&&typeof x==='object'&&(x.name||x.title))}
 function servicesOf(p){return asArray(field(p,['appointment_services','services','booking_services']))
  .map(s=>typeof s==='string'?{name:s}:s).filter(s=>s&&(s.name||s.title))}
-function offerWindow(o){const start=o.starts_at||o.start_date||o.from||'';const end=o.ends_at||o.end_date||o.until||o.to||'';
+function offerWindow(o){const start=o.starts_at||o.start||o.start_date||o.from||'';const end=o.ends_at||o.end||o.end_date||o.until||o.to||'';
  const parse=(v,endOfDay)=>{if(!v)return null;const s=String(v);
   const d=/^\d{4}-\d{2}-\d{2}$/.test(s)?new Date(s+'T'+(endOfDay?'23:59:59':'00:00:00')):new Date(s);
   return isNaN(d)?null:d};
