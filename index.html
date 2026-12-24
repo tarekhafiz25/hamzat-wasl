@@ -1,11 +1,11 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1205"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1205"></head><body><main class="wrap">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1245"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1245"></head><body><main class="wrap">
 <section class="hero simple-hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><h1>همزة وصل</h1><p class="tagline">كل روابطنا في مكان واحد</p>
 <a class="btn start-btn" href="#orderCard">ابدأ صفحتك</a>
 <p class="price-hint">يبدأ من 499 جنيه/سنة · عربون 200 جنيه</p>
 <div class="tiny-steps" aria-label="الخطوات"><span>✍️ اكتب</span><span>👀 عاين</span><span>🔗 استلم</span></div></section>
 <section class="card wizard" id="orderCard"><h2>ابدأ صفحتك</h2>
-<div class="journey" aria-label="رحلة إنشاء الرابط"><b>إزاي الرابط هيتعمل؟</b><ol><li>تملأ بياناتك</li><li>تشوف معاينة نظيفة</li><li>تدفع عربون 200 جنيه</li><li>تبعت صورة الإيصال واتساب</li><li>نراجع الإيصال ونفعّل الصفحة</li><li>يوصلك رابط ثابت وQR</li></ol><p>الرابط اللي تحت ده متوقع ومحجوز لطلبك، لكنه <b>مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل</b>.</p><p class="expected-link ltr" dir="ltr" id="expectedLink">profile.html?slug=your-page</p><p class="small" id="draftMsg" role="status"></p></div>
+<div class="journey" aria-label="رحلة إنشاء الرابط"><b>إزاي الرابط هيتعمل؟</b><ol><li>تملأ بياناتك</li><li>تشوف معاينة نظيفة</li><li>تدفع عربون 200 جنيه</li><li>تبعت صورة الإيصال واتساب</li><li>نراجع الإيصال ونفعّل الصفحة</li><li>يوصلك رابط ثابت وQR</li></ol><p>الرابط اللي تحت ده متوقع ومحجوز لطلبك، لكنه <b>مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل</b>.</p><p class="expected-link ltr" dir="ltr" id="expectedLink">profile.html?slug=hamzat-page</p><p class="small" id="draftMsg" role="status"></p></div>
 <div class="notice ok draft-bar" id="draftBar" role="status" hidden><span id="draftBarText">رجعنا مسودة بياناتك المحفوظة على الجهاز ده.</span> <button class="help-btn" type="button" id="clearDraftBtn">امسح المسودة وابدأ من جديد</button></div>
 <div class="progress" aria-label="تقدم الطلب"><span data-dot="1" class="active">1<br>بياناتك</span><span data-dot="2">2<br>روابطك</span><span data-dot="3">3<br>المعاينة</span><span data-dot="4">4<br>العربون</span><span data-dot="5">5<br>واتساب</span></div>
 <form id="orderForm" novalidate>
@@ -64,7 +64,7 @@
 <li>الإحصائيات تسجل زيارة أو ضغطة زر فقط، من غير بيانات شخصية.</li>
 <li>الدومين الخاص يحتاج شراء وربط DNS قبل اعتباره رابطًا رسميًا.</li></ul></section></details>
 </main><footer>همزة وصل — كل روابطنا في مكان واحد · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
-<script src="assets/config.js?v=20261224-1205"></script><script src="assets/pricing.js?v=20261224-1205"></script><script src="assets/app.js?v=20261224-1205"></script><script>
+<script src="assets/config.js?v=20261224-1245"></script><script src="assets/pricing.js?v=20261224-1245"></script><script src="assets/app.js?v=20261224-1245"></script><script>
 const L=window.LinkPlatform;const orderBranchEditor=L.initBranchEditor(document.getElementById('orderBranches'),[],()=>invalidatePreview());L.enhanceDateInputs(document);const pricing=JSON.parse(localStorage.getItem('hamzat_pricing_preview')||'null')||window.HamzatPricing;if(pricing){document.querySelectorAll('[data-price]').forEach(el=>{const plan=pricing.plans?.[el.dataset.price];if(plan)el.textContent=plan.price});document.querySelectorAll('[data-features]').forEach(el=>{const plan=pricing.plans?.[el.dataset.features];if(plan)el.textContent=plan.features});if(pricing.paymentNote)document.getElementById('paymentNote').textContent=pricing.paymentNote}document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
 (()=>{const sel=document.getElementById('orderTemplate');const current=sel.value||'restaurant';sel.innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');sel.value=L.TEMPLATES[current]?current:'restaurant'})();
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
@@ -174,8 +174,8 @@ document.getElementById('editPreviewBtn').onclick=()=>{previewConfirmed=false;do
 document.getElementById('confirmPreviewBtn').onclick=()=>{if(!validateCustomerPhone(true)){previewConfirmed=false;document.getElementById('orderSubmit').disabled=true;return}
 previewConfirmed=true;document.getElementById('orderSubmit').disabled=false;showStep(4)};
 document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');const btn=document.getElementById('orderSubmit');
-const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7,coupon_code:String(f.get('coupon_code')||'').trim().toUpperCase(),branches:orderBranchEditor.get(),offer:{text:f.get('offer_text'),start:L.parseDateDMY(f.get('offer_start')),end:L.parseDateDMY(f.get('offer_end'))},appointments_enabled:f.get('appointments_enabled')==='yes',order_status:f.get('order_status'),custom_domain:f.get('custom_domain'),short_slug:L.slugify(f.get('short_slug')),template:f.get('template'),tagline:f.get('tagline'),area:f.get('area'),help_requests:String(f.get('notes')||''),colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
-const planTotal={basic:499,pro:999,vip:1999}[f.get('plan')]||499;const order={total_amount:planTotal,coupon_code:client_data.coupon_code,customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
+const client_data={trial_requested:f.get('trial_requested')==='yes',trial_days:7,coupon_code:String(f.get('coupon_code')||'').trim().toUpperCase(),branches:orderBranchEditor.get(),offer:{text:f.get('offer_text'),start:L.parseDateDMY(f.get('offer_start')),end:L.parseDateDMY(f.get('offer_end'))},appointments_enabled:f.get('appointments_enabled')==='yes',order_status:f.get('order_status'),custom_domain:f.get('custom_domain'),short_slug:L.slugify(f.get('short_slug')),template:f.get('template'),tagline:f.get('tagline'),area:f.get('area'),help_requests:'',colors:{primary:f.get('primary'),accent:f.get('accent'),bg:f.get('bg')},buttons:orderButtons,preview_confirmed:previewConfirmed,call:f.get('call'),menu:f.get('menu'),facebook:f.get('facebook'),instagram:f.get('instagram'),location:f.get('location'),review:f.get('review'),instapay:f.get('instapay'),wallet:f.get('wallet'),logo_url:f.get('logo_url'),address:f.get('address'),hours:f.get('hours')};
+const planTotal={basic:499,pro:999,vip:1999}[f.get('plan')]||499;const order={total_amount:planTotal,coupon_code:client_data.coupon_code,customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),requested_slug:expectedSlugNow(),plan:f.get('plan'),notes:f.get('notes'),client_data,deposit_amount:200,deposit_method:f.get('deposit_method'),deposit_sender:String(f.get('deposit_sender')||'').trim(),deposit_reference:String(f.get('deposit_reference')||'').trim(),deposit_confirmed:f.get('deposit_confirmed')==='on'};
 if(!validateCustomerPhone(true)){msg.className='notice err';msg.textContent=PHONE_ERROR;return}
 if(!previewConfirmed){msg.className='notice err';msg.textContent='لازم تعاين صفحتك وتأكد المعاينة قبل العربون والإرسال.';renderStep(3);return}
 if(!validateDepositDateTime(true)){msg.className='notice err';msg.textContent='اختر تاريخ ووقت عملية الدفع صح من القوائم.';return}
@@ -183,7 +183,9 @@ if(!validateDepositSender(true)){msg.className='notice err';msg.textContent=SEND
 for(const n of['offer_start','offer_end']){const el=e.target.elements[n];if(el.value.trim()&&!L.parseDateDMY(el.value)){msg.className='notice err';msg.textContent='اكتب تاريخ العرض بصيغة 24 Dec 2026';el.focus();return}}
 if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';renderStep(4);return}
 btn.disabled=true;msg.className='notice';msg.textContent='جاري حفظ الطلب...';
-try{const saved=await L.rpc('link_create_order',{p_order:order});const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
+try{order.requested_slug=await ensureSlugAvailable()}catch(e){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب. '+arabicOrderError(e)+' بياناتك لسه موجودة في النموذج.';btn.disabled=false;return}
+if(order.client_data.logo_url&&order.client_data.logo_url.length>60000)order.client_data.logo_url='';
+try{let saved;try{saved=await L.rpc('link_create_order',{p_order:order})}catch(e1){if(!/failed to fetch|network|load failed|abort|timeout/i.test(String(e1.message||'')))throw e1;saved=await L.rpc('link_create_order',{p_order:order})}const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
 const adminUrl=new URL('admin.html#order='+encodeURIComponent(id),location.href).href;
 const planName={basic:'أساسية',pro:'احترافية',vip:'VIP'}[order.plan]||order.plan;
 const methodName=order.deposit_method==='vodafone_cash'?'فودافون كاش':'InstaPay';
@@ -203,6 +205,14 @@ function setFormValue(name,value){const el=formEl(name);if(!el)return;el.value=v
 function expectedSlugNow(){return L.expectedSlug({customer_name:formEl('customer_name').value,requested_slug:formEl('requested_slug').value,client_data:{short_slug:formEl('short_slug')?formEl('short_slug').value:''}})}
 function updateExpectedLink(){const url='profile.html?slug='+expectedSlugNow();
  ['expectedLink','expectedLinkPreview','expectedLinkFinal'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=url})}
+function ensureRequestedSlug(){const el=formEl('requested_slug');const slug=expectedSlugNow();
+ if(el&&slug&&slug!=='hamzat-page'&&L.slugify(el.value)!==slug)el.value=slug;updateExpectedLink();return slug}
+async function ensureSlugAvailable(){let slug=ensureRequestedSlug();
+ for(let i=0;i<20;i++){try{const r=await L.rpc('link_slug_available',{p_slug:slug});
+   if(r&&r.available)return slug;slug=(slug.replace(/-\d+$/,'')+'-'+(i+2)).slice(0,50);
+   formEl('requested_slug').value=slug;updateExpectedLink()}
+  catch(e){if(L.rpcMissing&&L.rpcMissing(e))return slug;throw e}}
+ throw new Error('slug already taken')}
 function renderActivityCards(){const box=document.getElementById('activityCards');if(!box)return;
  box.innerHTML=L.ACTIVITY_CARDS.map(c=>'<button class="activity-card'+(formEl('template').value===c.key?' selected':'')+'" type="button" data-activity="'+c.key+'" aria-pressed="'+(formEl('template').value===c.key)+'"><span>'+c.icon+'</span><b>'+c.label+'</b><small>'+c.hint+'</small></button>').join('');
  box.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{setFormValue('template',b.dataset.activity);applyActivity()});applyActivity(false)}
@@ -266,7 +276,7 @@ document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const[title,t
 function instantValidate(el){if(!el||!el.name)return true;const err=L.validateFieldValue(el.name,el.value);
  document.querySelectorAll('[data-error-for="'+el.name+'"]').forEach(box=>{box.textContent=err;box.hidden=!err});
  if(el.name!=='phone')el.setCustomValidity(err||'');return !err}
-function updateLivePreview(){const d=previewData();const visible=orderButtons.filter(b=>b.visible).slice(0,5);
+function updateLivePreview(){ensureRequestedSlug();const d=previewData();const visible=orderButtons.filter(b=>b.visible).slice(0,5);
  const html='<div class="live-card" style="background:'+L.esc(d.bg)+'">'
  +(d.logo?'<img class="live-logo" src="'+L.esc(d.logo)+'" alt="">':'<div class="live-logo live-initial" style="color:'+L.esc(d.primary)+'">'+L.esc((d.name||'ه').slice(0,1))+'</div>')
  +'<b>'+L.esc(d.name)+'</b><p>'+L.esc(d.tagline)+'</p>'
@@ -336,6 +346,10 @@ function arabicOrderError(err){const m=String(err&&err.message||err||'');
  if(/could not find the function|function .* does not exist|schema cache/i.test(m))return 'خدمة الحفظ بتتحدث دلوقتي. حدّث الصفحة وحاول بعد دقيقة.';
  if(/deposit confirmation/i.test(m))return 'علّم على تأكيد تحويل العربون وإرفاق الإيصال.';
  if(/too many orders|already pending/i.test(m))return 'في طلب قريب بنفس الرقم أو الرابط. استنى شوية أو كلمنا واتساب.';
+ if(/slug already taken|slug.*taken|already exists|duplicate key/i.test(m))return 'الرابط ده مستخدم. غيّر الرابط المطلوب أو سيبه فاضي وهنقترح رابط تاني.';
+ if(/invalid input syntax|invalid.*boolean|invalid.*numeric/i.test(m))return 'في قيمة مش مظبوطة في البيانات. راجع الباقة وتاريخ ووقت الدفع وحاول تاني.';
+ if(/permission denied|row-level security|not authorized/i.test(m))return 'خدمة الحفظ رفضت الطلب. حدّث الصفحة وحاول تاني، ولو استمرت كلمنا واتساب.';
+ if(/statement timeout|timeout|abort/i.test(m))return 'الحفظ أخد وقت طويل. اتأكد من النت وحاول تاني، بياناتك موجودة.';
  if(/coupon/i.test(m))return 'الكوبون غير صالح أو منتهي أو لا يناسب الباقة.';
  if(/invalid activity|invalid plan|business name/i.test(m))return 'راجع اسم النشاط ونوع النشاط والباقة.';
  return 'حصلت مشكلة أثناء حفظ الطلب. بياناتك موجودة، حاول مرة تانية أو ابعت لنا واتساب.'}

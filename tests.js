@@ -236,7 +236,7 @@ assert.ok(index.includes('name="deposit_day"')&&index.includes('name="deposit_mo
 assert.ok(index.includes('id="logoUploadBtn">ارفع الشعار')&&index.includes('accept="image/png,image/jpeg,image/webp"')&&index.includes('compressLogo')&&index.includes('logoRemoveBtn'),'logo upload button/preview/remove');
 assert.ok(admin.includes("startsWith('data:image/')")&&admin.includes("$('logoPreview').src=logoData"),'admin uses uploaded logo');
 assert.ok(css.includes('.field-error{display:block')&&css.includes('overflow-wrap:anywhere')&&css.includes('.datetime-grid')&&css.includes('.logo-slot'),'inline error/datetime/logo CSS');
-for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1205')&&html.includes('assets/style.css?v=20261224-1205'),'cache-busting version');
+for(const html of[index,admin,profile])assert.ok(html.includes('hamzat-version')&&html.includes('assets/app.js?v=20261224-1245')&&html.includes('assets/style.css?v=20261224-1245'),'cache-busting version');
 assert.ok(index.includes('invalid order payload')&&index.includes('failed to fetch'),'exact Arabic save errors');
 
 
@@ -270,7 +270,7 @@ assert.ok((index.match(/data-help=/g)||[]).length>=12&&index.includes('مش عا
 for(const label of['اسم النشاط *','نوع النشاط *','الباقة *','واتساب العميل *','شعار النشاط','رقم الاتصال','فيسبوك','إنستجرام'])assert.ok(index.includes(label+' <button class="help-btn"'),'visible مش عارف beside '+label);
 assert.ok(index.includes('id="draftBar"')&&index.includes('id="clearDraftBtn"')&&index.includes("window.addEventListener('pagehide',flushDraft)")&&index.includes('Math.min(2,Math.max(1,parseInt(d.step'),'draft notice/clear/pagehide/step restore');
 assert.ok(index.includes('id="importSuggestion"')&&index.includes('طبّق الاقتراح')&&index.includes('showImportSuggestion'),'explicit import suggestion card');
-assert.ok(index.includes('مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل')&&index.includes('profile.html?slug=your-page'),'expected link inactive until activation');
+assert.ok(index.includes('مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل')&&index.includes('profile.html?slug=hamzat-page')&&!index.includes('your-page'),'expected link inactive until activation');
 const mockOrder={customer_name:'بيتزا فريش',phone:'01012345678',requested_slug:'pizza-fresh',plan:'pro',notes:'note',client_data:{template:'restaurant',tagline:'طعم',area:'سكينة',logo_url:'data:image/webp;base64,AAA',colors:{primary:'#b01e28',accent:'#c9a227',bg:'#fff7f2'},call:'01012345678',menu:'https://example.com/menu',facebook:'https://facebook.com/pf',instagram:'',location:'https://maps.example',review:'',instapay:'x@instapay',wallet:'01012345678',address:'سكينة',hours:'يوميًا',branches:[{name:'الرئيسي',address:'سكينة',whatsapp:'01012345678',location:'https://maps.example'}],offer:{text:'خصم',start:'2026-12-24',end:'2027-01-07'},appointments_enabled:true,order_status:'https://example.com/track',custom_domain:'',short_slug:'',trial_requested:false,buttons:L.defaultButtons()}};
 const prof=L.profileFromOrder(mockOrder);
 assert.strictEqual(prof.slug,'pizza-fresh');assert.strictEqual(prof.status,'active');
@@ -280,3 +280,9 @@ assert.ok(prof.buttons.length===L.defaultButtons().length&&prof.data.offers[0].e
 assert.ok(admin.includes('activateOrderBtn')&&admin.includes('profileFromOrder(loadedOrder)')&&admin.includes('link_create_profile')&&admin.includes('sendClientLinkBtn')&&admin.includes('showResult(profile.slug);drawStand()'),'admin one-click create/activate QR stand WhatsApp');
 assert.ok(!/Cap Money|فلوسكاب|capmoney/i.test(index+admin),'still no Cap Money');
 console.log('EASE-OF-FILLING TESTS PASS: 14 proposals + expected link + one-click activation profile mapping');
+
+assert.strictEqual(L.expectedSlug({customer_name:'بيتزا فريش',requested_slug:''}),'pizza-fresh','Arabic name auto slug');
+assert.strictEqual(L.expectedSlug({customer_name:'زين ماركت'}),'zain-market','Arabic market slug');
+assert.ok(index.includes('ensureSlugAvailable')&&index.includes('link_slug_available'),'slug availability before save');
+assert.ok(allSql.includes('link_slug_available')&&allSql.includes('already_saved')&&allSql.includes('120000'),'server slug suffix/idempotent/payload');
+console.log('ORDER SAVE FIX TESTS PASS: Arabic slug, availability, idempotent retry');

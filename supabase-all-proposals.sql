@@ -86,6 +86,19 @@ create unique index if not exists link_profiles_custom_domain_uidx
 create index if not exists link_profiles_expiry_idx
   on public.link_profiles(status, expires_at, trial_expires_at);
 
+create or replace function public.link_slug_available(p_slug text) returns jsonb
+language plpgsql security definer set search_path=public,extensions as $$
+declare v_slug text := nullif(trim(both '-' from regexp_replace(lower(trim(coalesce(p_slug,''))),'[^a-z0-9-]+','-','g')),'');
+begin
+  if v_slug is null or char_length(v_slug) < 3 then
+    return jsonb_build_object('available',false,'slug',v_slug,'reason','invalid slug');
+  end if;
+  return jsonb_build_object('available',
+    not exists (select 1 from public.link_profiles where slug=v_slug or short_slug=v_slug)
+    and not exists (select 1 from public.link_orders where requested_slug=v_slug and status='pending'),
+    'slug',v_slug);
+end $$;
+
 -- ------------------------------------------------------------------ orders
 alter table public.link_orders add column if not exists coupon_code text;
 alter table public.link_orders add column if not exists discount_amount numeric(12,2) not null default 0;
@@ -983,7 +996,7 @@ language plpgsql security definer set search_path=public,extensions as $$
 declare v public.link_orders; v_deposit numeric; v_phone text; v_slug text;
         c public.link_coupons; v_total numeric; v_discount numeric := 0;
 begin
-  if p_order is null or pg_column_size(p_order) > 30000 then raise exception 'invalid order payload'; end if;
+  if p_order is null or pg_column_size(p_order) > 120000 then raise exception 'invalid order payload'; end if;
   if char_length(trim(coalesce(p_order->>'customer_name',''))) < 1 then raise exception 'business name is required'; end if;
   v_phone := trim(coalesce(p_order->>'phone',''));
   if char_length(v_phone) < 7 or char_length(public.link_phone_key(v_phone)) < 10 then
@@ -994,7 +1007,7 @@ begin
      ('restaurant','cafe','shop','library','clinic','salon','company','personal') then
     raise exception 'invalid activity template';
   end if;
-  if coalesce((p_order->'client_data'->>'preview_confirmed')::boolean,false) is not true then
+  if lower(coalesce(p_order->'client_data'->>'preview_confirmed','false')) not in ('true','t','1','yes') then
     raise exception 'preview confirmation is required before deposit';
   end if;
   begin v_deposit := (p_order->>'deposit_amount')::numeric;
@@ -1009,10 +1022,37 @@ begin
   if char_length(trim(coalesce(p_order->>'deposit_reference',''))) < 3 then
     raise exception 'deposit reference or transfer time is required';
   end if;
-  if coalesce((p_order->>'deposit_confirmed')::boolean,false) is not true then
+  if lower(coalesce(p_order->>'deposit_confirmed','false')) not in ('true','t','1','yes') then
     raise exception 'deposit confirmation is required';
   end if;
-  v_slug := nullif(lower(trim(coalesce(p_order->>'requested_slug',''))),'');
+  v_slug := nullif(regexp_replace(lower(trim(coalesce(p_order->>'requested_slug',''))),'[^a-z0-9-]+','-','g'),'');
+  v_slug := nullif(trim(both '-' from coalesce(v_slug,'')),'');
+  if v_slug is null or char_length(v_slug) < 3 then
+    v_slug := 'page-' || right(public.link_phone_key(v_phone),4);
+  end if;
+  -- Idempotent retry: same phone + slug pending returns the saved order.
+  select * into v from public.link_orders
+   where public.link_phone_key(phone)=public.link_phone_key(v_phone)
+     and requested_slug=v_slug and status='pending'
+     and created_at > now()-interval '1 day'
+   order by created_at desc limit 1;
+  if v.id is not null then
+    return jsonb_build_object('id',v.id,'order_code',upper(left(v.id::text,8)),
+      'status',v.status,'deposit_amount',v.deposit_amount,'coupon_code',v.coupon_code,
+      'discount_amount',v.discount_amount,'total_amount',v.total_amount,
+      'balance',case when v.total_amount is not null
+                     then greatest(v.total_amount-v.discount_amount-v.paid_amount,0) end,
+      'already_saved',true);
+  end if;
+  -- Auto-suffix a taken slug instead of failing the order.
+  declare v_base text := v_slug; v_n int := 2;
+  begin
+    while exists (select 1 from public.link_profiles where slug=v_slug or short_slug=v_slug)
+       or exists (select 1 from public.link_orders where requested_slug=v_slug and status='pending') loop
+      v_slug := left(v_base,46) || '-' || v_n; v_n := v_n + 1;
+      if v_n > 50 then raise exception 'slug already taken'; end if;
+    end loop;
+  end;
   -- Anti-spam (phone + window + slug; no IP stored):
   --  max 3 orders/hour per phone, no duplicate pending phone+slug in 24h,
   --  max 5 orders/day per requested slug.
@@ -1021,18 +1061,13 @@ begin
         and created_at > now()-interval '1 hour') >= 3 then
     raise exception 'too many orders from this phone, please try again later';
   end if;
-  if v_slug is not null and exists (select 1 from public.link_orders
-      where public.link_phone_key(phone)=public.link_phone_key(v_phone)
-        and requested_slug=v_slug and status='pending'
-        and created_at > now()-interval '1 day') then
-    raise exception 'an order for this slug from this phone is already pending';
-  end if;
   if v_slug is not null and (select count(*) from public.link_orders
       where requested_slug=v_slug and created_at > now()-interval '1 day') >= 5 then
     raise exception 'too many orders for this slug today, please try again later';
   end if;
   -- Coupon: validate + consume atomically (row lock).
-  v_total := (p_order->>'total_amount')::numeric;
+  begin v_total := nullif(trim(coalesce(p_order->>'total_amount','')),'')::numeric;
+  exception when others then v_total := null; end;
   if v_total is not null and (v_total < 0 or v_total > 1000000) then
     raise exception 'invalid total amount';
   end if;
@@ -1367,7 +1402,7 @@ revoke all on function
   public.link_owner_upsert_coupon(text,jsonb), public.link_owner_list_coupons(text),
   public.link_owner_delete_coupon(text,text),
   public.link_validate_coupon(text,text,numeric),
-  public.link_create_order(jsonb), public.link_order_status(text,text),
+  public.link_create_order(jsonb), public.link_slug_available(text), public.link_order_status(text,text),
   public.link_owner_get_order(text,uuid),
   public.link_owner_list_orders(text,text,int),
   public.link_owner_update_order(text,uuid,jsonb),
@@ -1393,7 +1428,7 @@ grant execute on function
   public.link_owner_upsert_coupon(text,jsonb), public.link_owner_list_coupons(text),
   public.link_owner_delete_coupon(text,text),
   public.link_validate_coupon(text,text,numeric),
-  public.link_create_order(jsonb), public.link_order_status(text,text),
+  public.link_create_order(jsonb), public.link_slug_available(text), public.link_order_status(text,text),
   public.link_owner_get_order(text,uuid),
   public.link_owner_list_orders(text,text,int),
   public.link_owner_update_order(text,uuid,jsonb),
