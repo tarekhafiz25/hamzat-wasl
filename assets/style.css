@@ -20,3 +20,5 @@ textarea{min-height:86px}.ltr{direction:ltr;text-align:left;unicode-bidi:isolate
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}.stat{background:#eef7ee;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:28px;display:block}
 footer{text-align:center;color:#5d6d61;padding:24px 12px 42px}img{max-width:100%}
 @media(max-width:480px){.wrap,.narrow{padding:10px}.card{padding:14px;border-radius:16px}.hero{padding:22px 14px}.buttonrow{grid-template-columns:minmax(0,1fr) 42px 42px 42px}}
+
+.brandlogo{width:min(220px,62vw);height:auto;border-radius:24px;background:#fff;padding:8px;margin:0 auto 14px;display:block}
