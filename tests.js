@@ -133,8 +133,11 @@ const phoneGateTests=(function domPhoneGates(){
  const visibleStep=()=>steps.findIndex(x=>!x.hidden)+1;
  const submit=async()=>{for(const fn of form._listeners.submit||[])await fn({preventDefault(){},target:form})};
  return (async()=>{
-  /* Gate 1: step-1 next with incomplete WhatsApp */
-  next2.onclick();
+  /* Gate 1: phone error wins whether activity is missing or preselected */
+  form.elements.template.value='';next2.onclick();
+  assert.strictEqual(visibleStep(),1,'missing activity does not hide phone gate');
+  assert.ok(!byId.phoneError.hidden&&byId.phoneError.textContent.includes('ناقص'),'phone error shown when activity missing');
+  form.elements.template.value='shop';next2.onclick();
   assert.strictEqual(visibleStep(),1,'step1 next blocked for 0100');
   assert.ok(!byId.phoneError.hidden&&byId.phoneError.textContent.includes('ناقص'),'Arabic phone error shown at step1');
   assert.ok(phone.focused&&phone.value==='0100','focus returns to phone, data preserved');
@@ -180,6 +183,12 @@ assert.ok(!index.includes('كل فرع في سطر')&&!admin.includes('الفر�
 const Ltest=require('./assets/app.js');
 assert.deepStrictEqual(Ltest.normalizeBranches('الفرع الرئيسي | https://maps.example/main\nفرع سموحة | شارع فوزي معاذ | 01012345678 | https://maps.example/smouha').map(b=>[b.name,b.address,b.whatsapp,b.location]),[['الفرع الرئيسي','','','https://maps.example/main'],['فرع سموحة','شارع فوزي معاذ','01012345678','https://maps.example/smouha']]);
 assert.strictEqual(Ltest.formatDateDMY('2026-12-24'),'24 Dec 2026');
+assert.strictEqual(Ltest.formatDateDMY('2027-01-07'),'7 Jan 2027');
+assert.strictEqual(Ltest.offerWindow({start:'2026-12-24',end:'2027-01-07'}).endRaw,'2027-01-07');
+for(const html of[index,admin]){assert.ok(html.includes('<option value="restaurant" selected>مطعم</option>')&&html.includes('<option value="personal">صفحة شخصية</option>'),'static activity options with default');assert.ok(!/Cap Money|فلوسكاب|capmoney|cap_money/i.test(html),'no Cap Money in homepage/admin');assert.ok(!html.includes('كل فرع في سطر')&&!html.includes('الفروع (الاسم | الرابط)'),'no branch textarea')}
+assert.ok(!/كتالوج|catalog/i.test(admin+pricing),'no manual catalog in admin/pricing');
+assert.ok(profile.includes('L.formatDateDMY(w.endRaw)'),'offer expiry rendered d M Y');
+assert.ok(profile.includes("if(hrefFor('menu',d)){list=list.map")&&Ltest.demoProfile().data.menu==='','menu button only with real menu link; demo not faked');
 assert.strictEqual(Ltest.parseDateDMY('24 Dec 2026'),'2026-12-24');
 assert.strictEqual(Ltest.parseDateDMY('31 Feb 2026'),'');
 assert.strictEqual(Ltest.formatMonth('2026-12'),'Dec 2026');

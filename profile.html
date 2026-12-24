@@ -84,7 +84,7 @@ function buttonsHtml(d){
  if(!has('review')&&!has('google_review')&&hrefFor('review',d))list=[...list,{key:'review',visible:true}];
  /* Menu / order-status link fields, even if not in the button list. */
  if(!has('order_status')&&statusHref(d))list=[...list,{key:'order_status',visible:true}];
- if(!has('menu')&&hrefFor('menu',d))list=[...list,{key:'menu',visible:true}];
+ if(hrefFor('menu',d)){list=list.map(b=>b.key==='menu'?{...b,visible:true}:b);if(!has('menu'))list=[{key:'menu',visible:true},...list]}
  const html=list.map(b=>{
   if(b.key==='wallet'){if(!d.wallet)return'';
    return '<button type="button" class="linkbtn light" data-key="wallet" data-wallet="'+esc(d.wallet)+'">'
@@ -137,7 +137,7 @@ function offersHtml(d){
  const cards=offers.map((o,i)=>{
   const w=L.offerWindow(o);let until='';
   if(w.end){const days=Math.ceil((w.end-new Date())/86400000);
-   until='<p class="small muted">'+esc(T('offerEnds'))+' <span class="ltr" dir="ltr">'+esc(L.formatDate(w.endRaw,lang))+'</span>'
+   until='<p class="small muted">'+esc(T('offerEnds'))+' <span class="ltr" dir="ltr">'+esc(L.formatDateDMY(w.endRaw))+'</span>'
     +' · '+(days<=1?esc(T('offerToday')):esc(T('offerDays').replace('{n}',days)))+'</p>'}
   const title=L.localized(o,'title',lang)||L.localized(o,'name',lang);
   const desc=L.localized(o,'description',lang);

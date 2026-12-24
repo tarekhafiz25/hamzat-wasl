@@ -15,7 +15,7 @@
 <div class="grid"><div><label>اسم النشاط<input name="business_name" required maxlength="120"></label>
 <label>الرابط الثابت slug بالإنجليزي<input name="slug" id="slug" class="ltr" dir="ltr" required placeholder="my-shop"></label>
 <p class="small muted">الـslug يثبت بعد الإنشاء ولا يتغير أبدًا، لأنه داخل QR وNFC.</p></div>
-<div><label>نوع النشاط<select name="template" id="template"></select></label>
+<div><label>نوع النشاط<select name="template" id="template"><option value="restaurant" selected>مطعم</option><option value="cafe">كافيه</option><option value="shop">محل</option><option value="library">مكتبة</option><option value="clinic">عيادة</option><option value="salon">صالون</option><option value="company">شركة</option><option value="personal">صفحة شخصية</option></select></label>
 <label>الباقة<select name="plan"><option value="basic">أساسية</option><option value="pro">احترافية</option><option value="vip">VIP</option></select></label>
 <label>حالة الصفحة<select name="status"><option value="active">مفعّلة</option><option value="pending">بانتظار التفعيل</option><option value="trial">تجربة ٧ أيام</option><option value="paused">إيقاف مؤقت</option><option value="disabled">موقوفة</option></select></label></div></div>
 <label>لوجو العميل<input type="file" id="logoFile" accept="image/*"></label>
@@ -91,7 +91,7 @@
 <script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/qrcode.js"></script><script src="assets/app.js"></script><script>
 const L=window.LinkPlatform,$=id=>document.getElementById(id);const adminBranchEditor=L.initBranchEditor(document.getElementById('adminBranches'),[]);L.enhanceDateInputs(document);
 let buttons=L.defaultButtons(),logoData='',currentSlug='';
-$('template').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+(()=>{const sel=$('template');const current=sel.value||'restaurant';sel.innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');sel.value=L.TEMPLATES[current]?current:'restaurant'})();
 function renderButtons(){$('buttonsEditor').innerHTML=buttons.map((b,i)=>`<div class="buttonrow"><label style="margin:0"><input type="checkbox" data-vis="${i}" ${b.visible?'checked':''} style="width:auto"> ${L.esc(b.label)}</label>
 <button type="button" data-move="${i}:-1" aria-label="نقل لأعلى">↑</button><button type="button" data-move="${i}:1" aria-label="نقل لأسفل">↓</button><span class="muted">${i+1}</span></div>`).join('');
 document.querySelectorAll('[data-vis]').forEach(x=>x.onchange=()=>buttons[+x.dataset.vis].visible=x.checked);
