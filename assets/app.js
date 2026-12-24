@@ -34,6 +34,12 @@ function safeUrl(v){v=String(v||'').trim();if(!v)return'';
 function safeImageUrl(v){v=String(v||'').trim();if(!v)return'';
  if(/^data:image\/(png|jpe?g|webp|gif|svg\+xml);/i.test(v))return v;return safeUrl(v)}
 function digits(v){return String(v||'').replace(/\D/g,'')}
+function phoneDigits(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'')}
+function validEgyptianMobile(v){const d=phoneDigits(v);return /^01[0125]\d{8}$/.test(d)||/^201[0125]\d{8}$/.test(d)||/^00201[0125]\d{8}$/.test(d)}
+function validWhatsAppPhone(v){const raw=String(v||'').trim();if(validEgyptianMobile(raw))return true;
+ if(!/^(\+|00)/.test(raw))return false;let d=phoneDigits(raw);if(d.startsWith('00'))d=d.slice(2);
+ if(d.startsWith('20'))return validEgyptianMobile(d);
+ return /^[1-9]\d{9,14}$/.test(d)}
 function waLink(phone){let d=digits(phone);if(d.startsWith('0'))d='20'+d.slice(1);return d?'https://wa.me/'+d:''}
 function waLinkText(phone,text){const base=waLink(phone);return base?base+(text?'?text='+encodeURIComponent(text):''):''}
 function telLink(phone){const d=digits(phone);return d?'tel:'+(String(phone).trim().startsWith('+')?'+':'')+d:''}
@@ -67,7 +73,7 @@ const PUBLIC_I18N={
   apptSending:'جاري إرسال طلب الحجز…',apptSaved:'تم استلام طلب الحجز. النشاط هيتواصل معاك للتأكيد.',
   apptCode:'كود الطلب',apptFailed:'تعذر حفظ طلب الحجز إلكترونيًا دلوقتي. بياناتك لسه موجودة — ابعتها واتساب عشان ما تضيعش.',
   apptWhatsApp:'إرسال طلب الحجز واتساب',apptInvalid:'راجع الاسم ورقم الموبايل والتاريخ قبل الإرسال.',
-  reviewGoogle:'قيّمنا على Google ⭐',menu:'المنيو الإلكتروني',capmoneyStatus:'متابعة طلبك',
+  reviewGoogle:'قيّمنا على Google ⭐',menu:'المنيو الإلكتروني',
   walletCopied:'تم نسخ رقم المحفظة ✓',currency:'جنيه'},
  en:{langName:'English',themeAuto:'Auto',themeLight:'Light',themeDark:'Dark',home:'Hamzat Wasl',terms:'Terms',privacy:'Privacy',
   orderStatus:'Track your order',monthlyReport:'Monthly report',demoBadge:'Demo page',trialBadge:'Trial',
@@ -84,11 +90,11 @@ const PUBLIC_I18N={
   apptSending:'Sending your booking request…',apptSaved:'Your booking request was received. The business will contact you to confirm.',
   apptCode:'Request code',apptFailed:'We could not save the booking online right now. Your details are still here — send them on WhatsApp so nothing is lost.',
   apptWhatsApp:'Send booking request on WhatsApp',apptInvalid:'Please check your name, mobile number and date before sending.',
-  reviewGoogle:'Review us on Google ⭐',menu:'Electronic menu',capmoneyStatus:'Track your order',
+  reviewGoogle:'Review us on Google ⭐',menu:'Electronic menu',
   walletCopied:'Wallet number copied ✓',currency:'EGP'}};
 const BUTTON_LABELS_EN={menu:'Electronic menu',whatsapp:'WhatsApp',call:'Call us',facebook:'Facebook',instagram:'Instagram',
  location:'Location',review:'Review us on Google ⭐',instapay:'InstaPay',wallet:'Copy wallet number',order_status:'Track your order',
- capmoney:'Track your order',website:'Website',tiktok:'TikTok',youtube:'YouTube',telegram:'Telegram',email:'Email'};
+ website:'Website',tiktok:'TikTok',youtube:'YouTube',telegram:'Telegram',email:'Email'};
 function t(lang,key){const d=PUBLIC_I18N[lang]||PUBLIC_I18N.ar;return d[key]||PUBLIC_I18N.ar[key]||key}
 function storedPref(key){try{return localStorage.getItem(key)||''}catch(e){return''}}
 function savePref(key,val){try{localStorage.setItem(key,val)}catch(e){}}
@@ -198,7 +204,40 @@ function isTrialProfile(p){const d=profileData(p);
 function isPausedProfile(p){const d=profileData(p);
  if(['paused','disabled','suspended','pending'].includes(String(p&&p.status||'').toLowerCase()))return true;
  return d.paused===true||d.is_paused===true||d.page_paused===true}
-function branchesOf(p){return asArray(field(p,['branches'])).filter(b=>b&&typeof b==='object')}
+function normalizeBranches(v){
+ if(Array.isArray(v))return v.map((b,i)=>normalizeBranch(b,i)).filter(Boolean);
+ if(v&&typeof v==='object')return[normalizeBranch(v,0)].filter(Boolean);
+ return String(v||'').split(/\n+/).map((line,i)=>{const parts=line.split('|').map(x=>x.trim());
+  if(!parts.some(Boolean))return null;
+  const link=parts.find(x=>/^https?:\/\//i.test(x)||/maps/i.test(x))||'';
+  const phone=parts.find(x=>/^[+0-9][0-9\s-]{6,}$/.test(x))||'';
+  const rest=parts.filter(x=>x&&x!==link&&x!==phone);
+  return normalizeBranch({name:rest[0]||('فرع '+(i+1)),address:rest.slice(1).join(' - '),whatsapp:phone,phone,location:link,maps_url:link},i)}).filter(Boolean)}
+function normalizeBranch(b,i){if(!b||typeof b!=='object')return null;
+ const name=String(b.name||b.title||'').trim(),address=String(b.address||'').trim();
+ const whatsapp=String(b.whatsapp||b.whatsapp_number||b.phone||b.call||'').trim();
+ const location=String(b.location||b.maps_url||b.map_url||b.location_url||b.url||b.link||'').trim();
+ if(!name&&!address&&!whatsapp&&!location)return null;
+ return{...b,id:String(b.id||b.slug||('branch-'+(i+1))),name:name||('فرع '+(i+1)),address,whatsapp,phone:whatsapp,call:String(b.call||whatsapp),location,maps_url:location}}
+function branchesOf(p){return normalizeBranches(field(p,['branches']))}
+function initBranchEditor(root,initial,onChange){if(!root||typeof document==='undefined')return{get:()=>normalizeBranches(initial),set:()=>{}};
+ root.classList.add('branch-editor');root.innerHTML='<div class="branch-list"></div><button class="btn secondary branch-add" type="button">+ إضافة فرع</button>';
+ const list=root.querySelector('.branch-list'),addBtn=root.querySelector('.branch-add');
+ const escAttr=v=>esc(v||'');
+ function card(b){const el=document.createElement('div');el.className='branch-card-edit';el.dataset.branchId=b.id||'';
+  el.innerHTML='<div class="branch-card-head"><b>فرع</b><button class="btn danger branch-remove" type="button">حذف الفرع</button></div>'
+  +'<label>اسم الفرع<input data-branch-field="name" maxlength="120" value="'+escAttr(b.name)+'"></label>'
+  +'<label>العنوان<input data-branch-field="address" maxlength="240" value="'+escAttr(b.address)+'"></label>'
+  +'<label>واتساب / هاتف الفرع<input data-branch-field="whatsapp" class="ltr" dir="ltr" inputmode="tel" maxlength="24" value="'+escAttr(b.whatsapp||b.phone)+'"></label>'
+  +'<label>رابط Google Maps<input data-branch-field="location" class="ltr" dir="ltr" type="url" maxlength="500" placeholder="https://maps..." value="'+escAttr(b.location||b.maps_url)+'"></label>';
+  el.querySelector('.branch-remove').onclick=()=>{el.remove();renumber();if(onChange)onChange(get())};
+  el.addEventListener('input',()=>{if(onChange)onChange(get())});return el}
+ function renumber(){[...list.children].forEach((el,i)=>{el.querySelector('.branch-card-head b').textContent='فرع '+(i+1)})}
+ function get(){return[...list.children].map((el,i)=>{const o={id:el.dataset.branchId||('branch-'+(i+1))};
+  el.querySelectorAll('[data-branch-field]').forEach(inp=>o[inp.dataset.branchField]=inp.value.trim());return normalizeBranch(o,i)}).filter(Boolean)}
+ function set(v){list.innerHTML='';normalizeBranches(v).forEach(b=>list.appendChild(card(b)));renumber()}
+ addBtn.onclick=()=>{const el=card({id:'branch-'+Date.now(),name:'',address:'',whatsapp:'',location:''});list.appendChild(el);renumber();el.querySelector('input').focus();if(onChange)onChange(get())};
+ set(initial);return{get,set}}
 function catalogOf(p){return asArray(field(p,['catalog','products','catalog_items','items']))
  .filter(x=>x&&typeof x==='object'&&(x.name||x.title))}
 function servicesOf(p){return asArray(field(p,['appointment_services','services','booking_services']))
@@ -222,12 +261,46 @@ function formatPrice(v,lang,currency){const n=Number(v);
  if(v===''||v==null||isNaN(n))return'';
  const num=n.toLocaleString(lang==='en'?'en-US':'ar-EG',{maximumFractionDigits:2});
  return num+' '+(currency&&currency!=='EGP'?currency:t(lang,'currency'))}
-function formatDate(v,lang){if(!v)return'';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v))?v+'T12:00:00':v);
- if(isNaN(d))return String(v);
- try{return d.toLocaleDateString(lang==='en'?'en-GB':'ar-EG',{year:'numeric',month:'short',day:'numeric'})}catch(e){return d.toISOString().slice(0,10)}}
-function formatDateTime(v,lang){if(!v)return'';const d=new Date(v);if(isNaN(d))return String(v);
- try{return d.toLocaleString(lang==='en'?'en-GB':'ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
- catch(e){return d.toISOString().slice(0,16).replace('T',' ')}}
+const MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function parseDateDMY(v){const raw=String(v||'').trim();if(!raw)return'';
+ let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+ if(m)return validISODate(+m[1],+m[2],+m[3]);
+ m=/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/.exec(raw);
+ if(m){const mon=MONTHS_EN.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase());
+  return mon<0?'':validISODate(+m[3],mon+1,+m[1])}
+ const d=new Date(raw);return isNaN(d)?'':isoLocal(d)}
+function validISODate(y,m,d){const dt=new Date(Date.UTC(y,m-1,d));
+ return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d
+  ?y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''}
+function isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function formatDateDMY(v){const iso=parseDateDMY(String(v||'').slice(0,10))||parseDateDMY(v);if(!iso)return'';
+ const[y,m,d]=iso.split('-').map(Number);return d+' '+MONTHS_EN[m-1]+' '+y}
+function formatDate(v){return formatDateDMY(v)}
+function formatDateTime(v){if(!v)return'';const d=new Date(v);if(isNaN(d))return formatDateDMY(v)||String(v);
+ let h=d.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;
+ return formatDateDMY(isoLocal(d))+' '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
+function enhanceDateInputs(root){if(typeof document==='undefined')return;
+ (root||document).querySelectorAll('input[data-date-dmy]').forEach(inp=>{
+  if(inp.dataset.dateEnhanced)return;inp.dataset.dateEnhanced='1';
+  inp.type='text';inp.dir='ltr';inp.lang='en';inp.placeholder='24 Dec 2026';inp.autocomplete='off';
+  inp.classList.add('ltr','date-dmy');
+  const wrap=document.createElement('span');wrap.className='date-picker-wrap';
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  const btn=document.createElement('button');btn.type='button';btn.className='date-picker-btn';
+  btn.textContent='📅';btn.setAttribute('aria-label','اختيار التاريخ');
+  const picker=document.createElement('input');picker.type='date';picker.className='date-picker-native';
+  picker.lang='en';picker.dir='ltr';picker.tabIndex=-1;picker.setAttribute('aria-hidden','true');
+  if(inp.dataset.min)picker.min=inp.dataset.min;
+  wrap.append(btn,picker);
+  const sync=()=>{const iso=parseDateDMY(inp.value);if(iso)picker.value=iso};
+  inp.addEventListener('blur',()=>{const iso=parseDateDMY(inp.value);
+   if(inp.value.trim()&&!iso){inp.setCustomValidity('اكتب التاريخ بصيغة 24 Dec 2026')}
+   else{inp.setCustomValidity('');if(iso)inp.value=formatDateDMY(iso)}});
+  inp.addEventListener('input',()=>inp.setCustomValidity(''));
+  picker.addEventListener('change',()=>{if(picker.value){inp.value=formatDateDMY(picker.value);
+   inp.setCustomValidity('');inp.dispatchEvent(new Event('input',{bubbles:true}));
+   inp.dispatchEvent(new Event('change',{bubbles:true}))}});
+  btn.onclick=()=>{sync();try{picker.showPicker()}catch(e){picker.focus();picker.click()}}})}
 
 /* ---------- order status / report helpers ---------- */
 const ORDER_STATUS={
@@ -327,10 +400,10 @@ function downloadQrSvg(url,filename){const qr=global.qrcode(0,'M');qr.addData(ur
  const blob=new Blob([qr.createSvgTag({cellSize:16,margin:64,scalable:true})],{type:'image/svg+xml'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename||'qr.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 global.LinkPlatform={BUTTON_DEFS,TEMPLATES,PUBLIC_I18N,BUTTON_LABELS_EN,slugify,validSlug,stableProfileUrl,defaultButtons,moveButton,
- demoProfile,esc,safeUrl,safeImageUrl,digits,waLink,waLinkText,telLink,cleanSource,campaignSource,withSource,
+ demoProfile,esc,safeUrl,safeImageUrl,digits,phoneDigits,validEgyptianMobile,validWhatsAppPhone,waLink,waLinkText,telLink,cleanSource,campaignSource,withSource,
  t,resolveLang,resolveThemePref,effectiveTheme,applyChrome,chromeHtml,ensurePublicStyles,
- profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,catalogOf,servicesOf,activeOffers,offerWindow,
- localized,formatPrice,formatDate,formatDateTime,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
+ profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,normalizeBranches,normalizeBranch,initBranchEditor,catalogOf,servicesOf,activeOffers,offerWindow,
+ localized,formatPrice,formatDate,formatDateTime,formatDateDMY,parseDateDMY,enhanceDateInputs,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
  rpc,rpcMissing,rpcFirst,saveLocalProfile,localProfile,verifyLocalProfile,localEvent,localEvents,localStats,localMonthlyReport,
  trackEvent,renderQr,downloadQrPng,downloadQrSvg};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.LinkPlatform;
