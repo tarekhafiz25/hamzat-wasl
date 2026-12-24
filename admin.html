@@ -58,8 +58,14 @@
 <div class="qrbox"><canvas id="standCanvas" width="1050" height="1780" style="width:min(420px,92vw);height:auto;border:1px solid #ddd"></canvas></div>
 <div class="row"><button class="btn" id="standPng">تنزيل الستاند PNG</button><button class="btn secondary" id="standSvg">تنزيل SVG</button>
 <button class="btn secondary" id="standPdf">طباعة / حفظ PDF</button></div></section>
-</main><img id="printStand" style="display:none" alt="">
-<script src="assets/config.js"></script><script src="assets/qrcode.js"></script><script src="assets/app.js"></script><script>
+
+<section class="card" id="pricingEditor"><h2>إعدادات الباقات والأسعار</h2>
+<p class="notice">الأسعار الحالية «حسب الاتفاق» وليست أسعارًا نهائية. عدّل هنا للمعاينة على هذا الجهاز، ثم انسخ الإعدادات إلى <span class="ltr" dir="ltr">assets/pricing.js</span> قبل النشر العام.</p>
+<div class="grid"><label>سعر الأساسية<input id="priceBasic" value="حسب الاتفاق"></label><label>سعر الاحترافية<input id="pricePro" value="حسب الاتفاق"></label><label>سعر VIP<input id="priceVip" value="حسب الاتفاق"></label></div>
+<label>ملاحظة الدفع والتفعيل<textarea id="paymentNoteAdmin">الدفع والتفعيل يدويًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</textarea></label>
+<div class="row"><button class="btn" type="button" id="savePricing">حفظ معاينة الأسعار</button><button class="btn secondary" type="button" id="copyPricing">نسخ إعدادات pricing.js</button></div><p id="pricingMsg" role="status"></p></section>
+</main><footer>همزة وصل · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer><img id="printStand" style="display:none" alt="">
+<script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/qrcode.js"></script><script src="assets/app.js"></script><script>
 const L=window.LinkPlatform,$=id=>document.getElementById(id);
 let buttons=L.defaultButtons(),logoData='',currentSlug='';
 $('template').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -194,4 +200,8 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{t
 a.download=(p.slug||'stand')+'-stand.svg';a.click()};
 $('standPdf').onclick=()=>{drawStand();$('printStand').src=$('standCanvas').toDataURL('image/png');setTimeout(()=>window.print(),100)};
 drawStand();
+
+function pricingFromAdmin(){const base=window.HamzatPricing;return{...base,paymentNote:$('paymentNoteAdmin').value.trim(),plans:{basic:{...base.plans.basic,price:$('priceBasic').value.trim()||'حسب الاتفاق'},pro:{...base.plans.pro,price:$('pricePro').value.trim()||'حسب الاتفاق'},vip:{...base.plans.vip,price:$('priceVip').value.trim()||'حسب الاتفاق'}}}}
+$('savePricing').onclick=()=>{localStorage.setItem('hamzat_pricing_preview',JSON.stringify(pricingFromAdmin()));$('pricingMsg').className='notice ok';$('pricingMsg').textContent='اتحفظت معاينة الأسعار على الجهاز ده. للنشر العام انسخ الإعدادات إلى assets/pricing.js.'};
+$('copyPricing').onclick=async()=>{const txt='window.HamzatPricing='+JSON.stringify(pricingFromAdmin(),null,2)+';';await navigator.clipboard.writeText(txt);$('pricingMsg').className='notice ok';$('pricingMsg').textContent='تم نسخ إعدادات pricing.js'};
 </script></body></html>

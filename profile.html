@@ -14,7 +14,7 @@ async function track(type,key){L.localEvent(slug,type,key);try{await L.rpc('link
 async function load(){let p=null;
 if(slug==='demo')p=L.demoProfile();
 else{try{p=await L.rpc('link_get_profile',{p_slug:slug})}catch(e){} if(!p)p=L.localProfile(slug)}
-if(!p){app.innerHTML='<section class="card"><h1>الصفحة غير موجودة أو غير مفعّلة</h1><p>اتأكد من الرابط أو تواصل مع صاحب النشاط.</p></section>';return}
+if(!p){app.innerHTML='<section class="card"><h1>الصفحة غير موجودة أو غير مفعّلة</h1><p>اتأكد من الرابط أو تواصل مع صاحب النشاط.</p><footer><a href="index.html">همزة وصل</a> · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer></section>';return}
 document.title=p.business_name;const c=p.colors||{};
 document.documentElement.style.setProperty('--primary',c.primary||'#0e7c3e');
 document.documentElement.style.setProperty('--accent',c.accent||'#c9a227');
@@ -28,7 +28,7 @@ ${p.logo_url?`<div><img class="logo" src="${L.esc(p.logo_url)}" alt="لوجو ${
 <h1>${L.esc(p.business_name)}</h1>${p.data?.tagline?`<p>${L.esc(p.data.tagline)}</p>`:''}
 ${p.data?.address?`<p class="muted">${L.esc(p.data.address)}</p>`:''}${p.data?.hours?`<p class="muted">${L.esc(p.data.hours)}</p>`:''}
 ${buttons||'<p class="notice">لسه مفيش روابط مفعّلة في الصفحة دي.</p>'}
-<p class="small muted">امسح QR أو قرّب موبايلك من NFC للوصول لنفس الصفحة دائمًا.</p></section>`;
+<p class="small muted">امسح QR أو قرّب موبايلك من NFC للوصول لنفس الصفحة دائمًا.</p><footer><a href="index.html">همزة وصل</a> · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer></section>`;
 app.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('click',async()=>{
  await track('click',el.dataset.key);
  if(el.dataset.key==='wallet'){try{await navigator.clipboard.writeText(el.dataset.wallet);el.textContent='تم نسخ رقم المحفظة ✓'}catch(e){}}}));

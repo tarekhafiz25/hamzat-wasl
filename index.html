@@ -14,10 +14,10 @@
 <section class="card"><h2>قوالب جاهزة</h2><div class="grid" id="templates"></div></section>
 
 <section class="card"><h2>الباقات</h2><div class="grid">
-<div class="card"><h3>أساسية</h3><div class="price">حسب الاتفاق</div><p>صفحة روابط + QR ثابت + تعديل بكلمة سر.</p></div>
-<div class="card"><h3>احترافية</h3><div class="price">حسب الاتفاق</div><p>كل الأساسية + إحصائيات + تصميم ستاند + أزرار مرتبة.</p></div>
-<div class="card"><h3>VIP</h3><div class="price">حسب الاتفاق</div><p>كل الاحترافية + دومين خاص عند توفره + دعم أولوية.</p></div>
-</div><p class="notice">الدفع والتفعيل يدوي حاليًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</p></section>
+<div class="card"><h3>أساسية</h3><div class="price" data-price="basic">حسب الاتفاق</div><p data-features="basic">صفحة روابط + QR ثابت + تعديل بكلمة سر.</p></div>
+<div class="card"><h3>احترافية</h3><div class="price" data-price="pro">حسب الاتفاق</div><p data-features="pro">كل الأساسية + إحصائيات + تصميم ستاند + أزرار مرتبة.</p></div>
+<div class="card"><h3>VIP</h3><div class="price" data-price="vip">حسب الاتفاق</div><p data-features="vip">كل الاحترافية + دومين خاص عند توفره + دعم أولوية.</p></div>
+</div><p class="notice" id="paymentNote">الدفع والتفعيل يدويًا بعد تأكيد صاحب المنصة. مفيش دفع إلكتروني مفعّل في النسخة دي.</p><p class="small muted">الأسعار قابلة للتعديل من إعدادات صاحب المنصة، ولا تُعتمد نهائيًا إلا بعد تأكيدها للعميل قبل الدفع.</p></section>
 
 <section class="card"><h2>اطلب صفحتك</h2><form id="orderForm">
 <label>اسم المحل أو النشاط<input name="customer_name" required maxlength="120"></label>
@@ -33,9 +33,9 @@
 <li>كلمات سر التعديل لا تُخزن كنص واضح في Supabase.</li>
 <li>الإحصائيات تسجل زيارة أو ضغطة زر فقط، من غير بيانات شخصية.</li>
 <li>الدومين الخاص يحتاج شراء وربط DNS قبل اعتباره رابطًا رسميًا.</li></ul></section>
-</main><footer>منصة روابط — نسخة MVP قبل النشر العام</footer>
-<script src="assets/config.js"></script><script src="assets/app.js"></script><script>
-const L=window.LinkPlatform;document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
+</main><footer>همزة وصل — كل روابطنا في مكان واحد · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
+<script src="assets/config.js"></script><script src="assets/pricing.js"></script><script src="assets/app.js"></script><script>
+const L=window.LinkPlatform;const pricing=JSON.parse(localStorage.getItem('hamzat_pricing_preview')||'null')||window.HamzatPricing;if(pricing){document.querySelectorAll('[data-price]').forEach(el=>{const plan=pricing.plans?.[el.dataset.price];if(plan)el.textContent=plan.price});document.querySelectorAll('[data-features]').forEach(el=>{const plan=pricing.plans?.[el.dataset.features];if(plan)el.textContent=plan.features});if(pricing.paymentNote)document.getElementById('paymentNote').textContent=pricing.paymentNote}document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
 document.getElementById('orderForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const msg=document.getElementById('orderMsg');
 const order={customer_name:f.get('customer_name'),phone:f.get('phone'),requested_slug:L.slugify(f.get('requested_slug')),plan:f.get('plan'),notes:f.get('notes')};
 try{await L.rpc('link_create_order',{p_order:order});msg.className='notice ok';msg.textContent='وصل طلبك. صاحب المنصة هيتواصل معاك لتأكيد الدفع والتفعيل.';e.target.reset()}
