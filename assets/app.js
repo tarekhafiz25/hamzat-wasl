@@ -402,12 +402,100 @@ function downloadQrPng(url,filename){const qr=global.qrcode(0,'M');qr.addData(ur
 function downloadQrSvg(url,filename){const qr=global.qrcode(0,'M');qr.addData(url);qr.make();
  const blob=new Blob([qr.createSvgTag({cellSize:16,margin:64,scalable:true})],{type:'image/svg+xml'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename||'qr.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- ease-of-filling helpers ---------- */
+const ACTIVITY_CARDS=[
+ {key:'restaurant',icon:'🍕',label:'مطعم',hint:'منيو وطلب واتساب',menuLabel:'رابط المنيو الإلكتروني',example:'بيتزا فريش'},
+ {key:'cafe',icon:'☕',label:'كافيه',hint:'منيو وحجز طاولة',menuLabel:'رابط منيو الكافيه',example:'كافيه النيل'},
+ {key:'shop',icon:'🛍️',label:'محل',hint:'منتجات وعروض',menuLabel:'رابط المتجر أو المنتجات',example:'محل النور'},
+ {key:'library',icon:'📚',label:'مكتبة',hint:'كتب وأدوات وطلبات',menuLabel:'رابط مكتبة المنتجات',example:'مكتبة الغندور'},
+ {key:'clinic',icon:'🩺',label:'عيادة',hint:'حجز موعد وموقع',menuLabel:'رابط خدمات العيادة',example:'عيادة الشفاء'},
+ {key:'salon',icon:'✂️',label:'صالون',hint:'خدمات وحجز موعد',menuLabel:'رابط الخدمات والأسعار',example:'صالون لمسة'},
+ {key:'company',icon:'🏢',label:'شركة',hint:'خدمات وتواصل',menuLabel:'رابط موقع الشركة أو خدماتها',example:'شركة الأفق'},
+ {key:'personal',icon:'👤',label:'صفحة شخصية',hint:'روابطي وأعمالي',menuLabel:'رابط أعمالي أو موقعي',example:'أحمد محمد'}];
+const COLOR_PALETTES=[
+ {key:'emerald-gold',label:'زمردي وذهبي',primary:'#007a4d',accent:'#c9a227',bg:'#f4faf2'},
+ {key:'navy-gold',label:'كحلي وذهبي',primary:'#17365d',accent:'#c9a227',bg:'#f3f6fb'},
+ {key:'black-red',label:'أسود وأحمر',primary:'#b01e28',accent:'#f3d27a',bg:'#fff7f2'},
+ {key:'purple-rose',label:'بنفسجي ووردي',primary:'#6d28d9',accent:'#f0abfc',bg:'#faf5ff'},
+ {key:'teal-sand',label:'تركوازي ورملي',primary:'#0f766e',accent:'#d6a94a',bg:'#f0fdfa'},
+ {key:'brown-cream',label:'بني وكريمي',primary:'#7c4a21',accent:'#d4af37',bg:'#fffaf0'}];
+function detectLink(raw){
+ const v=String(raw||'').trim();if(!v)return null;
+ if(validWhatsAppPhone(v)||/^01[0125]\d{8}$/.test(phoneDigits(v)))return{field:'phone',label:'واتساب',value:v};
+ let url=v;if(!/^https?:\/\//i.test(url))url='https://'+url;
+ let u;try{u=new URL(url)}catch(e){return null}
+ const host=u.hostname.replace(/^www\./,'').toLowerCase(),path=u.pathname.toLowerCase();
+ if(host==='wa.me'||host==='api.whatsapp.com'||host.endsWith('whatsapp.com')){
+  const num=phoneDigits(u.pathname+u.search);return{field:'phone',label:'واتساب',value:num?('+'+num):v,url}}
+ if(host==='facebook.com'||host==='m.facebook.com'||host==='fb.com'||host.endsWith('.facebook.com'))return{field:'facebook',label:'فيسبوك',value:url,url};
+ if(host==='instagram.com'||host.endsWith('.instagram.com'))return{field:'instagram',label:'إنستجرام',value:url,url};
+ if(host==='maps.app.goo.gl'||host==='goo.gl'||host==='maps.google.com'||((host==='google.com'||host.endsWith('.google.com'))&&(path.includes('/maps')||u.searchParams.has('q')))||host==='maps.google.co.uk')return{field:'location',label:'اللوكيشن / Maps',value:url,url};
+ if(host==='ipn.eg'||host.includes('instapay')||/@instapay$/i.test(v))return{field:'instapay',label:'InstaPay',value:v,url};
+ if(/menu|menيو|order|shop|store|متجر|منيو/i.test(host+path))return{field:'menu',label:'المنيو الإلكتروني',value:url,url};
+ return{field:'menu',label:'رابط موقع/منيو',value:url,url,uncertain:true}}
+function importHints(raw){
+ const det=detectLink(raw);if(!det)return null;
+ let name='',slug='';
+ try{const u=new URL(det.url||('https://'+String(raw).trim()));
+  const parts=u.pathname.split('/').filter(Boolean).map(x=>decodeURIComponent(x).replace(/[-_]+/g,' ').trim()).filter(x=>x&&!/^(p|reel|share|profile\.php|maps|place)$/i.test(x));
+  const last=parts[parts.length-1]||'';
+  if(det.field==='facebook'||det.field==='instagram'||det.field==='menu'){slug=slugify(last);if(last&&!/^\d+$/.test(last))name=last.replace(/\b\w/g,c=>c.toUpperCase())}
+  if(det.field==='location'){const q=u.searchParams.get('q')||u.searchParams.get('query')||'';if(q&&!/^-?\d+\.\d+/.test(q))name=q}
+ }catch(e){}
+ return{...det,suggestedName:name,suggestedSlug:slug,needsReview:true,
+  message:'حطينا الرابط في مكانه. راجع الاسم والبيانات بنفسك؛ المتصفح ممكن يمنع قراءة صفحة فيسبوك/المنيو، فمش هنخترع بيانات مش متأكدين منها.'}}
+function descriptionTemplate(input){
+ const name=String(input?.name||'نشاطنا').trim()||'نشاطنا';
+ const area=String(input?.area||'').trim();
+ const card=ACTIVITY_CARDS.find(x=>x.key===input?.template)||ACTIVITY_CARDS[2];
+ const endings={restaurant:'اطلب بسهولة من المنيو وكلمنا واتساب',cafe:'مشروبات وحلويات وحجز سهل من مكان واحد',shop:'منتجات وعروض وتواصل سريع من مكان واحد',library:'كتب وأدوات وطلبات جملة وقطاعي من مكان واحد',clinic:'حجز موعد وتواصل وموقع العيادة من مكان واحد',salon:'خدمات وحجز موعد وتواصل سريع من مكان واحد',company:'خدماتنا وروابط التواصل الرسمية في مكان واحد',personal:'كل روابطي وأعمالي ووسائل التواصل في مكان واحد'};
+ return name+(area?' — '+area:'')+'، '+endings[card.key]+'.'}
+function rgbHex(r,g,b){return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+function dominantColorsFromPixels(data,limit){
+ const buckets=new Map();
+ const step=Math.max(4,Math.floor(data.length/16000)*4);for(let i=0;i+3<data.length;i+=step){const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+  if(a<180)continue;const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  if(max>245&&min>235)continue;if(max<18)continue;
+  const key=[r>>5,g>>5,b>>5].join(',');const old=buckets.get(key)||{r:0,g:0,b:0,n:0};
+  old.r+=r;old.g+=g;old.b+=b;old.n++;buckets.set(key,old)}
+ return[...buckets.values()].sort((a,b)=>b.n-a.n).slice(0,limit||4).map(x=>rgbHex(x.r/x.n,x.g/x.n,x.b/x.n))}
+function paletteFromLogoColors(colors){
+ const c=(colors||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x));
+ if(!c.length)return null;
+ return{primary:c[0],accent:c[1]||'#c9a227',bg:'#fffdf7',colors:c}}
+function validateFieldValue(name,value){
+ const v=String(value||'').trim();if(!v)return'';
+ if(name==='phone')return validWhatsAppPhone(v)?'':'رقم واتساب العميل ناقص أو غير صحيح. مثال: 01012345678';
+ if(name==='call'||name==='wallet')return validWhatsAppPhone(v)||validEgyptianMobile(v)?'':'الرقم ناقص أو غير صحيح. مثال: 01012345678';
+ if(name==='requested_slug'||name==='short_slug')return validSlug(slugify(v))?'':'الرابط بالإنجليزي حروف صغيرة وأرقام وشرطات، 3 حروف على الأقل. مثال: my-shop';
+ if(['menu','facebook','instagram','location','review','order_status'].includes(name))return safeUrl(v)?'':'الرابط مش مظبوط. انسخه كامل زي https://example.com';
+ if(name==='instapay')return v.length>=3?'':'اكتب عنوان أو رابط InstaPay كامل.';
+ if(name==='offer_start'||name==='offer_end')return parseDateDMY(v)?'':'اكتب التاريخ بصيغة 24 Dec 2026';
+ return''}
+function expectedSlug(order){const d=(order&&order.client_data)||{};
+ return slugify(order?.requested_slug||d.short_slug||order?.customer_name||'')||'your-page'}
+function profileFromOrder(order){
+ const d=(order&&order.client_data)||{};const slug=expectedSlug(order);
+ return{slug,business_name:String(order?.customer_name||'').trim(),template:d.template||'shop',plan:order?.plan||'basic',
+  status:d.trial_requested?'trial':'active',
+  colors:d.colors||{primary:'#007a4d',accent:'#c9a227',bg:'#f4faf2'},
+  logo_url:d.logo_url||'',custom_domain:d.custom_domain||'',
+  data:{tagline:d.tagline||'',whatsapp:order?.phone||'',call:d.call||'',menu:d.menu||'',facebook:d.facebook||'',
+   instagram:d.instagram||'',location:d.location||'',review:d.review||'',instapay:d.instapay||'',wallet:d.wallet||'',
+   address:d.address||'',hours:d.hours||'',branches:normalizeBranches(d.branches||[]),
+   offer:d.offer||{text:'',start:'',end:''},offers:d.offer&&d.offer.text?[{title:d.offer.text,starts_at:d.offer.start||'',ends_at:d.offer.end||''}]:[],
+   appointments_enabled:!!d.appointments_enabled,appointment_enabled:!!d.appointments_enabled,
+   order_status:d.order_status||'',short_slug:d.short_slug||'',trial_requested:!!d.trial_requested,
+   coupon_code:d.coupon_code||'',notes:order?.notes||''},
+  buttons:Array.isArray(d.buttons)&&d.buttons.length?d.buttons:defaultButtons()}}
+
 global.LinkPlatform={BUTTON_DEFS,TEMPLATES,PUBLIC_I18N,BUTTON_LABELS_EN,slugify,validSlug,stableProfileUrl,defaultButtons,moveButton,
  demoProfile,esc,safeUrl,safeImageUrl,digits,phoneDigits,validEgyptianMobile,validWhatsAppPhone,waLink,waLinkText,telLink,cleanSource,campaignSource,withSource,
  t,resolveLang,resolveThemePref,effectiveTheme,applyChrome,chromeHtml,ensurePublicStyles,
  profileData,field,asArray,isTrialProfile,isPausedProfile,branchesOf,normalizeBranches,normalizeBranch,initBranchEditor,catalogOf,servicesOf,activeOffers,offerWindow,
  localized,formatPrice,formatDate,formatDateTime,formatDateDMY,parseDateDMY,formatMonth,parseMonth,enhanceDateInputs,ORDER_STATUS,orderStatusMeta,monthKey,monthRange,csvCell,buildCsv,downloadText,
  rpc,rpcMissing,rpcFirst,saveLocalProfile,localProfile,verifyLocalProfile,localEvent,localEvents,localStats,localMonthlyReport,
- trackEvent,renderQr,downloadQrPng,downloadQrSvg};
+ trackEvent,renderQr,downloadQrPng,downloadQrSvg,ACTIVITY_CARDS,COLOR_PALETTES,detectLink,importHints,descriptionTemplate,dominantColorsFromPixels,paletteFromLogoColors,validateFieldValue,expectedSlug,profileFromOrder};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.LinkPlatform;
 })(typeof window!=='undefined'?window:globalThis);
