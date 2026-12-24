@@ -77,7 +77,7 @@ assert.ok(L.validWhatsAppPhone('+20 101 234 5678'),'international Egyptian Whats
 assert.ok(L.validWhatsAppPhone('٠١٠١٢٣٤٥٦٧٨'),'Arabic-Indic digits accepted');
 assert.ok(!L.validEgyptianMobile('0100')&&L.validEgyptianMobile('01012345678')&&!L.validEgyptianMobile('+14155552671'),'Vodafone sender must be complete Egyptian mobile');
 
-const phoneGateTests=(function domPhoneGates(){
+function makeDom(storageMap=new Map()){
  const vm=require('vm');
  class El{constructor(tag='div'){this.tagName=tag.toUpperCase();this.dataset={};this.style={};this.children=[];
    this._classes=new Set();this.hidden=false;this.value='';this.checked=false;this.type='text';this.name='';
@@ -88,15 +88,15 @@ const phoneGateTests=(function domPhoneGates(){
   set innerHTML(v){this._innerHTML=String(v)}get innerHTML(){return this._innerHTML}
   set className(v){this._classes=new Set(String(v).split(/\s+/).filter(Boolean))}get className(){return[...this._classes].join(' ')}
   setAttribute(k,v){this[k]=v}getAttribute(k){return this[k]}
-  addEventListener(ev,fn){(this._listeners[ev]=this._listeners[ev]||[]).push(fn)}
+  addEventListener(ev,fn){(this._listeners[ev]=this._listeners[ev]||[]).push(fn)}dispatchEvent(ev){(this._listeners[ev.type]||[]).forEach(fn=>fn({target:this}));return true}
   closest(){return null}focus(){this.focused=true}reportValidity(){this.reported=true;return !this.customValidity}
   setCustomValidity(v){this.customValidity=v}scrollIntoView(){}
   querySelectorAll(){return this._required||[]}querySelector(){return null}}
  const byId={};const mk=(id,tag)=>{const e=new El(tag);e.id=id;byId[id]=e;return e};
  ['templates','orderTemplate','orderButtons','previewBtn','previewFrame','pagePreview','previewShield','editPreviewBtn',
-  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle','depositDateTimeValue','depositDateTimeError','logoUploadBtn','logoRemoveBtn','logoFile','logoUploadPreview','logoPlaceholder','logoError','activityCards','activityHint','paletteGrid','logoColorsBtn','logoColorsMsg','describeBtn','smartLink','smartLinkBtn','importLinkBtn','smartLinkMsg','geoBtn','geoMsg','livePreview1','livePreview2','expectedLink','expectedLinkPreview','expectedLinkFinal','draftMsg','menuLabel']
+  'confirmPreviewBtn','orderSubmit','orderMsg','orderWa','orderCard','phoneError','depositSenderError','themeToggle','langToggle','depositDateTimeValue','depositDateTimeError','logoUploadBtn','logoRemoveBtn','logoFile','logoUploadPreview','logoPlaceholder','logoError','activityCards','activityHint','paletteGrid','logoColorsBtn','logoColorsMsg','describeBtn','smartLink','smartLinkBtn','importLinkBtn','smartLinkMsg','importSuggestion','importSuggestedName','importSuggestedSlug','importSuggestedLink','importSuggestedField','applyImportBtn','dismissImportBtn','draftBar','draftBarText','clearDraftBtn','geoBtn','geoMsg','livePreview1','livePreview2','expectedLink','expectedLinkPreview','expectedLinkFinal','draftMsg','menuLabel']
   .forEach(id=>mk(id));
- byId.orderSubmit.disabled=true;byId.phoneError.hidden=true;byId.depositSenderError.hidden=true;
+ byId.orderSubmit.disabled=true;byId.phoneError.hidden=true;byId.depositSenderError.hidden=true;byId.draftBar.hidden=true;byId.importSuggestion.hidden=true;
  const form=mk('orderForm','form');form.elements={};
  const field=(name,value='',type='text')=>{const e=new El(type==='select'?'select':'input');e.name=name;e.value=value;e.type=type;form.elements[name]=e;return e};
  field('customer_name','محل اختبار');field('template','shop','select');field('plan','basic','select');
@@ -124,16 +124,19 @@ const phoneGateTests=(function domPhoneGates(){
  let rpcCalls=0;const origRpc=L.rpc;L.rpc=async()=>{rpcCalls++;return{id:'00000000-0000-4000-8000-000000000001',order_code:'TEST0001'}};
  class FakeFormData{constructor(f){this.f=f}get(n){const e=this.f.elements[n];if(!e)return null;
   return e.type==='checkbox'?(e.checked?'on':null):e.value}}
- const sandbox={console,alert(){},setTimeout,clearTimeout,document:documentStub,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{clipboard:{writeText:async()=>{}}},
-  location:{href:'https://example.test/hamzat-wasl/index.html'},URL,FormData:FakeFormData,Image:class{},
-  LinkPlatform:L,HamzatPricing:undefined,addEventListener(){},open(){}};
+ const windowListeners={};const sandbox={console,alert(){},Event:class{constructor(type){this.type=type}},setTimeout,clearTimeout,document:documentStub,localStorage:{getItem:k=>storageMap.has(k)?storageMap.get(k):null,setItem:(k,v)=>storageMap.set(k,String(v)),removeItem:k=>storageMap.delete(k)},navigator:{clipboard:{writeText:async()=>{}}},
+  location:{href:'https://example.test/hamzat-wasl/index.html',reload(){this.reloaded=true}},URL,FormData:FakeFormData,Image:class{},
+  LinkPlatform:L,HamzatPricing:undefined,addEventListener:(ev,fn)=>{(windowListeners[ev]=windowListeners[ev]||[]).push(fn)},open(){}};
  sandbox.window=sandbox;sandbox.globalThis=sandbox;
  const scripts=[...index.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
  assert.ok(scripts.length,'inline script found');
  vm.runInNewContext(scripts[scripts.length-1],sandbox,{filename:'index-inline.js'});
  const visibleStep=()=>steps.findIndex(x=>!x.hidden)+1;
  const submit=async()=>{for(const fn of form._listeners.submit||[])await fn({preventDefault(){},target:form})};
- return (async()=>{
+ return{byId,form,phone,sender,confirmed,steps,dots,next2,next5,back1,storageMap,windowListeners,visibleStep,submit,origRpc,getRpcCalls:()=>rpcCalls};
+}
+const phoneGateTests=(async()=>{
+ const{byId,form,phone,sender,confirmed,next2,next5,storageMap,windowListeners,visibleStep,submit,origRpc,getRpcCalls}=makeDom();
   /* Gate 1: phone error wins whether activity is missing or preselected */
   form.elements.template.value='';next2.onclick();
   assert.strictEqual(visibleStep(),1,'missing activity does not hide phone gate');
@@ -165,18 +168,43 @@ const phoneGateTests=(function domPhoneGates(){
   sender.value='01012345678';next5.onclick();assert.strictEqual(visibleStep(),5,'complete sender reaches WhatsApp step');
   /* Gate 5a: submit with customer WhatsApp turned incomplete */
   phone.value='0100';await submit();
-  assert.strictEqual(rpcCalls,0,'submit blocked before RPC for incomplete customer phone');
+  assert.strictEqual(getRpcCalls(),0,'submit blocked before RPC for incomplete customer phone');
   assert.strictEqual(visibleStep(),1,'submit returns to data step');
   assert.strictEqual(form.elements.customer_name.value,'محل اختبار','order data preserved after blocked submit');
   /* Gate 5b: submit with Vodafone sender turned incomplete */
   phone.value='01012345678';next2.onclick();byId.previewBtn.onclick();byId.confirmPreviewBtn.onclick();
   next5.onclick();assert.strictEqual(visibleStep(),5,'back at WhatsApp step for sender submit gate');
   sender.value='0100';await submit();
-  assert.strictEqual(rpcCalls,0,'submit blocked before RPC for incomplete Vodafone sender');
+  assert.strictEqual(getRpcCalls(),0,'submit blocked before RPC for incomplete Vodafone sender');
   assert.strictEqual(visibleStep(),4,'submit returns to deposit step for sender fix');
+  /* Draft autosave: input + pagehide flush writes shared localStorage */
+  form.elements.customer_name.value='مسودة محفوظة';form.elements.phone.value='01012345678';
+  (form._listeners.input||[]).forEach(fn=>fn({target:form.elements.customer_name}));
+  (windowListeners.pagehide||[]).forEach(fn=>fn());
+  const savedDraft=JSON.parse(storageMap.get('hamzat_order_draft_v1')||'{}');
+  assert.strictEqual(savedDraft.values.customer_name,'مسودة محفوظة','draft flushed on pagehide');
+  assert.ok(savedDraft.step>=1,'draft saves current step (clamped to 2 on restore)');
+  /* Import suggestion card explicit before apply */
+  byId.smartLink.value='https://facebook.com/pizza-fresh';byId.importLinkBtn.onclick();
+  assert.strictEqual(byId.importSuggestion.hidden,false,'import suggestion card visible');
+  assert.ok(byId.importSuggestedName.textContent.includes('Pizza Fresh'),'suggested name shown: '+byId.importSuggestedName.textContent);
+  assert.strictEqual(byId.importSuggestedSlug.textContent,'pizza-fresh','suggested slug shown');
+  assert.ok(byId.importSuggestedLink.textContent.includes('facebook.com/pizza-fresh'),'suggested link shown');
+  assert.strictEqual(form.elements.facebook.value,'','import not applied before review');
+  byId.applyImportBtn.onclick();
+  assert.ok(form.elements.facebook.value.includes('facebook.com/pizza-fresh'),'import applied after review');
+  assert.strictEqual(byId.importSuggestion.hidden,true,'suggestion card hides after apply');
+  /* Reload simulation: fresh DOM, same localStorage, draft restored */
+  const again=makeDom(storageMap);
+  assert.strictEqual(again.form.elements.customer_name.value,'مسودة محفوظة','draft restored after reload');
+  assert.strictEqual(again.form.elements.phone.value,'01012345678','draft phone restored after reload');
+  assert.strictEqual(again.visibleStep(),2,'draft step restored clamped to links step');
+  assert.strictEqual(again.byId.draftBar.hidden,false,'draft restored notice visible');
+  assert.ok(again.byId.draftBarText.textContent.includes('رجعنا مسودة'),'draft notice text shown');
+  again.byId.clearDraftBtn.onclick();
+  assert.ok(!storageMap.has('hamzat_order_draft_v1'),'clear draft button removes storage');
   L.rpc=origRpc;
- })().catch(e=>{L.rpc=origRpc;console.error(e);process.exit(1)});
-})();
+ })().catch(e=>{console.error(e);process.exit(1)});
 
 phoneGateTests.then(()=>
 assert.ok(index.includes('id="orderBranches"')&&admin.includes('id="adminBranches"'),'repeatable branch editor'));
@@ -233,7 +261,10 @@ assert.strictEqual(hints.field,'facebook');assert.ok(hints.needsReview&&hints.me
 assert.ok(index.includes('importLinkBtn')&&index.includes('importHints'),'import from menu/Facebook link');
 assert.ok(L.descriptionTemplate({name:'بيتزا فريش',template:'restaurant',area:'سكينة'}).includes('بيتزا فريش — سكينة'));
 assert.ok(index.includes('describeBtn')&&index.includes('مش ذكاء اصطناعي'),'local description generator editable');
-assert.ok((index.match(/data-help=/g)||[]).length>=4&&index.includes('مش عارف')&&index.includes('هبعتها واتساب بعدين'),'help beside hard fields');
+assert.ok((index.match(/data-help=/g)||[]).length>=12&&index.includes('مش عارف')&&index.includes('هبعتها واتساب بعدين'),'help beside hard fields');
+for(const label of['اسم النشاط *','نوع النشاط *','الباقة *','واتساب العميل *','شعار النشاط','رقم الاتصال','فيسبوك','إنستجرام'])assert.ok(index.includes(label+' <button class="help-btn"'),'visible مش عارف beside '+label);
+assert.ok(index.includes('id="draftBar"')&&index.includes('id="clearDraftBtn"')&&index.includes("window.addEventListener('pagehide',flushDraft)")&&index.includes('Math.min(2,Math.max(1,parseInt(d.step'),'draft notice/clear/pagehide/step restore');
+assert.ok(index.includes('id="importSuggestion"')&&index.includes('طبّق الاقتراح')&&index.includes('showImportSuggestion'),'explicit import suggestion card');
 assert.ok(index.includes('مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل')&&index.includes('profile.html?slug=your-page'),'expected link inactive until activation');
 const mockOrder={customer_name:'بيتزا فريش',phone:'01012345678',requested_slug:'pizza-fresh',plan:'pro',notes:'note',client_data:{template:'restaurant',tagline:'طعم',area:'سكينة',logo_url:'data:image/webp;base64,AAA',colors:{primary:'#b01e28',accent:'#c9a227',bg:'#fff7f2'},call:'01012345678',menu:'https://example.com/menu',facebook:'https://facebook.com/pf',instagram:'',location:'https://maps.example',review:'',instapay:'x@instapay',wallet:'01012345678',address:'سكينة',hours:'يوميًا',branches:[{name:'الرئيسي',address:'سكينة',whatsapp:'01012345678',location:'https://maps.example'}],offer:{text:'خصم',start:'2026-12-24',end:'2027-01-07'},appointments_enabled:true,order_status:'https://example.com/track',custom_domain:'',short_slug:'',trial_requested:false,buttons:L.defaultButtons()}};
 const prof=L.profileFromOrder(mockOrder);
