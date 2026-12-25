@@ -231,3 +231,4 @@ body.dark .import-suggestion{background:#123f2e;color:#f4fff7}
 details.journey summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 div.journey #draftMsg:empty{display:none}
 @media(max-width:640px){.grid,.row{grid-template-columns:1fr!important;display:grid!important;gap:10px}.row>*{width:100%}input,select,textarea,button{max-width:100%;box-sizing:border-box}.ltr{overflow-wrap:anywhere}}
+body{background:#f7f7f2!important;color:#17231b!important}.card,.hero{background:#fff!important;color:#17231b!important;border:1px solid #e3e8e1!important;box-shadow:none!important}.btn{background:#16a34a!important;color:#fff!important;border:0!important}input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #cfd8cf!important}
