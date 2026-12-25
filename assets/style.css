@@ -226,3 +226,7 @@ body.dark .import-suggestion{background:#123f2e;color:#f4fff7}
 @media(max-width:390px){.import-suggestion dl{grid-template-columns:1fr}.help-btn{margin-inline-start:4px}}
 
 @media(max-width:360px){.smart-box .row>*{flex-basis:100%}.live-preview>summary{align-items:flex-start;flex-direction:column;gap:2px}}
+
+[hidden]{display:none!important}
+details.journey summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+div.journey #draftMsg:empty{display:none}
