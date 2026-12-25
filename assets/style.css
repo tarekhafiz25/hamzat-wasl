@@ -230,3 +230,4 @@ body.dark .import-suggestion{background:#123f2e;color:#f4fff7}
 [hidden]{display:none!important}
 details.journey summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 div.journey #draftMsg:empty{display:none}
+@media(max-width:640px){.grid,.row{grid-template-columns:1fr!important;display:grid!important;gap:10px}.row>*{width:100%}input,select,textarea,button{max-width:100%;box-sizing:border-box}.ltr{overflow-wrap:anywhere}}
