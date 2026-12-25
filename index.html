@@ -1,11 +1,11 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261224-1245"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261224-1245"></head><body><main class="wrap">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="hamzat-version" content="20261225-2230"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="صفحة واحدة لكل روابط نشاطك برابط ثابت وQR. تبدأ من 499 جنيه في السنة."><meta property="og:title" content="همزة وصل"><meta property="og:description" content="صفحة واحدة لكل روابط نشاطك برابط ثابت وQR. تبدأ من 499 جنيه في السنة."><meta property="og:image" content="https://tarekhafiz25.github.io/hamzat-wasl/assets/logo.png"><meta property="og:url" content="https://tarekhafiz25.github.io/hamzat-wasl/"><title>همزة وصل — كل روابطنا في مكان واحد</title><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="assets/style.css?v=20261225-2230"></head><body><main class="wrap">
 <section class="hero simple-hero"><img class="brandlogo" src="assets/logo.png" alt="شعار همزة وصل"><h1>همزة وصل</h1><p class="tagline">كل روابطنا في مكان واحد</p>
 <a class="btn start-btn" href="#orderCard">ابدأ صفحتك</a>
 <p class="price-hint">يبدأ من 499 جنيه/سنة · عربون 200 جنيه</p>
 <div class="tiny-steps" aria-label="الخطوات"><span>✍️ اكتب</span><span>👀 عاين</span><span>🔗 استلم</span></div></section>
 <section class="card wizard" id="orderCard"><h2>ابدأ صفحتك</h2>
-<div class="journey" aria-label="رحلة إنشاء الرابط"><b>إزاي الرابط هيتعمل؟</b><ol><li>تملأ بياناتك</li><li>تشوف معاينة نظيفة</li><li>تدفع عربون 200 جنيه</li><li>تبعت صورة الإيصال واتساب</li><li>نراجع الإيصال ونفعّل الصفحة</li><li>يوصلك رابط ثابت وQR</li></ol><p>الرابط اللي تحت ده متوقع ومحجوز لطلبك، لكنه <b>مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل</b>.</p><p class="expected-link ltr" dir="ltr" id="expectedLink">profile.html?slug=hamzat-page</p><p class="small" id="draftMsg" role="status"></p></div>
+<details class="journey" aria-label="رحلة إنشاء الرابط"><summary><b>إزاي الرابط هيتعمل؟</b></summary><ol><li>تملأ بياناتك</li><li>تشوف معاينة نظيفة</li><li>تدفع عربون 200 جنيه</li><li>تبعت صورة الإيصال واتساب</li><li>نراجع الإيصال ونفعّل الصفحة</li><li>يوصلك رابط ثابت وQR</li></ol><p>ده شكل رابطك، لكنه <b>مش هيشتغل إلا بعد مراجعة الإيصال والتفعيل</b>.</p></details><div class="journey"><p class="expected-link ltr" dir="ltr" id="expectedLink">profile.html?slug=hamzat-page</p><p class="small" id="draftMsg" role="status"></p></div>
 <div class="notice ok draft-bar" id="draftBar" role="status" hidden><span id="draftBarText">رجعنا مسودة بياناتك المحفوظة على الجهاز ده.</span> <button class="help-btn" type="button" id="clearDraftBtn">امسح المسودة وابدأ من جديد</button></div>
 <div class="progress" aria-label="تقدم الطلب"><span data-dot="1" class="active">1<br>بياناتك</span><span data-dot="2">2<br>روابطك</span><span data-dot="3">3<br>المعاينة</span><span data-dot="4">4<br>العربون</span><span data-dot="5">5<br>واتساب</span></div>
 <form id="orderForm" novalidate>
@@ -18,7 +18,7 @@
 <details class="optional"><summary>إضافات اختيارية</summary><label>InstaPay الخاص بالنشاط<input name="instapay" class="ltr" dir="ltr"></label><label>رقم محفظة النشاط<input name="wallet" class="ltr" dir="ltr" inputmode="tel" placeholder="01012345678"><span class="notice err field-error" data-error-for="wallet" hidden></span></label><button class="btn secondary same-number" type="button" data-same-number="wallet">نفس رقم الواتساب</button><label>ملاحظات<textarea name="notes" maxlength="1000"></textarea></label><label>بعد العربون، تحب تبدأ بتجربة ٧ أيام؟<select name="trial_requested"><option value="yes">أيوه، بعد العربون تجربة ٧ أيام (صفحة التجربة بعلامة مائية)</option><option value="no">لا، تفعيل مباشر بعد العربون</option></select></label><label>كوبون خصم إن وجد<input name="coupon_code" class="ltr" dir="ltr" maxlength="40" placeholder="CODE"></label><div class="field-block"><span class="field-title">الفروع</span><div id="orderBranches"></div></div><label>عرض مؤقت<textarea name="offer_text" maxlength="300" placeholder="خصم ٢٠٪ هذا الأسبوع"></textarea></label><label>بداية العرض<input name="offer_start" data-date-dmy class="ltr" dir="ltr" lang="en" placeholder="24 Dec 2026"></label><label>نهاية العرض<input name="offer_end" data-date-dmy class="ltr" dir="ltr" lang="en" placeholder="24 Dec 2026"></label><label>حجز المواعيد<select name="appointments_enabled"><option value="no">مش محتاج</option><option value="yes">فعّل طلب حجز موعد</option></select></label><label>رابط متابعة الطلبات<input name="order_status" class="ltr" dir="ltr" type="url"></label><label>دومين خاص مطلوب<input name="custom_domain" class="ltr" dir="ltr" placeholder="links.example.com"></label><label>رابط قصير بديل<input name="short_slug" class="ltr" dir="ltr" placeholder="my-shop"></label>
 <p class="small muted">بعد دفع العربون 200 جنيه ومراجعة الإيصال تبدأ تجربة ٧ أيام بعلامة مائية على صفحة التجربة، وبعدها التفعيل النهائي وسداد الباقي. الكوبون يراجعه صاحب المنصة.</p><h3>ترتيب الأزرار</h3><div id="orderButtons"></div></details>
 <details class="live-preview" open><summary>معاينة حية أثناء الكتابة <span>اضغط للإخفاء أو الإظهار</span></summary><div id="livePreview2" aria-live="polite"></div></details><div class="row"><button class="btn secondary" type="button" data-back="1">رجوع</button><button class="btn" type="button" id="previewBtn">شوف المعاينة</button></div></section>
-<section class="wstep" data-step="3" hidden><h3>شوف المعاينة</h3><div id="previewSection"><h3>معاينة صفحتك</h3><p class="small muted">دي صفحتك زي ما العميل هيشوفها بالظبط، من غير علامة مائية.</p><p class="notice">رابطك المتوقع: <span class="ltr" dir="ltr" id="expectedLinkPreview"></span><br>الرابط محجوز لطلبك، لكنه مش هيشتغل إلا بعد دفع عربون 200 جنيه وإرسال الإيصال واتساب ومراجعته وتفعيل الصفحة.</p>
+<section class="wstep" data-step="3" hidden><h3>شوف المعاينة</h3><div id="previewSection"><h3>معاينة صفحتك</h3><p class="small muted">دي صفحتك زي ما العميل هيشوفها بالظبط، من غير علامة مائية.</p><p class="notice">رابطك المتوقع: <span class="ltr" dir="ltr" id="expectedLinkPreview"></span><br>الرابط مش هيشتغل إلا بعد دفع عربون 200 جنيه وإرسال الإيصال واتساب ومراجعته وتفعيل الصفحة.</p>
 <div class="phoneframe preview-protected" id="previewFrame"><div id="pagePreview" class="pagepreview"></div><div class="preview-shield" id="previewShield" hidden>المعاينة مخفية مؤقتًا<br><span>ارجع للصفحة لعرضها</span></div></div>
 </div>
 <div class="row"><button class="btn secondary" type="button" id="editPreviewBtn">عدّل</button><button class="btn" type="button" id="confirmPreviewBtn">المعاينة صح</button></div></section>
@@ -47,24 +47,22 @@
 <div class="row"><button class="btn secondary" type="button" data-back="4">رجوع</button></div></section>
 </form></section>
 <details class="more"><summary>عايز تعرف أكتر؟</summary>
-<div class="toolbar"><button type="button" id="langToggle">English</button><button type="button" id="themeToggle">🌙 ليلي</button><a class="btn secondary" href="status.html">متابعة طلبي</a><a class="btn secondary" href="profile.html?slug=demo">شوف مثال</a></div>
+<div class="toolbar"><button type="button" id="themeToggle">🌙 ليلي</button><a class="btn secondary" href="status.html">متابعة طلبي</a><a class="btn secondary" href="profile.html?slug=demo">شوف مثال</a></div>
 <section class="card"><h2>٤ خطوات بس</h2><div class="steps"><div class="step active"><b>١</b>اكتب بياناتك</div><div class="step"><b>٢</b>شوف المعاينة</div><div class="step"><b>٣</b>ادفع ٢٠٠ عربون</div><div class="step"><b>٤</b>استلم رابطك</div></div><div class="featuregrid"><div class="feature"><span>🔗</span>رابط ثابت</div><div class="feature"><span>▦</span>QR ثابت</div><div class="feature"><span>📱</span>NFC</div><div class="feature"><span>⭐</span>تقييم Google</div><div class="feature"><span>📅</span>حجز مواعيد</div><div class="feature"><span>🍽️</span>منيو إلكتروني</div><div class="feature"><span>🎁</span>عروض</div><div class="feature"><span>📊</span>تقارير</div></div></section><section class="card"><h2>إزاي بيشتغل؟</h2><div class="grid">
 <div><b>1. بيانات العميل</b><p>الاسم واللوجو والألوان والواتساب والمنيو والدفع والسوشيال واللوكيشن والتقييم.</p></div>
-<div><b>2. رابط ثابت</b><p>كل عميل له slug ثابت لا يتغير بعد الإنشاء، وهو اللي بيتحط في QR وشريحة NFC.</p></div>
+<div><b>2. رابط ثابت</b><p>كل عميل له رابط ثابت لا يتغير بعد الإنشاء، وهو اللي بيتحط في QR وشريحة NFC.</p></div>
 <div><b>3. تعديل فوري</b><p>العميل يعدّل بياناته بكلمة سر، والصفحة تتحدث خلف نفس الرابط من غير إعادة طباعة.</p></div>
 <div><b>4. ستاند حسب النشاط</b><p>تصميم ستاند مختلف للمطعم والكافيه والمحل والمكتبة والعيادة والصالون والشركة والصفحة الشخصية.</p></div>
 </div></section><section class="card"><h2>قوالب جاهزة</h2><div class="grid" id="templates"></div></section><section class="card"><h2>الباقات</h2><div class="grid">
 <div class="card"><h3>أساسية</h3><div class="price" data-price="basic">499 جنيه/سنة</div><p data-features="basic">صفحة روابط + QR ثابت + تعديل بكلمة سر.</p></div>
 <div class="card"><h3>احترافية</h3><div class="price" data-price="pro">999 جنيه/سنة</div><p data-features="pro">كل الأساسية + إحصائيات + تصميم ستاند + أزرار مرتبة.</p></div>
 <div class="card"><h3>VIP</h3><div class="price" data-price="vip">1,999 جنيه/سنة</div><p data-features="vip">كل الاحترافية + إعداد كامل + دعم أولوية + مراجعة روابط وتقييم Google.</p></div>
-</div><p class="notice" id="paymentNote">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</p><p class="small muted">الأسعار قابلة للتعديل من إعدادات صاحب المنصة، ولا تُعتمد نهائيًا إلا بعد تأكيدها للعميل قبل الدفع.</p></section><section class="card"><h2>الأمان والاستقرار</h2><ul>
-<li>الـQR وNFC بيحملوا رابط الصفحة الثابت فقط، مش بيانات العميل.</li>
-<li>الـslug لا يتغير بعد الإنشاء بقاعدة بيانات تمنع تعديله.</li>
-<li>كلمات سر التعديل لا تُخزن كنص واضح في Supabase.</li>
-<li>الإحصائيات تسجل زيارة أو ضغطة زر فقط، من غير بيانات شخصية.</li>
-<li>الدومين الخاص يحتاج شراء وربط DNS قبل اعتباره رابطًا رسميًا.</li></ul></section></details>
+</div><p class="notice" id="paymentNote">عربون إلزامي 200 جنيه قبل تنفيذ الطلب، والتفعيل بعد مراجعة إيصال العربون. باقي قيمة الباقة حسب الاتفاق.</p><p class="small muted">السعر النهائي بنأكده معاك قبل الدفع.</p></section><section class="card"><h2>الأمان والاستقرار</h2><ul>
+<li>رابطك وQR ثابتين حتى لو غيّرت بياناتك.</li>
+<li>كلمة سر التعديل محفوظة مشفّرة.</li>
+<li>الإحصائيات بتسجل الزيارات والضغطات بس، من غير بيانات شخصية للزوار.</li></ul></section></details>
 </main><footer>همزة وصل — كل روابطنا في مكان واحد · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
-<script src="assets/config.js?v=20261224-1245"></script><script src="assets/pricing.js?v=20261224-1245"></script><script src="assets/app.js?v=20261224-1245"></script><script>
+<script src="assets/config.js?v=20261225-2230"></script><script src="assets/pricing.js?v=20261225-2230"></script><script src="assets/app.js?v=20261225-2230"></script><script>
 const L=window.LinkPlatform;const orderBranchEditor=L.initBranchEditor(document.getElementById('orderBranches'),[],()=>invalidatePreview());L.enhanceDateInputs(document);const pricing=JSON.parse(localStorage.getItem('hamzat_pricing_preview')||'null')||window.HamzatPricing;if(pricing){document.querySelectorAll('[data-price]').forEach(el=>{const plan=pricing.plans?.[el.dataset.price];if(plan)el.textContent=plan.price});document.querySelectorAll('[data-features]').forEach(el=>{const plan=pricing.plans?.[el.dataset.features];if(plan)el.textContent=plan.features});if(pricing.paymentNote)document.getElementById('paymentNote').textContent=pricing.paymentNote}document.getElementById('templates').innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<div class="card"><b>${v}</b><p class="muted">قالب ${v} بأزرار وستاند مناسبين للنشاط.</p></div>`).join('');
 (()=>{const sel=document.getElementById('orderTemplate');const current=sel.value||'restaurant';sel.innerHTML=Object.entries(L.TEMPLATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');sel.value=L.TEMPLATES[current]?current:'restaurant'})();
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='تم النسخ ✓'});
@@ -76,7 +74,9 @@ document.querySelectorAll('[data-omove]').forEach(x=>x.onclick=()=>{const[i,d]=x
 renderOrderButtons();
 function invalidatePreview(){if(!previewConfirmed)return;previewConfirmed=false;document.getElementById('orderSubmit').disabled=true;
 const msg=document.getElementById('orderMsg');msg.className='notice';msg.textContent='عدّلت البيانات بعد المعاينة، لازم تعاين الصفحة وتأكدها تاني قبل العربون.';if(currentStep>3)showStep(3)}
-document.getElementById('orderForm').addEventListener('input',e=>{if(e.target.name==='phone')validateCustomerPhone(false);
+document.getElementById('orderForm').addEventListener('input',e=>{const t=e.target;
+ if(t.inputMode==='tel'&&/[٠-٩۰-۹]/.test(t.value))t.value=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ if(e.target.name==='phone')validateCustomerPhone(false);
  if(e.target.name==='deposit_sender'||e.target.name==='deposit_method')validateDepositSender(false);
  if(/^deposit_(day|month|year|hour|minute|ampm|ref_code)$/.test(e.target.name||''))validateDepositDateTime(false);
  if(!e.target.closest('#depositSection'))invalidatePreview()});
@@ -182,10 +182,9 @@ if(!validateDepositDateTime(true)){msg.className='notice err';msg.textContent='�
 if(!validateDepositSender(true)){msg.className='notice err';msg.textContent=SENDER_ERROR;return}
 for(const n of['offer_start','offer_end']){const el=e.target.elements[n];if(el.value.trim()&&!L.parseDateDMY(el.value)){msg.className='notice err';msg.textContent='اكتب تاريخ العرض بصيغة 24 Dec 2026';el.focus();return}}
 if(order.deposit_amount!==200||!order.deposit_method||order.deposit_sender.length<7||order.deposit_reference.length<3||!order.deposit_confirmed){msg.className='notice err';msg.textContent='لازم تكمل بيانات عربون 200 جنيه وتأكد التحويل قبل الإرسال.';renderStep(4);return}
-btn.disabled=true;msg.className='notice';msg.textContent='جاري حفظ الطلب...';
-try{order.requested_slug=await ensureSlugAvailable()}catch(e){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب. '+arabicOrderError(e)+' بياناتك لسه موجودة في النموذج.';btn.disabled=false;return}
+btn.disabled=true;document.getElementById('orderWa').innerHTML='';msg.className='notice';msg.textContent='جاري حفظ الطلب...';
 if(order.client_data.logo_url&&order.client_data.logo_url.length>60000)order.client_data.logo_url='';
-try{let saved;try{saved=await L.rpc('link_create_order',{p_order:order})}catch(e1){if(!/failed to fetch|network|load failed|abort|timeout/i.test(String(e1.message||'')))throw e1;saved=await L.rpc('link_create_order',{p_order:order})}const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
+try{order.requested_slug=await ensureSlugAvailable();let saved;try{saved=await L.rpc('link_create_order',{p_order:order})}catch(e1){if(!/failed to fetch|network|load failed|abort|timeout/i.test(String(e1.message||'')))throw e1;saved=await L.rpc('link_create_order',{p_order:order})}const id=saved.id,code=saved.order_code||String(id).slice(0,8).toUpperCase();
 const adminUrl=new URL('admin.html#order='+encodeURIComponent(id),location.href).href;
 const planName={basic:'أساسية',pro:'احترافية',vip:'VIP'}[order.plan]||order.plan;
 const methodName=order.deposit_method==='vodafone_cash'?'فودافون كاش':'InstaPay';
@@ -194,7 +193,9 @@ const wa='https://wa.me/201000783581?text='+encodeURIComponent(text);
 msg.className='notice ok';msg.textContent='اتحفظ الطلب بكود '+code+'. افتح الواتساب وارفق صورة إيصال العربون في نفس المحادثة.';
 document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+wa+'">فتح واتساب وإرفاق الإيصال</a>';
 clearDraft();window.open(wa,'_blank','noopener')}
-catch(err){msg.className='notice err';msg.textContent='لم يتم حفظ الطلب. '+arabicOrderError(err)+' بياناتك لسه موجودة في النموذج.';if(/WhatsApp phone/i.test(String(err.message||'')))showStep(1)}
+catch(err){const fb=['طلب جديد من همزة وصل (لم يُحفظ على الموقع)','النشاط: '+order.customer_name,'واتساب: '+order.phone,'الباقة: '+order.plan,'الرابط المطلوب: '+order.requested_slug,'طريقة الدفع: '+order.deposit_method,'المرسل: '+order.deposit_sender,'وقت الدفع: '+order.deposit_reference].join('\n');
+document.getElementById('orderWa').innerHTML='<a class="btn" target="_blank" rel="noopener" href="https://wa.me/201000783581?text='+encodeURIComponent(fb)+'">ابعت الطلب واتساب بدلًا من ذلك</a>';
+msg.className='notice err';msg.textContent='لم يتم حفظ الطلب. '+arabicOrderError(err)+' بياناتك لسه موجودة في النموذج.';if(/WhatsApp phone/i.test(String(err.message||'')))showStep(1)}
 finally{btn.disabled=false}});
 
 /* ---- ease of filling: cards, palettes, smart links, live preview, autosave ---- */
@@ -202,11 +203,12 @@ const orderFormEl=document.getElementById('orderForm');
 const DRAFT_KEY='hamzat_order_draft_v1';
 function formEl(name){return orderFormEl.elements[name]}
 function setFormValue(name,value){const el=formEl(name);if(!el)return;el.value=value||'';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
-function expectedSlugNow(){return L.expectedSlug({customer_name:formEl('customer_name').value,requested_slug:formEl('requested_slug').value,client_data:{short_slug:formEl('short_slug')?formEl('short_slug').value:''}})}
+let slugTouched=false;
+function expectedSlugNow(){return L.expectedSlug({customer_name:formEl('customer_name').value,requested_slug:slugTouched?formEl('requested_slug').value:'',client_data:{short_slug:formEl('short_slug')?formEl('short_slug').value:''}})}
 function updateExpectedLink(){const url='profile.html?slug='+expectedSlugNow();
  ['expectedLink','expectedLinkPreview','expectedLinkFinal'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=url})}
 function ensureRequestedSlug(){const el=formEl('requested_slug');const slug=expectedSlugNow();
- if(el&&slug&&slug!=='hamzat-page'&&L.slugify(el.value)!==slug)el.value=slug;updateExpectedLink();return slug}
+ if(el&&!slugTouched)el.value=slug==='hamzat-page'?'':slug;updateExpectedLink();return slug}
 async function ensureSlugAvailable(){let slug=ensureRequestedSlug();
  for(let i=0;i<20;i++){try{const r=await L.rpc('link_slug_available',{p_slug:slug});
    if(r&&r.available)return slug;slug=(slug.replace(/-\d+$/,'')+'-'+(i+2)).slice(0,50);
@@ -270,9 +272,9 @@ document.getElementById('geoBtn').onclick=()=>{const msg=document.getElementById
  ()=>{msg.className='notice err';msg.textContent='معرفناش نحدد المكان أو الإذن اترفض. انسخ رابط Google Maps يدويًا أو ابعته واتساب بعدين.'},
  {enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
 document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const[title,text]=b.dataset.help.split('|');
+ if(!confirm(title+'\n\n'+text+'\n\nلو هتبعتها واتساب بعدين، اضغط «موافق» ونضيف ملاحظة في طلبك.'))return;
  const notes=formEl('notes');const line='محتاج مساعدة في '+title+': هبعتها واتساب بعدين.';
- if(notes&&!notes.value.includes(line))notes.value=(notes.value?notes.value+'\n':'')+line;
- alert(title+'\n\n'+text+'\n\nضفنا ملاحظة في طلبك إنك هتبعتها واتساب بعدين.');saveDraft()});
+ if(notes&&!notes.value.includes(line)){notes.value=(notes.value?notes.value+'\n':'')+line;saveDraft()}});
 function instantValidate(el){if(!el||!el.name)return true;const err=L.validateFieldValue(el.name,el.value);
  document.querySelectorAll('[data-error-for="'+el.name+'"]').forEach(box=>{box.textContent=err;box.hidden=!err});
  if(el.name!=='phone')el.setCustomValidity(err||'');return !err}
@@ -322,7 +324,9 @@ function restoreDraft(){let raw='';try{raw=localStorage.getItem(DRAFT_KEY)||''}c
  return true}
 const clearDraftButton=document.getElementById('clearDraftBtn');
 if(clearDraftButton)clearDraftButton.onclick=()=>{clearDraft();location.reload()};
-orderFormEl.addEventListener('input',e=>{instantValidate(e.target);updateLivePreview();saveDraft()});
+orderFormEl.addEventListener('input',e=>{const t=e.target;
+ if(t.name==='requested_slug'&&e.isTrusted)slugTouched=!!t.value.trim();
+ instantValidate(t);updateLivePreview();saveDraft()});
 orderFormEl.addEventListener('change',e=>{instantValidate(e.target);updateLivePreview();saveDraft()});
 renderActivityCards();renderPalettes();restoreDraft();applyActivity(false);validateDepositDateTime(false);updateLivePreview();updateExpectedLink();
 
@@ -372,5 +376,4 @@ document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{const target=
  if(validStep(currentStep))showStep(target)});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(+b.dataset.back));
 document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('hamzat_theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('hamzat_theme')==='dark')document.body.classList.add('dark');
-document.getElementById('langToggle').onclick=e=>{const en=document.documentElement.lang!=='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';e.target.textContent=en?'العربية':'English';document.querySelector('.tagline').textContent=en?'All our links in one place':'كل روابطنا في مكان واحد'};
 </script></body></html>
