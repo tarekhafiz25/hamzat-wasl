@@ -377,3 +377,5 @@ document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{const target=
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(+b.dataset.back));
 document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('hamzat_theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('hamzat_theme')==='dark')document.body.classList.add('dark');
 </script></body></html>
+
+<script src="assets/fix.js"></script>
