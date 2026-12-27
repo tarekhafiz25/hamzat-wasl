@@ -1,1 +1,3 @@
 window.LINK_PLATFORM_CONFIG={supabaseUrl:"https://sftpjwvxuoptxffsnaez.supabase.co",supabaseAnonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdHBqd3Z4dW9wdHhmZnNuYWV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzk4MjYsImV4cCI6MjExMjcxNTgyNn0.R4-Tp4yJwYOTZOWMAVpOzaj2F6yARtZtEWe3Vb2kes4",publicBaseUrl:""};
+window.LINK_PLATFORM_CONFIG.whatsapp='201000783581';window.LINK_PLATFORM_CONFIG.phone='201000783581';
+
