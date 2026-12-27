@@ -39,7 +39,7 @@
 <p class="deposit-datetime-value" id="depositDateTimeValue" dir="ltr" lang="en"></p><span id="depositDateTimeError" class="notice err field-error" role="alert" hidden></span>
 <label>رقم العملية (اختياري)<input name="deposit_ref_code" class="ltr" dir="ltr" maxlength="80" placeholder="123456"></label>
 <input type="hidden" name="deposit_reference"></fieldset>
-<label><input type="checkbox" name="deposit_confirmed" required style="width:auto"> حوّلت عربون 200 جنيه، وهرفق صورة الإيصال في محادثة الواتساب اللي هتفتح بعد الإرسال *</label>
+<label class="deposit-confirm"><input type="checkbox" name="deposit_confirmed" required><span><span class="deposit-hint">اضغط على المربع لتأكيد التحويل</span>حوّلت عربون 200 جنيه، وهرفق صورة الإيصال في محادثة الواتساب اللي هتفتح بعد الإرسال *</span></label>
 </div>
 <div class="row"><button class="btn secondary" type="button" data-back="3">رجوع</button><button class="btn" type="button" data-next="5">التالي</button></div></section>
 <section class="wstep" data-step="5" hidden><h3>ابعت واتساب</h3><p class="notice">هنحفظ طلبك ونفتح واتساب. ارفق صورة إيصال العربون هناك. بعد مراجعة الإيصال هنفعّل الصفحة ونبعتلك الرابط الثابت وQR. الرابط المتوقع: <span class="ltr" dir="ltr" id="expectedLinkFinal"></span> — مش شغال قبل التفعيل.</p>
