@@ -264,3 +264,4 @@ input:focus,select:focus,textarea:focus{background:#ffffff!important;color:#0000
 .linkbtn,.live-btn{color:#ffffff!important;font-weight:900!important}
 .linkbtn *,.live-btn *{color:#ffffff!important;font-weight:900!important}
 .pvbtn[style*="background"]{font-weight:900!important}
+#orderTemplate{display:none!important}label:has(#orderTemplate){display:none!important}
