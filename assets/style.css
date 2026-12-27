@@ -243,3 +243,19 @@ div.journey #draftMsg:empty{display:none}
 body{background:#f7f7f2!important;color:#17231b!important}.card,.hero{background:#fff!important;color:#17231b!important;border:1px solid #e3e8e1!important;box-shadow:none!important}.btn{background:#16a34a!important;color:#fff!important;border:0!important}input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #cfd8cf!important}
 .muted,.small,footer,.tagline{color:#334155!important;font-weight:700!important}a{color:#166534!important}
 .btn,.activity-cards button{background:#fff!important;color:#14532d!important;border:2px solid #16a34a!important;border-radius:999px!important;box-shadow:none!important}
+
+/* Modern light palette 2026-12-27: white cards, emerald/teal, soft gradients */
+body{background:linear-gradient(180deg,#ecfdf5 0%,#f8fafc 45%,#ffffff 100%)!important;color:#0f172a!important}
+.card,.hero,.wizard,.live-preview,.smart-box,.journey{background:#ffffff!important;color:#0f172a!important;border:1px solid #d1fae5!important;box-shadow:0 10px 30px rgba(15,118,110,.08)!important;border-radius:22px!important}
+.btn,.btn-primary,.activity-cards button{background:linear-gradient(135deg,#059669,#0d9488)!important;color:#ffffff!important;border:1px solid #059669!important;font-weight:700!important;box-shadow:0 6px 16px rgba(5,150,105,.18)!important}
+.btn.secondary,.btn-secondary{background:#ffffff!important;color:#047857!important;border:1px solid #a7f3d0!important;box-shadow:none!important}
+a{color:#047857!important}
+input,select,textarea{background:#ffffff!important;color:#000000!important;font-weight:700!important;border:1.5px solid #94a3b8!important;border-radius:12px!important}
+input.is-valid,select.is-valid,textarea.is-valid{background:#ecfdf5!important;border-color:#059669!important;color:#000000!important;font-weight:900!important;box-shadow:0 0 0 3px rgba(5,150,105,.15)!important}
+input.is-invalid,select.is-invalid,textarea.is-invalid{background:#fef2f2!important;border-color:#dc2626!important;color:#000000!important;font-weight:700!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
+input:focus,select:focus,textarea:focus{background:#ffffff!important;color:#000000!important;border-color:#0d9488!important;outline:3px solid rgba(13,148,136,.25)!important}
+.deposit-confirm{display:flex!important;align-items:flex-start!important;gap:14px!important;background:#ecfdf5!important;border:2.5px solid #059669!important;border-radius:16px!important;padding:16px!important;cursor:pointer!important;font-weight:800!important;color:#064e3b!important;line-height:1.7!important;width:100%!important;box-sizing:border-box!important}
+.deposit-confirm input[type=checkbox],input[name=deposit_confirmed]{width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;accent-color:#059669!important;background:#ffffff!important;border:3px solid #059669!important;border-radius:8px!important;cursor:pointer!important;box-shadow:0 0 0 2px #ffffff,0 0 0 5px #059669!important}
+.deposit-confirm .deposit-hint{display:block;font-size:18px;font-weight:900;color:#065f46}
+.phoneframe,.pv-inner{background:#ffffff!important;color:#0f172a!important}
+.pv-btn{pointer-events:auto!important}
