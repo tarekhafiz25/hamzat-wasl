@@ -62,9 +62,9 @@ function shortSlug(t){var m=String(t||'').match(/slug=([A-Za-z0-9\-_%]+)/);if(m)
 function fixPreview(){
 var sel=document.getElementById('orderTemplate');if(sel){var lab=sel.closest('label');if(lab&&lab.style.display!=='none')lab.style.display='none';}
 syncHint();
-document.querySelectorAll('.live-card,.pagepreview').forEach(function(card){if(!card.querySelector('[data-brand-logo]')){var d=document.createElement('div');d.setAttribute('data-brand-logo','1');d.style.cssText='text-align:center;margin-bottom:8px';d.innerHTML='<img src="assets/logo.png" alt="شعار همزة وصل" style="width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 4px"><div style="font-weight:900;color:#0b6b4f">همزة وصل</div>';card.insertBefore(d,card.firstChild);}});
-document.querySelectorAll('.live-btn,.pvbtn').forEach(function(b){var bg=(b.style&&b.style.background)||'';if(bg&&bg.indexOf('#fff')===-1&&bg.indexOf('255, 255, 255')===-1&&bg.indexOf('ffffff')===-1){b.style.color='#fff';b.style.fontWeight='900';}});
-document.querySelectorAll('.live-card small,.pagepreview small').forEach(function(el){var s=shortSlug(el.textContent||'');if(s&&el.textContent!==s)el.textContent=s;});
+document.querySelectorAll('.live-card,.pagepreview,#livePreview1,#livePreview2').forEach(function(card){var tgt=card;if(card.id&&card.firstElementChild)tgt=card.firstElementChild;if(!tgt.querySelector('[data-brand-logo]')){var d=document.createElement('div');d.setAttribute('data-brand-logo','1');d.style.cssText='text-align:center;margin-bottom:8px';d.innerHTML='<img src="assets/logo.png" alt="شعار همزة وصل" style="width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 4px"><div style="font-weight:900;color:#0b6b4f">همزة وصل</div>';tgt.insertBefore(d,tgt.firstChild);}});
+document.querySelectorAll('.live-btn,.pvbtn,.linkbtn,.preview-btn').forEach(function(b){var bg=(b.style&&b.style.background)||'';if(bg&&bg.indexOf('#fff')===-1&&bg.indexOf('255, 255, 255')===-1&&bg.indexOf('ffffff')===-1){b.style.color='#fff';b.style.fontWeight='900';}});
+document.querySelectorAll('.live-card small,.pagepreview small,#livePreview1 small,#livePreview2 small').forEach(function(el){var s=shortSlug(el.textContent||'');if(s&&el.textContent!==s)el.textContent=s;});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){var t=(a.textContent||'').trim();if(/^https?:\/\//.test(t)&&t.length>42){a.textContent=t.replace(/^https?:\/\//,'').slice(0,26)+'\u2026';}});
 }
 fixPreview();setInterval(fixPreview,400);
