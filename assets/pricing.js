@@ -9,3 +9,4 @@ window.HamzatPricing={
     vip:{name:'VIP',price:'1,999 جنيه/سنة',features:'كل الاحترافية + إعداد كامل ودومين خاص عند توفره + دعم أولوية + مراجعة Google.'}
   }
 };
+window.HAMZAT_OWNER_WHATSAPP='201000783581';window.HAMZAT_WA_ME='https://wa.me/201000783581';
