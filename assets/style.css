@@ -259,3 +259,8 @@ input:focus,select:focus,textarea:focus{background:#ffffff!important;color:#0000
 .deposit-confirm .deposit-hint{display:block;font-size:18px;font-weight:900;color:#065f46}
 .phoneframe,.pv-inner{background:#ffffff!important;color:#0f172a!important}
 .pv-btn{pointer-events:auto!important}
+
+/* Preview/link buttons on green: white bold text */
+.linkbtn,.live-btn{color:#ffffff!important;font-weight:900!important}
+.linkbtn *,.live-btn *{color:#ffffff!important;font-weight:900!important}
+.pvbtn[style*="background"]{font-weight:900!important}
