@@ -286,3 +286,12 @@ assert.strictEqual(L.expectedSlug({customer_name:'زين ماركت'}),'zain-mar
 assert.ok(index.includes('ensureSlugAvailable')&&index.includes('link_slug_available'),'slug availability before save');
 assert.ok(allSql.includes('link_slug_available')&&allSql.includes('already_saved')&&allSql.includes('120000'),'server slug suffix/idempotent/payload');
 console.log('ORDER SAVE FIX TESTS PASS: Arabic slug, availability, idempotent retry');
+
+const fixSrc=fs.readFileSync(path.join(__dirname,'assets/fix.js'),'utf8');
+const cfgSrc=fs.readFileSync(path.join(__dirname,'assets/config.js'),'utf8');
+assert.ok(!fixSrc.includes('201000000000')&&!cfgSrc.includes('201000000000')&&!pricing.includes('201000000000')&&!index.includes('201000000000'),'no WhatsApp placeholder zeros anywhere');
+assert.ok(fixSrc.includes('201000783581')&&cfgSrc.includes('201000783581')&&pricing.includes('https://wa.me/201000783581')&&index.includes('wa.me/201000783581'),'owner WhatsApp wa.me/201000783581 everywhere');
+assert.ok(index.includes('اضغط على المربع لتأكيد التحويل')&&index.includes('deposit-confirm'),'big deposit checkbox with instruction');
+assert.ok(fixSrc.includes('renderPreviewNow')&&fixSrc.includes('pagePreview')&&fixSrc.includes('pv-btn'),'preview renders entered data with clickable links');
+assert.ok(css.includes('is-valid')&&css.includes('is-invalid')&&css.includes('#059669')&&css.includes('deposit-confirm'),'valid green / invalid red fields, emerald palette, deposit CSS');
+console.log('WHATSAPP/PREVIEW/DEPOSIT/MODERN-COLOR TESTS PASS');
